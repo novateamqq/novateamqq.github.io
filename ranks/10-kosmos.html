@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. Космос · NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6}
+*{box-sizing:border-box}
+html{background:#05070d}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--si);
+  font:300 clamp(16px,2.1vw,19px)/1.8 'Jost','Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(ellipse 70% 55% at 50% 28%,#121a2c 0%,#05070d 72%) fixed}
+
+/* Далекі зорі — чотири розріджені шари */
+.sky{position:fixed;inset:0;pointer-events:none}
+body::before,body::after,.sky::before,.sky::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat}
+body::before{background-image:radial-gradient(1px 1px at 41px 63px,rgba(210,220,240,.9),transparent),radial-gradient(1px 1px at 223px 181px,rgba(210,220,240,.7),transparent),radial-gradient(1.4px 1.4px at 131px 251px,rgba(255,224,160,.8),transparent);background-size:317px 293px;animation:t1 7s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 97px 29px,rgba(210,220,240,.8),transparent),radial-gradient(1px 1px at 301px 233px,rgba(210,220,240,.6),transparent);background-size:379px 341px;animation:t2 11s ease-in-out infinite alternate}
+.sky::before{background-image:radial-gradient(1px 1px at 157px 311px,rgba(210,220,240,.85),transparent),radial-gradient(1px 1px at 369px 71px,rgba(210,220,240,.6),transparent),radial-gradient(1.4px 1.4px at 53px 143px,rgba(255,224,160,.7),transparent);background-size:433px 389px;animation:t3 5s ease-in-out infinite}
+.sky::after{background-image:radial-gradient(1px 1px at 211px 97px,rgba(210,220,240,.75),transparent),radial-gradient(1px 1px at 419px 367px,rgba(210,220,240,.6),transparent);background-size:487px 443px;animation:t4 13s ease-in-out infinite alternate}
+@keyframes t1{from{opacity:.2}to{opacity:1}}
+@keyframes t2{from{opacity:1}to{opacity:.25}}
+@keyframes t3{0%{opacity:.3}50%{opacity:1}100%{opacity:.2}}
+@keyframes t4{from{opacity:.15}to{opacity:.9}}
+
+main{position:relative;z-index:1}
+
+.hero{position:relative;height:clamp(380px,58vh,720px)}
+#c{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+
+.intro{position:relative;margin-top:-28px;padding:0 20px;text-align:center}
+h1{margin:0;padding-left:.18em;font-weight:200;font-size:clamp(46px,10vw,80px);line-height:1.05;letter-spacing:.2em;color:#fff}
+h1 span{color:var(--dim)}
+.motto{margin:18px 0 0;font-size:clamp(17px,2.6vw,22px);letter-spacing:.18em;color:var(--gl)}
+.status{margin:26px auto 0;max-width:36rem;font-size:clamp(13.5px,1.8vw,15px);line-height:1.9;letter-spacing:.07em;color:var(--dim)}
+.status b{font-weight:400;color:var(--si)}
+.note{margin:10px auto 0;max-width:32rem;font-size:clamp(12.5px,1.6vw,14px);line-height:1.7;letter-spacing:.05em;color:var(--dim)}
+.rule{width:min(320px,70%);height:1px;margin:38px auto 46px;background:linear-gradient(90deg,transparent,rgba(242,166,59,.55),transparent)}
+
+.story{max-width:38rem;margin:0 auto;padding:0 22px 72px}
+h2{margin:0 0 1.6em;font-weight:300;font-size:clamp(18px,2.4vw,22px);letter-spacing:.16em;color:var(--gold)}
+.story p{margin:0 0 1.35em;text-wrap:pretty}
+blockquote{margin:3rem 0 0;padding:.2rem 0 .2rem 1.4rem;border-left:1px solid rgba(242,166,59,.55)}
+blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
+
+.rise{opacity:0;transform:translateY(10px);animation:rise 1.6s ease var(--d,0s) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .rise{opacity:1;transform:none;animation:none}
+  body::before,body::after,.sky::before,.sky::after{animation:none;opacity:.7}
+}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em">← NOVA</a>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <section class="hero" id="hero" role="img" aria-label="Нескінченний фрактал буття: іскра в центрі, кільця зірок, орбіти, нитки сузір’їв. Половина світла, половина темряви. На краю запалюється нова іскра."></section>
+
+  <header class="intro">
+    <h1 class="rise" style="--d:5.2s"><span>10.</span> Космос</h1>
+    <p class="motto rise" style="--d:5.8s">Без меж</p>
+    <p class="status rise" style="--d:6.3s">Внесок: <b>0</b> · Разом: <b>0</b> · Зарплата: <b>0</b> · Статус: <b>«Усе починається з тебе»</b></p>
+    <p class="note rise" style="--d:6.7s">Ранг за спеціальною умовою — вершина, яку не купити за внески</p>
+    <div class="rule rise" style="--d:7.1s"></div>
+  </header>
+
+  <article class="story">
+    <h2 class="rise" style="--d:7.4s">Нескінченний фрактал буття</h2>
+    <p class="rise" style="--d:7.7s">На десятому щаблі зникають будь-які межі. Тут немає «вищого» чи «нижчого», «першого» чи «останнього». «Космос» — це точка, де коло замикається і знову розгортається в нескінченний фрактал.</p>
+    <p class="rise" style="--d:8s">Це усвідомлення того, що наша спільнота — як сам Всесвіт. У ній є місце для всього: для сили й вразливості, для чоловічого й жіночого, для злетів і помилок, для тиші й гучного сміху. Як Інь та Янь, переплітаючись, створюють цілісність, так і кожен член сім'ї NOVA — від «Іскри» до «Космосу» — додає свою неповторну грань у цей великий візерунок.</p>
+    <p class="rise" style="--d:8.3s">Наш «Космос» не тримає владу й не доводить правоту. Він просто є тихим прихистком, простором абсолютного прийняття та любові. Людина на цьому щаблі розуміє: кожен кінець — це лише початок нового витка, а кожна маленька дівчинка чи хлопець, що робить свій перший крок у таборі, вже несе в собі цілий Всесвіт.</p>
+    <p class="rise" style="--d:8.6s">Усе, що ми створили, віддали й прожили разом, відбивається в кожному подиху спільноти. Це не просто гра й не просто дім — це нескінченний рух життя.</p>
+    <blockquote class="rise" style="--d:9.1s"><p>«Усе починається з тебе й у тобі ж закінчується, щоб відродитися знову. Справжня гармонія — це бачити нескінченність у кожній людині поруч і знати, що ми всі — частина єдиного великого Космосу.»</p></blockquote>
+  </article>
+</main>
+
+<script>
+(function(){
+'use strict';
+var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TAU = 6.28318530718;
+
+var T_SUN_FADE = 7.5;
+var T_UNFOLD   = 16;
+
+var W = 1, H = 1, S = 1, CX = 0, CY = 0;
+var VW = 1, VH = 1, DPR = 1, HX = 0, HY = 0;
+var mouse = { x: -1e4, y: -1e4, t: 0, touch: false };
+var expand = 0;
+var t0 = 0, last = 0;
+
+var SPARK = (function(){
+  var c = document.createElement('canvas'); c.width = c.height = 48;
+  var g = c.getContext('2d'), r = g.createRadialGradient(24,24,0,24,24,24);
+  r.addColorStop(0,'rgba(255,240,200,.95)');
+  r.addColorStop(.22,'rgba(255,214,140,.45)');
+  r.addColorStop(.55,'rgba(242,166,59,.12)');
+  r.addColorStop(1,'rgba(242,166,59,0)');
+  g.fillStyle = r; g.fillRect(0,0,48,48);
+  return c;
+})();
+
+function sm(a,b,x){ x = Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); }
+function hh(n){ var s = Math.sin(n*127.1+311.7)*43758.5453; return s - Math.floor(s); }
+
+function size(){
+  var r = hero.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  VW = Math.max(1, window.innerWidth); VH = Math.max(1, window.innerHeight);
+  DPR = Math.max(1, Math.min(window.devicePixelRatio||1, 2, Math.sqrt(4.5e6/(VW*VH))));
+  cv.width = Math.round(VW*DPR); cv.height = Math.round(VH*DPR);
+  CX = W*.5; CY = H*.48;
+  S = Math.min(1.35, Math.max(.82, Math.min(W,H)/400));
+}
+
+function spark(x,y,r,a){
+  if(a < .01) return;
+  var sz = r*2.8;
+  cx.globalAlpha = Math.min(1,a);
+  cx.drawImage(SPARK, x-sz, y-sz, sz*2, sz*2);
+  cx.globalAlpha = 1;
+}
+
+function ring(x,y,r,a,w,gold){
+  if(a < .008) return;
+  cx.beginPath();
+  cx.strokeStyle = gold
+    ? 'rgba(242,166,59,'+a.toFixed(3)+')'
+    : 'rgba(170,190,220,'+a.toFixed(3)+')';
+  cx.lineWidth = w;
+  cx.arc(x,y,r,0,TAU);
+  cx.stroke();
+}
+
+function thread(x1,y1,x2,y2,a){
+  if(a < .01) return;
+  cx.beginPath();
+  cx.strokeStyle = 'rgba(242,166,59,'+a.toFixed(3)+')';
+  cx.lineWidth = .65;
+  cx.moveTo(x1,y1); cx.lineTo(x2,y2);
+  cx.stroke();
+}
+
+function fractal(x,y,scale,depth,maxD,phase,prog,breath){
+  if(depth > maxD || scale < 2.2) return;
+
+  var b = 1 + Math.sin(phase*.55 + depth*.8)*0.016*breath;
+  var sc = scale * b * (1 + expand*0.035);
+  var fade = prog * (depth === 0 ? 1 : sm(0.08*depth, 0.22+0.12*depth, prog));
+
+  spark(x, y, sc*0.085, (0.7 + Math.sin(phase*1.1+depth)*0.15)*fade);
+
+  var rr = sc*0.21;
+  ring(x,y,rr, 0.16*fade, 0.7*S, true);
+  var n = 5 + (depth%3);
+  for(var i=0;i<n;i++){
+    var a = (i/n)*TAU + phase*0.12 + depth*0.4;
+    spark(x+Math.cos(a)*rr, y+Math.sin(a)*rr, sc*0.028, 0.5*fade);
+  }
+
+  if(depth < maxD){
+    ring(x,y,sc*0.36, 0.11*fade, 0.55*S, false);
+    ring(x,y,sc*0.49, 0.07*fade, 0.45*S, true);
+  }
+
+  if(depth < 3){
+    for(var i=0;i<4;i++){
+      var a1 = (i/4)*TAU + phase*0.06 + depth;
+      var a2 = a1 + 0.95;
+      thread(
+        x+Math.cos(a1)*sc*0.26, y+Math.sin(a1)*sc*0.26,
+        x+Math.cos(a2)*sc*0.46, y+Math.sin(a2)*sc*0.46,
+        0.13*fade
+      );
+    }
+  }
+
+  if(depth < maxD){
+    var branches = depth === 0 ? 6 : 4;
+    var childSc = sc * 0.37;
+    for(var i=0;i<branches;i++){
+      var ang = (i/branches)*TAU + phase*0.04 + depth*0.65 + hh(depth*13+i)*0.3;
+      var dist = sc * (0.61 + hh(depth*7+i)*0.07);
+      fractal(
+        x + Math.cos(ang)*dist,
+        y + Math.sin(ang)*dist,
+        childSc, depth+1, maxD, phase + i*0.35, prog, breath
+      );
+    }
+  }
+}
+
+function balance(prog, phase){
+  if(prog < 0.15) return;
+  var p = sm(0.15, 0.7, prog);
+  var r = Math.min(W,H)*0.40*(0.75 + p*0.25);
+  var rot = phase * 0.025;
+
+  cx.save();
+  cx.translate(CX,CY);
+  cx.rotate(rot);
+
+  var g1 = cx.createRadialGradient(-r*0.22,0,0, 0,0,r*1.05);
+  g1.addColorStop(0,'rgba(242,166,59,'+(0.085*p).toFixed(3)+')');
+  g1.addColorStop(0.5,'rgba(242,166,59,'+(0.03*p).toFixed(3)+')');
+  g1.addColorStop(1,'rgba(242,166,59,0)');
+  cx.beginPath(); cx.fillStyle=g1; cx.arc(0,0,r,-Math.PI/2,Math.PI/2); cx.fill();
+
+  var g2 = cx.createRadialGradient(r*0.22,0,0, 0,0,r*1.05);
+  g2.addColorStop(0,'rgba(110,145,195,'+(0.05*p).toFixed(3)+')');
+  g2.addColorStop(0.5,'rgba(90,120,170,'+(0.02*p).toFixed(3)+')');
+  g2.addColorStop(1,'rgba(90,120,170,0)');
+  cx.beginPath(); cx.fillStyle=g2; cx.arc(0,0,r,Math.PI/2,-Math.PI/2); cx.fill();
+
+  if(p > 0.35){
+    var da = sm(0.35,0.9,p);
+    spark(-r*0.30, 0, 3.8*S, 0.55*da);
+    spark( r*0.30, 0, 3.6*S, 0.48*da);
+  }
+  cx.restore();
+}
+
+function sunEcho(p){
+  if(p <= 0.002) return;
+  var size = Math.min(W,H)*(0.32 + (1-p)*0.55);
+  var g = cx.createRadialGradient(CX,CY,0,CX,CY,size);
+  g.addColorStop(0,'rgba(255,230,180,'+(0.20*p).toFixed(3)+')');
+  g.addColorStop(0.28,'rgba(242,166,59,'+(0.10*p).toFixed(3)+')');
+  g.addColorStop(0.65,'rgba(242,166,59,'+(0.025*p).toFixed(3)+')');
+  g.addColorStop(1,'rgba(242,166,59,0)');
+  cx.fillStyle = g;
+  cx.beginPath(); cx.arc(CX,CY,size,0,TAU); cx.fill();
+}
+
+function newSpark(prog, phase){
+  if(prog < 0.72) return;
+  var p = sm(0.72, 0.95, prog);
+  var ang = -0.95 + Math.sin(phase*0.18)*0.04;
+  var dist = Math.min(W,H)*0.40;
+  var x = CX + Math.cos(ang)*dist;
+  var y = CY + Math.sin(ang)*dist;
+  var pulse = 0.65 + Math.sin(phase*2.1)*0.22;
+  spark(x, y, 5.5*S*p*pulse, 0.9*p);
+
+  if(p > 0.3){
+    cx.save();
+    cx.globalAlpha = 0.45*p;
+    cx.strokeStyle = 'rgba(255,240,200,0.9)';
+    cx.lineWidth = 0.75*S;
+    cx.beginPath();
+    cx.moveTo(x-5.5*S,y); cx.lineTo(x+5.5*S,y);
+    cx.moveTo(x,y-5.5*S); cx.lineTo(x,y+5.5*S);
+    cx.stroke();
+    cx.restore();
+  }
+}
+
+function draw(t, dt, still){
+  if(still){ t = 40; dt = 0; }
+
+  var hr = hero.getBoundingClientRect();
+  HX = hr.left; HY = hr.top;
+
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.clearRect(0,0,VW,VH);
+  if(HY + H < -500 || HY > VH + 500) return;
+
+  cx.setTransform(DPR,0,0,DPR, DPR*HX, DPR*HY);
+
+  var prog = still ? 1 : Math.pow(sm(0,1, t / T_UNFOLD), 1.15);
+  var sunP = still ? 0 : Math.pow(1 - sm(0,1, t / T_SUN_FADE), 1.3);
+  var phase = still ? 12 : t;
+  var breath = still ? 0.3 : 1;
+
+  var mlx = mouse.x - HX, mly = mouse.y - HY;
+  var near = !still && mlx > -40 && mlx < W+40 && mly > -40 && mly < H+180;
+  if(mouse.touch && performance.now() - mouse.t > 1800) near = false;
+  var target = near ? 1 : 0;
+  expand += (target - expand) * (1 - Math.exp(-dt / 0.7));
+
+  sunEcho(sunP);
+  balance(prog, phase);
+
+  var baseScale = Math.min(W,H) * 0.195 * (0.38 + prog*0.72);
+  var maxDepth = still ? 3 : (prog < 0.28 ? 2 : prog < 0.62 ? 3 : 4);
+
+  cx.save();
+  cx.globalCompositeOperation = 'lighter';
+  fractal(CX, CY, baseScale, 0, maxDepth, phase, prog, breath);
+  cx.restore();
+
+  newSpark(prog, phase);
+
+  var vigR = Math.max(W,H)*0.68;
+  var vig = cx.createRadialGradient(CX,CY, Math.min(W,H)*0.28, CX,CY, vigR);
+  vig.addColorStop(0,'rgba(5,7,13,0)');
+  vig.addColorStop(1,'rgba(5,7,13,0.5)');
+  cx.fillStyle = vig;
+  cx.fillRect(CX-vigR, CY-vigR, vigR*2, vigR*2);
+}
+
+function loop(now){
+  if(!t0) t0 = now;
+  var dt = Math.min(0.1, (now-last)/1000 || 0.016); last = now;
+  draw((now-t0)/1000, dt, false);
+  requestAnimationFrame(loop);
+}
+
+function onMove(e){
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  mouse.t = performance.now();
+  mouse.touch = e.pointerType === 'touch';
+}
+
+function resized(){
+  size();
+  if(reduce) draw(0,0,true);
+}
+
+size();
+if(window.ResizeObserver) new ResizeObserver(resized).observe(hero);
+addEventListener('resize', resized);
+
+if(reduce){
+  var pend = 0;
+  addEventListener('scroll', function(){
+    if(!pend) pend = requestAnimationFrame(function(){ pend=0; draw(0,0,true); });
+  }, {passive:true});
+  draw(0,0,true);
+} else {
+  addEventListener('pointermove', onMove, {passive:true});
+  addEventListener('pointerdown', onMove, {passive:true});
+  document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

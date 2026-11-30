@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Склад NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6;--ed:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070d;color:var(--si);font:300 15px 'Jost','Helvetica Neue',Arial,sans-serif;overflow:hidden}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.top{position:fixed;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+h1{margin:0;font-weight:200;font-size:24px;letter-spacing:.3em;color:#fff}
+h1 span{display:block;margin-top:4px;font-size:13px;letter-spacing:.12em;color:var(--dim)}
+.stat{text-align:right;color:var(--dim);font-size:13px}
+.stat b{display:block;font-size:34px;font-weight:200;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+/* Легенда рангів і список гравців */
+#legend{position:fixed;left:14px;top:88px;bottom:68px;width:240px;overflow:auto;scrollbar-width:thin}
+.lg{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;border:0;border-radius:3px;background:none;color:var(--si);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.lg:hover,.lg.on{background:rgba(255,255,255,.08)}
+.lg:focus-visible{outline:2px solid var(--gold)}
+.lg i{width:9px;height:9px;border-radius:50%;flex:none}
+.lg .n{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--dim)}
+.lg .c{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.nl{display:none;margin:0 0 6px 34px;font-size:15px;color:var(--si);overflow-wrap:anywhere}
+.nl div{padding:1px 0}
+body.list .nl{display:block}
+/* Нижня панель */
+.bar{position:fixed;left:14px;right:14px;bottom:12px;display:flex;gap:8px;align-items:center}
+.bar input{flex:1;min-width:0;max-width:340px;height:38px;padding:0 12px;border:1px solid var(--ed);border-radius:2px;background:rgba(8,11,19,.75);color:#fff;font:inherit;font-size:16px}
+.bar input::placeholder{color:var(--dim)}
+.bar input:focus{outline:none;border-color:var(--gold)}
+.btn{height:38px;min-width:38px;padding:0 12px;border:1px solid var(--ed);border-radius:2px;background:rgba(8,11,19,.75);color:var(--si);font:inherit;cursor:pointer}
+.btn:hover,.btn[aria-pressed=true]{border-color:var(--gold);color:var(--gl)}
+.btn:focus-visible,.bar input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sp{flex:1}
+/* Картка гравця біля планети */
+#card{position:fixed;left:0;top:0;min-width:150px;padding:10px 14px;border:1px solid var(--ed);border-radius:2px;background:rgba(8,11,19,.9);pointer-events:none;opacity:0;transition:opacity .2s}
+#card.on{opacity:1}
+#card b{display:block;font-weight:400;font-size:17px;color:#fff}
+#card span{color:var(--dim);font-size:13px}
+#card .lv{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:8px}
+#card .lv i{height:3px;background:rgba(255,255,255,.12)}
+#card .lv i.on{background:var(--c)}
+#msg{position:fixed;left:16px;right:16px;top:96px;text-align:center;color:#ffb36b;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){
+  h1{font-size:20px}.stat b{font-size:28px}
+  #legend{display:none}
+  body.list #legend{display:block;left:10px;right:10px;top:70px;bottom:62px;width:auto;padding:10px;background:rgba(5,7,13,.95);border:1px solid var(--ed)}
+  .bar{flex-wrap:wrap;gap:6px}
+  .bar input{flex:1 0 100%;max-width:none}
+  .bar .btn{flex:1}
+  .sp{display:none}
+  body.list #legend{bottom:104px}
+}
+/* Музичний плеєр */
+#mp{position:fixed;right:14px;bottom:62px;width:230px;padding:12px;border:1px solid var(--ed);border-radius:2px;background:rgba(8,11,19,.92)}
+#mt{margin-bottom:10px;font-size:15px;color:#fff;overflow-wrap:anywhere}
+.mc{display:flex;gap:6px;margin-bottom:12px}
+.mc .btn{flex:1}
+#mvol{width:100%;margin:0;accent-color:var(--gold)}
+@media(max-width:640px){
+  #mp{right:10px;left:10px;width:auto;bottom:104px}
+}
+</style>
+</head>
+<body>
+<a class="back-home" href="index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em">← NOVA</a>
+<canvas id="cv" role="img" aria-label="Галактична мапа рангів NOVA: чим ближче до центру, тим вищий ранг"></canvas>
+<div class="top">
+  <h1>NOVA<span>Галактика</span></h1>
+  <div class="stat"><b id="count">0</b>гравців</div>
+</div>
+<nav id="legend" aria-label="Ранги"></nav>
+<div class="bar">
+  <input id="q" type="search" placeholder="Знайти гравця" aria-label="Пошук гравця за ніком" autocomplete="off">
+  <button class="btn" id="labs" type="button" aria-pressed="true">Імена</button>
+  <button class="btn" id="lst" type="button" aria-pressed="false">Список</button>
+  <span class="sp"></span>
+  <button class="btn" id="zo" type="button" aria-label="Зменшити">−</button>
+  <button class="btn" id="zi" type="button" aria-label="Збільшити">+</button>
+  <button class="btn" id="mu" type="button" aria-pressed="false" aria-label="Музика" title="Музика">♪</button>
+  <button class="btn" id="fs" type="button" aria-pressed="false" aria-label="На весь екран" title="На весь екран" hidden>
+    <svg id="fsi" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg>
+  </button>
+</div>
+<div id="card"></div>
+<div id="msg" hidden></div>
+
+<div id="mp" hidden role="group" aria-label="Музика">
+  <div id="mt">Космічний ембієнт</div>
+  <div class="mc">
+    <button class="btn" id="mprev" type="button" aria-label="Попередній трек" hidden>⏮</button>
+    <button class="btn" id="mplay" type="button" aria-label="Грати">▶</button>
+    <button class="btn" id="mnext" type="button" aria-label="Наступний трек" hidden>⏭</button>
+  </div>
+  <input id="mvol" type="range" min="0" max="100" value="50" aria-label="Гучність">
+</div>
+<script>
+// Необов'язково: посилання на опублікований CSV (лише для вставки в Google Sites як «код»).
+// Для варіанту Apps Script залишайте порожнім.
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv';
+// Копія сторінки для відкриття в новій вкладці (запасний варіант повного екрана)
+const SRC = '<!doctype html>' + document.documentElement.outerHTML;
+const RANKS = {1:'Іскра',2:'Зірочка',3:'Комета',4:'Зірка',5:'Метеор',6:'Сузір\u2019я',7:'Супутник',8:'Планета',9:'Сонце',10:'Космос'};
+const DEMO = [
+  ['Ahmet_Zamachay','3. Комета'],['Asya_Pomidorova','10. Космос'],['Karlos_Kastaneda','9. Сонце'],
+  ['Graf_Pomidorov','9. Сонце'],['Mufasa_Leo','8. Планета'],['Gektor_Traktorovych','7. Супутник'],
+  ['Matii_Didenko','6. Сузір\u2019я'],['Oleg_Tsybulko','4. Зірка'],['Sofia_Pavlishyn','3. Комета'],
+  ['Denis_Kotov','2. Зірочка'],['Mihail_Zubenko','2. Зірочка'],['Vika_Grac','1. Іскра'],
+  ['Slava_Belarusso','1. Іскра'],['Subscribe_Baki','1. Іскра'],['Dany_Rtoetuort','1. Іскра'],
+  ['Volodymyr_Shark','1. Іскра'],['Test_Player_A','5. Метеор'],['Test_Player_B','4. Зірка']
+];
+
+// Збережена копія списку (30.10.2026): показується, якщо живу таблицю завантажити не вдалося
+const SNAPSHOT = [
+  ['Mihail_Zubenko',2],['Oleg_Tsybulko',5],['Matii_Didenko',8],['Mufasa_Fort',8],['Sofia_Pavlishyn',5],
+  ['Karlos_Kastaneda',9],['Ahmet_Zamachay',3],['Graf_Pomidorov',9],['Dinis_Kolbasenko',6],['Asya_Pomidorova',10],
+  ['Dany_Rtoetuort',3],['Denis_Kotov',2],['Gektor_Traktorovych',7],['Slava_Belarusso',1],['Subscribe_Baki',1],
+  ['Vika_Grac',1],['Volodymyr_Shark',1],['Adelina_Ellis',1],['Ivan_Kelly',3],['Rodion_Polup',2],
+  ['Elsa_Konko',3],['Vladreon_Minko',1],['Lovelas_Mariupol',2]
+];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, PHI = -0.3;
+const cv = $('cv'), cx = cv.getContext('2d'), card = $('card');
+let W, H, T, RM, players = [], stars = [], disc = [];
+let sel = null, selP = null, hov = null, cardP = null, cw = 0, ch = 0;
+let q = '', zoom = 1, px = 0, py = 0, labels = true;
+const SPR = {};
+
+// ---------- Допоміжне ----------
+function hash(s, seed){
+  let x = 2166136261 ^ seed;
+  for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+  return (x >>> 0) / 4294967295;
+}
+// Колір рангу: від сріблясто-сірого (Іскра) до золотого (Космос)
+function tone(r){
+  const a = [120,135,165], b = [242,166,59], k = (r - 1) / 9;
+  return a.map((v, i) => Math.round(v + (b[i] - v) * k));
+}
+// Радіус орбіти в площині галактики: Космос ближче до центру, Іскра на краю
+function rad(r){ return RM * (0.1 + (10 - r) * 0.1); }
+function sprite(c, size){
+  const s = document.createElement('canvas'); s.width = s.height = size;
+  const g = s.getContext('2d'), r = size / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+  gr.addColorStop(0, 'rgba(' + c + ',.85)'); gr.addColorStop(.35, 'rgba(' + c + ',.28)'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  return s;
+}
+for (let r = 1; r <= 10; r++) SPR[r] = sprite(tone(r), 64);
+SPR.core = sprite([255,214,140], 256);
+function req(){ if (reduce) draw(0); }
+
+// ---------- Розкладка й небо ----------
+function layout(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  T = Math.min(.9, Math.max(.42, H / W * .8));        // нахил площини галактики
+  RM = Math.min(W * .47, H * .46 / (T + .12));        // радіус найдальшої орбіти
+  stars = Array.from({ length: 120 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.2 + .4, f: Math.random() * 1.5 + .3, p: Math.random() * 6.28 }));
+  // Спіральні рукави: дві логарифмічні спіралі з розсіюванням
+  const N = Math.min(2200, Math.max(900, Math.round(W * H / 380)));
+  disc = [];
+  for (let i = 0; i < N; i++){
+    const rho = Math.pow(Math.random(), .62) * RM * 1.06, f = rho / (RM * 1.06);
+    const th = (i % 2) * Math.PI + 5.4 * f + (Math.random() + Math.random() + Math.random() - 1.5) * .55 * (.35 + f);
+    const col = [255 - 95 * f, 220 - 35 * f, 160 + 95 * f].map(Math.round);
+    disc.push({ x: rho * Math.cos(th), y: rho * Math.sin(th), s: Math.random() < .08 ? 1.8 : 1.1,
+      f: 'rgba(' + col + ',' + (.12 + .5 * (1 - f * .6) * Math.random()).toFixed(2) + ')' });
+  }
+  req();
+}
+
+// ---------- Малювання кадру ----------
+function draw(t){
+  const ts = reduce ? 0 : t / 1000;
+  cx.clearRect(0, 0, W, H);
+  const bg = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
+  bg.addColorStop(0, '#121a2c'); bg.addColorStop(1, '#05070d');
+  cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = '#d2dcf0';
+  for (const s of stars){ cx.globalAlpha = .25 + .6 * (.5 + .5 * Math.sin(ts * s.f + s.p)); cx.fillRect(s.x, s.y, s.s, s.s); }
+  cx.globalAlpha = 1;
+
+  const ox = W / 2 + px, oy = H / 2 + py, z = zoom, c = Math.cos(PHI), s = Math.sin(PHI);
+  const P = (u, v) => [ox + z * (u * c - v * T * s), oy + z * (u * s + v * T * c)];
+
+  // Диск галактики повільно обертається
+  const gw = ts * .012, cg = Math.cos(gw), sg = Math.sin(gw);
+  for (const d of disc){
+    const u = d.x * cg - d.y * sg, v = d.x * sg + d.y * cg;
+    cx.fillStyle = d.f;
+    cx.fillRect(ox + z * (u * c - v * T * s), oy + z * (u * s + v * T * c), d.s, d.s);
+  }
+  const cs = RM * .5 * z * (1 + .04 * Math.sin(ts * 1.4));
+  cx.drawImage(SPR.core, ox - cs, oy - cs, 2 * cs, 2 * cs);
+
+  // Орбіти рангів
+  for (let r = 10; r >= 1; r--){
+    const R = rad(r), on = sel === r;
+    cx.beginPath(); cx.ellipse(ox, oy, R * z, R * z * T, PHI, 0, TAU);
+    cx.strokeStyle = 'rgba(' + tone(r) + ',' + (on ? .95 : sel !== null ? .12 : .3) + ')';
+    cx.lineWidth = on ? 1.8 : 1; cx.stroke();
+  }
+
+  // Гравці: положення на орбітах, дальні малюються першими
+  for (const p of players){
+    p.R = rad(p.rank); p.a = p.a0 + p.w * ts;
+    const xy = P(p.R * Math.cos(p.a), p.R * Math.sin(p.a));
+    p.x = xy[0]; p.y = xy[1]; p.dep = .5 + .5 * Math.sin(p.a);
+  }
+  const order = players.slice().sort((m, n) => m.dep - n.dep);
+  for (const p of order){
+    const k = tone(p.rank), ds = .8 + .4 * p.dep;
+    let al = 1;
+    if (q) al = p.f ? 1 : .16; else if (sel !== null) al = p.rank === sel ? 1 : .3;
+    // Слід за планетою
+    const dA = 24 / (p.R * z) / 5; let x0 = p.x, y0 = p.y;
+    cx.lineWidth = 1.6;
+    for (let j = 1; j <= 5; j++){
+      const xy = P(p.R * Math.cos(p.a - j * dA), p.R * Math.sin(p.a - j * dA));
+      cx.strokeStyle = 'rgba(' + k + ',' + (.45 * (1 - j / 6) * al).toFixed(2) + ')';
+      cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(xy[0], xy[1]); cx.stroke();
+      x0 = xy[0]; y0 = xy[1];
+    }
+    const gs = (10 + p.rank * 1.1) * ds;
+    cx.globalAlpha = al * .9; cx.drawImage(SPR[p.rank], p.x - gs, p.y - gs, 2 * gs, 2 * gs);
+    cx.globalAlpha = al; cx.fillStyle = 'rgb(' + k + ')';
+    cx.beginPath(); cx.arc(p.x, p.y, (2.3 + p.rank * .2) * ds, 0, TAU); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, 1, 0, TAU); cx.fill();
+    if (p.f){ // пульсація знайденого гравця
+      const ph = (ts * .9) % 1;
+      cx.strokeStyle = 'rgba(255,224,160,' + (1 - ph).toFixed(2) + ')';
+      cx.beginPath(); cx.arc(p.x, p.y, 6 + ph * 24, 0, TAU); cx.stroke();
+    }
+    if (p === selP){ cx.strokeStyle = '#ffe0a0'; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(p.x, p.y, 10, 0, TAU); cx.stroke(); }
+  }
+  cx.globalAlpha = 1;
+
+  // Підписи без накладання: спершу вибрані й знайдені, далі найближчі до глядача
+  const FS = W < 640 ? 12 : Math.min(19, Math.max(15, W / 90)), placed = [];
+  const pri = p => (p === selP || p === hov ? 3 : p.f ? 2 : 1);
+  const cand = order.filter(p => (labels && !q) || p.f || p === selP || p === hov)
+    .sort((m, n) => pri(n) - pri(m) || n.dep - m.dep);
+  cx.lineWidth = 3; cx.strokeStyle = 'rgba(5,7,13,.85)'; cx.fillStyle = '#e4eaf6';
+  for (const p of cand){
+    const ds = .8 + .4 * p.dep, size = Math.round(FS * ds), must = pri(p) > 1;
+    let al = 1;
+    if (!q && sel !== null) al = p.rank === sel ? 1 : .3;
+    cx.font = size + 'px Jost, Arial, sans-serif';
+    const w = cx.measureText(p.nick).width;
+    const spots = [[9, -8, 0], [-9, -8, 1], [9, size + 4, 0], [-9, size + 4, 1]];
+    let use = null;
+    for (const sp of spots){
+      const x1 = sp[2] ? p.x + sp[0] : p.x + sp[0] + w, x0 = x1 - w, y1 = p.y + sp[1] + 3, y0 = y1 - size - 3;
+      if (x0 < 4 || x1 > W - 4 || y0 < 4 || y1 > H - 4) continue;
+      if (placed.some(r => x0 < r[2] + 2 && x1 > r[0] - 2 && y0 < r[3] + 1 && y1 > r[1] - 1)) continue;
+      use = [sp, [x0, y0, x1, y1]]; break;
+    }
+    if (!use){
+      if (!must) continue;
+      const sp = spots[0]; use = [sp, [p.x + 9, p.y - 8 - size, p.x + 9 + w, p.y - 5]];
+    }
+    placed.push(use[1]);
+    cx.textAlign = use[0][2] ? 'right' : 'left';
+    cx.globalAlpha = must ? 1 : .85 * al;
+    cx.strokeText(p.nick, p.x + use[0][0], p.y + use[0][1]);
+    cx.fillText(p.nick, p.x + use[0][0], p.y + use[0][1]);
+  }
+  cx.textAlign = 'left'; cx.globalAlpha = 1;
+
+  // Підпис вибраної орбіти
+  if (sel !== null){
+    const R = rad(sel), xy = P(R * Math.cos(-.5), R * Math.sin(-.5));
+    cx.font = '400 ' + Math.round(FS * 1.2) + 'px Jost, Arial, sans-serif'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(5,7,13,.9)';
+    cx.strokeText(RANKS[sel], xy[0] + 8, xy[1] - 8);
+    cx.fillStyle = 'rgb(' + tone(sel) + ')'; cx.fillText(RANKS[sel], xy[0] + 8, xy[1] - 8);
+  }
+
+  // Картка слідує за планетою
+  const tg = hov || selP;
+  if (tg){
+    if (cardP !== tg){ fillCard(tg); cardP = tg; }
+    let x = tg.x + 14, y = tg.y - ch - 10;
+    if (x + cw > W - 8) x = tg.x - cw - 14;
+    if (y < 8) y = tg.y + 14;
+    card.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    card.classList.add('on');
+  } else { card.classList.remove('on'); cardP = null; }
+}
+function loop(t){ draw(t); requestAnimationFrame(loop); }
+
+function fillCard(p){
+  card.innerHTML = '';
+  card.style.setProperty('--c', 'rgb(' + tone(p.rank) + ')');
+  const b = document.createElement('b'); b.textContent = p.nick;
+  const sp = document.createElement('span'); sp.textContent = String(p.rank).padStart(2, '0') + ' · ' + RANKS[p.rank];
+  const lv = document.createElement('div'); lv.className = 'lv';
+  for (let i = 0; i < 10; i++){ const e = document.createElement('i'); if (i < p.rank) e.className = 'on'; lv.appendChild(e); }
+  card.append(b, sp, lv);
+  cw = card.offsetWidth; ch = card.offsetHeight;
+}
+
+// ---------- Легенда й список ----------
+function buildLegend(by){
+  const lg = $('legend'); lg.innerHTML = '';
+  for (let r = 10; r >= 1; r--){
+    const nicks = (by[r] || []).slice().sort((a, b) => a.localeCompare(b, 'uk'));
+    const b = document.createElement('button');
+    b.className = 'lg'; b.type = 'button'; b.dataset.r = r; b.setAttribute('aria-pressed', 'false');
+    const i = document.createElement('i'); i.style.background = 'rgb(' + tone(r) + ')';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = String(r).padStart(2, '0');
+    const nm = document.createElement('span'); nm.textContent = RANKS[r];
+    const c = document.createElement('span'); c.className = 'c'; c.textContent = nicks.length;
+    b.append(i, n, nm, c);
+    b.addEventListener('click', () => { sel = sel === r ? null : r; selP = null; sync(); });
+    const nl = document.createElement('div'); nl.className = 'nl';
+    nicks.forEach(x => { const d = document.createElement('div'); d.textContent = x; nl.appendChild(d); });
+    lg.append(b, nl);
+  }
+}
+function sync(){
+  document.querySelectorAll('.lg').forEach(b => {
+    const on = +b.dataset.r === sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  req();
+}
+
+// ---------- Керування ----------
+function pick(mx, my){
+  let best = null, bd = 18;
+  for (const p of players){ const d = Math.hypot(p.x - mx, p.y - my); if (d < bd){ bd = d; best = p; } }
+  return best;
+}
+function orbitAt(mx, my){
+  const dx = (mx - W / 2 - px) / zoom, dy = (my - H / 2 - py) / zoom, c = Math.cos(PHI), s = Math.sin(PHI);
+  const rr = Math.hypot(dx * c + dy * s, (-dx * s + dy * c) / T);
+  let b = null, bd = 10;
+  for (let r = 10; r >= 1; r--){ const d = Math.abs(rr - rad(r)) * zoom * (T + 1) / 2; if (d < bd){ bd = d; b = r; } }
+  return b;
+}
+function clampPan(v, size){ const m = size * (zoom - 1) / 2 + 60; return Math.max(-m, Math.min(m, v)); }
+function setZoom(f){
+  zoom = Math.max(1, Math.min(3, zoom * f));
+  if (zoom === 1){ px = py = 0; } else { px = clampPan(px, W); py = clampPan(py, H); }
+  cv.style.touchAction = zoom > 1 ? 'none' : 'pan-y';
+  req();
+}
+let drag = null, moved = 0;
+cv.addEventListener('pointerdown', e => {
+  if (zoom > 1){ drag = { x: e.clientX, y: e.clientY, px, py }; moved = 0; cv.setPointerCapture(e.pointerId); }
+});
+cv.addEventListener('pointermove', e => {
+  if (drag){
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    px = clampPan(drag.px + dx, W); py = clampPan(drag.py + dy, H); req(); return;
+  }
+  if (e.pointerType === 'mouse'){
+    hov = pick(e.clientX, e.clientY);
+    cv.style.cursor = (hov || orbitAt(e.clientX, e.clientY)) ? 'pointer' : 'default'; req();
+  }
+});
+cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointerleave', () => { hov = null; req(); });
+cv.addEventListener('click', e => {
+  if (moved > 4){ moved = 0; return; }
+  const p = pick(e.clientX, e.clientY);
+  if (p){ selP = p; sel = p.rank; }
+  else { const r = orbitAt(e.clientX, e.clientY); sel = r ? (sel === r ? null : r) : null; selP = null; }
+  sync();
+});
+// Масштаб коліщатком лише з Ctrl, щоб не перехоплювати прокручування сторінки сайту
+cv.addEventListener('wheel', e => { if (e.ctrlKey){ e.preventDefault(); setZoom(e.deltaY < 0 ? 1.1 : .9); } }, { passive: false });
+$('zi').addEventListener('click', () => setZoom(1.25));
+$('zo').addEventListener('click', () => setZoom(.8));
+$('lst').addEventListener('click', e => {
+  const on = document.body.classList.toggle('list'); e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
+});
+$('labs').addEventListener('click', e => {
+  labels = !labels; e.currentTarget.setAttribute('aria-pressed', labels ? 'true' : 'false'); req();
+});
+$('q').addEventListener('input', e => {
+  q = e.target.value.trim().toLowerCase();
+  const found = [];
+  players.forEach(p => { p.f = !!q && p.nick.toLowerCase().includes(q); if (p.f) found.push(p); });
+  if (found.length === 1){ selP = found[0]; sel = found[0].rank; }
+  sync();
+});
+addEventListener('resize', layout);
+
+// ---------- Музика ----------
+// Список треків. Щоб додати ще один, скопіюйте рядок з { title ... } нижче,
+// вставте його перед закривною дужкою ] і замініть назву та посилання на mp3.
+// Після кожного рядка з треком має стояти кома. Якщо список порожній, грає вбудований ембієнт.
+const MUSIC = [
+  { title: 'NAUM - Beginning', url: 'https://files.catbox.moe/9kybt2.mp3' },
+];
+const mu = $('mu'), mp = $('mp'), mt = $('mt'), mplay = $('mplay'), mvol = $('mvol');
+let ac = null, master = null, voices = [], chordTimer = null, au = null, ti = 0, ci = 0, mOn = false, mOpened = false, vol = .5;
+const CH = [[45,52,57,60,64],[41,48,57,60,65],[48,55,59,64,67],[43,50,57,62,65]];
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+function setChord(sec){
+  CH[ci % CH.length].forEach((n, i) => {
+    const f = voices[i].frequency, t = ac.currentTime;
+    f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.linearRampToValueAtTime(hz(n), t + sec);
+  });
+  ci++;
+}
+function buildAmbient(){
+  if (ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = 0;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = .4;
+  const dl = ac.createDelay(1.5); dl.delayTime.value = .45;
+  const fb = ac.createGain(); fb.gain.value = .45;
+  const wet = ac.createGain(); wet.gain.value = .5;
+  lp.connect(master); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+  master.connect(ac.destination);
+  const lfo = ac.createOscillator(); lfo.frequency.value = .07;
+  const lg = ac.createGain(); lg.gain.value = 350; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+  voices = CH[0].map((n, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = hz(n);
+    o.detune.value = (Math.random() - .5) * 14; g.gain.value = .13;
+    o.connect(g); g.connect(lp); o.start(); return o;
+  });
+  ci = 1;
+}
+// Музика грає лише в одній вкладці: коли вмикаємо тут, в інших вона зупиняється
+let bc = null;
+try { bc = new BroadcastChannel('nova-music'); bc.onmessage = () => { if (mOn) mPause(); }; } catch (e) {}
+function mLoad(){
+  au.src = MUSIC[ti].url;
+  mt.textContent = MUSIC[ti].title || ('Трек ' + (ti + 1));
+}
+function mSync(){
+  mu.setAttribute('aria-pressed', mOn ? 'true' : 'false');
+  mplay.textContent = mOn ? '⏸' : '▶';
+  mplay.setAttribute('aria-label', mOn ? 'Пауза' : 'Грати');
+}
+function mPlay(){
+  mOn = true;
+  if (bc) bc.postMessage('play');
+  if (MUSIC.length){
+    if (!au){
+      au = new Audio();
+      au.addEventListener('ended', () => mStep(1));
+      au.addEventListener('error', () => { mt.textContent = 'Не вдалося завантажити трек'; });
+      mLoad();
+    }
+    au.volume = vol;
+    const pr = au.play();
+    if (pr && pr.catch) pr.catch(() => { mOn = false; mt.textContent = 'Браузер заблокував відтворення'; mSync(); });
+  } else {
+    buildAmbient(); ac.resume();
+    const t = ac.currentTime;
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(vol * .7, t + 1.2);
+    clearInterval(chordTimer); chordTimer = setInterval(() => setChord(5), 14000);
+  }
+  mSync();
+}
+function mPause(){
+  mOn = false;
+  if (au) au.pause();
+  if (ac){
+    const t = ac.currentTime;
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(0, t + .6);
+    clearInterval(chordTimer);
+    setTimeout(() => { if (!mOn) ac.suspend(); }, 700);
+  }
+  mSync();
+}
+function mStep(d){
+  if (!MUSIC.length) return;
+  ti = (ti + d + MUSIC.length) % MUSIC.length; mLoad();
+  if (mOn) au.play().catch(() => {});
+}
+if (MUSIC.length){
+  mt.textContent = MUSIC[0].title || 'Трек 1';
+  if (MUSIC.length > 1){ $('mprev').hidden = false; $('mnext').hidden = false; }
+}
+mu.addEventListener('click', () => {
+  mp.hidden = !mp.hidden;
+  if (!mp.hidden && !mOpened){ mOpened = true; mPlay(); } // перше відкриття одразу вмикає музику
+});
+mplay.addEventListener('click', () => mOn ? mPause() : mPlay());
+$('mprev').addEventListener('click', () => mStep(-1));
+$('mnext').addEventListener('click', () => mStep(1));
+mvol.addEventListener('input', () => {
+  vol = mvol.value / 100;
+  if (au) au.volume = vol;
+  if (master && mOn) master.gain.setTargetAtTime(vol * .7, ac.currentTime, .05);
+});
+
+// ---------- Повний екран ----------
+const fsBtn = $('fs'), root = document.documentElement;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const fsSvg = $('fsi');
+function fsSync(){
+  const on = fsOn();
+  fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const t = on ? 'Закрити повний екран' : 'На весь екран';
+  fsBtn.setAttribute('aria-label', t); fsBtn.title = t;
+  // У повноекранному режимі кнопка стає «✕ Закрити», як у новій вкладці
+  if (on) fsBtn.replaceChildren(document.createTextNode('✕ Закрити')); else fsBtn.replaceChildren(fsSvg);
+  setTimeout(layout, 80); // перерахувати розміри мапи після зміни режиму
+}
+function fsOpenTab(){
+  if (mOn) mPause(); // щоб музика не грала в двох вкладках одразу
+  // Відкриваємо ту саму мапу в окремій вкладці, де вона займає весь екран
+  const u = URL.createObjectURL(new Blob([SRC], { type: 'text/html' }));
+  window.open(u, '_blank');
+}
+fsBtn.hidden = false;
+// Сторінка відкрита як окрема вкладка (запасний варіант): кнопка стає «Закрити»
+const child = location.protocol === 'blob:';
+if (child){
+  mp.hidden = false; mOpened = true; // у новій вкладці плеєр одразу видно, треба лише натиснути ▶
+  fsBtn.textContent = '✕ Закрити';
+  fsBtn.setAttribute('aria-label', 'Закрити вкладку і повернутися на сайт'); fsBtn.title = 'Повернутися на сайт';
+}
+fsBtn.addEventListener('click', () => {
+  if (child){
+    window.close();
+    setTimeout(() => { if (!window.closed) showMsg('Закрийте цю вкладку, щоб повернутися на сайт.'); }, 200);
+    return;
+  }
+  if (fsOn()){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  if (!fsOK){ fsOpenTab(); return; }
+  try {
+    const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    if (p && p.catch) p.catch(fsOpenTab); // iframe без дозволу: відкриваємо у новій вкладці
+  } catch (e){ fsOpenTab(); }
+});
+document.addEventListener('fullscreenchange', fsSync);
+document.addEventListener('webkitfullscreenchange', fsSync);
+
+// ---------- Дані ----------
+function render(rows){
+  if (!rows.length) showMsg('Таблиця завантажилась, але в ній не знайдено гравців: у 1-й колонці має бути нік, у 2-й номер рангу.');
+  const by = {};
+  rows.forEach(r => { (by[r.rank] = by[r.rank] || []).push(r.nick); });
+  players = [];
+  for (let r = 1; r <= 10; r++){
+    const n = (by[r] || []).slice().sort((a, b) => a.localeCompare(b, 'uk'));
+    const base = hash('orbit' + r, 5) * TAU, per = 16 + (10 - r) * 6.5; // період обертання: внутрішні швидше
+    n.forEach((nick, i) => players.push({ nick, rank: r, a0: base + i * TAU / n.length, w: TAU / per, f: false, x: 0, y: 0, dep: 1 }));
+  }
+  labels = rows.length <= 40; $('labs').setAttribute('aria-pressed', labels ? 'true' : 'false');
+  $('count').textContent = rows.length;
+  buildLegend(by); sync();
+}
+function toRows(rows){
+  return rows.slice(1).map(r => ({ nick: (r[0] || '').trim(), rank: parseInt(r[1], 10) })).filter(p => p.nick && p.rank >= 1 && p.rank <= 10);
+}
+function parseCSV(text){
+  const rows = []; let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQ){ if (c === '"' && text[i + 1] === '"'){ cur += '"'; i++; } else if (c === '"'){ inQ = false; } else { cur += c; } }
+    else if (c === '"'){ inQ = true; }
+    else if (c === ','){ row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else { cur += c; }
+  }
+  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function showMsg(t){ const m = $('msg'); m.hidden = false; m.textContent = t; }
+
+// ---------- Запуск ----------
+layout();
+if (window.google && google.script && google.script.run){
+  // Apps Script: сервер віддає лише нік і номер рангу, масив виду [[нік, номер], ...]
+  google.script.run
+    .withSuccessHandler(rows => render(rows.map(r => ({ nick: r[0], rank: r[1] }))))
+    .withFailureHandler(() => showMsg('Не вдалося завантажити список. Оновіть сторінку трохи пізніше.'))
+    .getPlayers();
+} else if (CSV_URL){
+  fetch(CSV_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => render(toRows(parseCSV(t))))
+    .catch(e => {
+      render(SNAPSHOT.map(r => ({ nick: r[0], rank: r[1] })));
+      showMsg('Показано збережену копію списку: таблицю завантажити не вдалося (' + ((e && e.message) || e) + ').');
+      setTimeout(() => { $('msg').hidden = true; }, 12000);
+    });
+} else {
+  render(toRows([['Нік','Ранг']].concat(DEMO)));
+}
+if (reduce) draw(0); else requestAnimationFrame(loop);
+</script>
+</body>
+</html>

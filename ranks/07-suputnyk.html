@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. Супутник · NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6}
+*{box-sizing:border-box}
+html{background:#05070d}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--si);
+  font:300 clamp(16px,2.1vw,19px)/1.8 'Jost','Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(ellipse 70% 55% at 50% 30%,#121a2c 0%,#05070d 72%) fixed}
+
+.sky{position:fixed;inset:0;pointer-events:none}
+body::before,body::after,.sky::before,.sky::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat}
+body::before{background-image:radial-gradient(1px 1px at 41px 63px,rgba(210,220,240,.9),transparent),radial-gradient(1px 1px at 223px 181px,rgba(210,220,240,.7),transparent),radial-gradient(1.4px 1.4px at 131px 251px,rgba(255,224,160,.8),transparent);background-size:317px 293px;animation:t1 7s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 97px 29px,rgb(210,220,240,.8),transparent),radial-gradient(1px 1px at 301px 233px,rgba(210,220,240,.6),transparent);background-size:379px 341px;animation:t2 11s ease-in-out infinite alternate}
+.sky::before{background-image:radial-gradient(1px 1px at 157px 311px,rgb(210,220,240,.85),transparent),radial-gradient(1px 1px at 369px 71px,rgba(210,220,240,.6),transparent),radial-gradient(1.4px 1.4px at 53px 143px,rgba(255,224,160,.7),transparent);background-size:433px 389px;animation:t3 5s ease-in-out infinite}
+.sky::after{background-image:radial-gradient(1px 1px at 211px 97px,rgba(210,220,240,.75),transparent),radial-gradient(1px 1px at 419px 367px,rgba(210,220,240,.6),transparent);background-size:487px 443px;animation:t4 13s ease-in-out infinite alternate}
+@keyframes t1{from{opacity:.2}to{opacity:1}}
+@keyframes t2{from{opacity:1}to{opacity:.25}}
+@keyframes t3{0%{opacity:.3}50%{opacity:1}100%{opacity:.2}}
+@keyframes t4{from{opacity:.15}to{opacity:.9}}
+
+main{position:relative;z-index:1}
+
+.hero{position:relative;height:clamp(320px,52vh,520px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+.intro{position:relative;margin-top:-34px;padding:0 20px;text-align:center}
+h1{margin:0;padding-left:.2em;font-weight:200;font-size:clamp(46px,10vw,80px);line-height:1.05;letter-spacing:.2em;color:#fff}
+h1 span{color:var(--dim)}
+.motto{margin:18px 0 0;font-size:clamp(17px,2.6vw,22px);letter-spacing:.14em;color:var(--gl)}
+.status{margin:26px auto 0;max-width:36rem;font-size:clamp(13.5px,1.8vw,15px);line-height:1.9;letter-spacing:.07em;color:var(--dim)}
+.status b{font-weight:400;color:var(--si)}
+.rule{width:min(320px,70%);height:1px;margin:38px auto 46px;background:linear-gradient(90deg,transparent,rgba(242,166,59,.55),transparent)}
+
+.story{max-width:38rem;margin:0 auto;padding:0 22px 72px}
+h2{margin:0 0 1.6em;font-weight:300;font-size:clamp(18px,2.4vw,22px);letter-spacing:.18em;color:var(--gold)}
+.story p{margin:0 0 1.35em;text-wrap:pretty}
+blockquote{margin:3rem 0 0;padding:.2rem 0 .2rem 1.4rem;border-left:1px solid rgba(242,166,59,.55)}
+blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
+
+.rise{opacity:0;transform:translateY(10px);animation:rise 1.6s ease var(--d,0s) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .rise{opacity:1;transform:none;animation:none}
+  body::before,body::after,.sky::before,.sky::after{animation:none;opacity:.7}
+}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em">← NOVA</a>
+<div class="sky" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="hero" role="img" aria-label="Супутник тихо стає на орбіту поруч із розгубленими іскрами, стабілізує їх курс і переходить до наступних, лишаючись у тіні">
+    <canvas id="c"></canvas>
+  </section>
+
+  <header class="intro">
+    <h1 class="rise" style="--d:2.5s"><span>7.</span> Супутник</h1>
+    <p class="motto rise" style="--d:3.1s">Підтримка та розвиток</p>
+    <p class="status rise" style="--d:3.6s">Внесок: <b>900 000</b> · Разом: <b>2 850 000</b> · Зарплата: <b>5 500</b> · Статус: <b>«Створюємо майбутнє»</b></p>
+    <div class="rule rise" style="--d:4s"></div>
+  </header>
+
+  <article class="story">
+    <h2 class="rise" style="--d:4.3s">Орбіта довіри</h2>
+    <p class="rise" style="--d:4.6s">На цьому етапі людина вже досконально знає кожен куточок спільного світу і не раз проходила крізь шторми та випробування разом із сім'єю. Вона розуміє головне: власний досвід не має жодної цінності, якщо ти не ділишся ним із тими, хто тільки починає свій шлях.</p>
+    <p class="rise" style="--d:4.9s">Був час, коли кілька новачків у таборі зіткнулися з серйозними труднощами: нові завдання здавалися занадто складними, ресурси виснажувалися, а розгубленість породжувала бажання все кинути. Багато хто опустив би руки, вважаючи, що кожен має вчитися на власних помилках.</p>
+    <p class="rise" style="--d:5.2s">Але наш «Супутник» обрав інший шлях. Людина тихо вийшла на орбіту тих, кому була потрібна допомога, стала поруч і спокійно провела їх крізь найскладніші перешкоди, підтримуючи теплим словом і дієвою порадою. Без пафосу і зайвих слів вона показала, як правильно розраховувати сили та триматися разом.</p>
+    <p class="rise" style="--d:5.5s">Коли новачки успішно подолали кризу і вперше щиро посміхнулися, стало зрозуміло: «Супутник» — це не просто високі показники в таблиці. Це невидима, але непохитна сила, яка тримає сузір'я на правильній орбіті та створює завтрашній день для всієї сім'ї.</p>
+    <blockquote class="rise" style="--d:5.9s"><p>«Твоя справжня вага в сім'ї вимірюється не кількістю зібраних ресурсів, а тим, скільком людям ти допоміг знайти свій шлях у темряві.»</p></blockquote>
+  </article>
+</main>
+
+<script>
+(function(){
+'use strict';
+var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TAU = 6.28318530718;
+var W = 1, H = 1, S = 1, CX = 0, CY = 0;
+var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, warm = 0, visible = true;
+var t0 = 0, last = 0;
+
+function sm(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function hh(i){ var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function vn(x){ var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hh(i) * (1 - u) + hh(i + 1) * u; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+
+// --- фонове сузір'я (відлуння) ---
+var bgStars = [];
+var bgLinks = [];
+function initBg(){
+  var layout = [
+    { x: -0.38, y: -0.32 }, { x: -0.12, y: -0.40 }, { x: 0.18, y: -0.34 },
+    { x: 0.36, y: -0.12 }, { x: 0.22, y: 0.16 }, { x: -0.10, y: 0.26 },
+    { x: -0.34, y: 0.08 }, { x: 0.04, y: -0.06 }
+  ];
+  bgStars = layout.map(function(L, i){
+    return { bx: L.x, by: L.y, phase: hh(i * 3.7) * TAU };
+  });
+  bgLinks = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[1,7],[4,7],[6,7]];
+}
+
+// --- розгублені іскри (новачки) ---
+var sparks = [];
+function initSparks(){
+  // 5 іскор у різних місцях переднього плану
+  var layout = [
+    { x: -0.28, y: 0.18, size: 0.85 },
+    { x:  0.22, y: 0.28, size: 0.75 },
+    { x: -0.08, y: -0.22, size: 0.90 },
+    { x:  0.32, y: -0.18, size: 0.70 },
+    { x: -0.36, y: -0.08, size: 0.80 }
+  ];
+  sparks = layout.map(function(L, i){
+    return {
+      bx: L.x, by: L.y,
+      size: L.size,
+      // початковий хаотичний стан
+      wobble: 0.9,
+      lit: 0.25 + hh(i * 2.2) * 0.15,
+      phase: hh(i * 5.3) * TAU,
+      // коли супутник її «взяв»
+      helped: 0,          // 0..1
+      helpTime: 0
+    };
+  });
+}
+
+// --- супутник ---
+var sat = {
+  // орбіта навколо поточної іскри
+  target: 0,
+  angle: 0,
+  radius: 0.09,
+  x: 0, y: 0
+};
+
+function size(){
+  var r = hero.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  S = Math.min(1.3, Math.max(0.8, Math.min(W, H) / 420));
+  CX = W * 0.5;
+  CY = H * 0.47;
+  if (!bgStars.length) initBg();
+  if (!sparks.length) initSparks();
+}
+
+function posOf(bx, by){
+  var sc = Math.min(W, H) * 0.70;
+  return [CX + bx * sc, CY + by * sc * 0.82];
+}
+
+// --- малювання тьмяної зірки фону ---
+function paintBgStar(x, y, phase, t){
+  var a = 0.18 + 0.08 * Math.sin(phase + t * 1.4);
+  cx.fillStyle = 'rgba(180,195,220,' + a.toFixed(3) + ')';
+  cx.beginPath();
+  cx.arc(x, y, 1.3 * S, 0, TAU);
+  cx.fill();
+}
+
+// --- малювання іскри ---
+function paintSpark(x, y, size, lit, wobble, phase, t, warmth){
+  var pulse = 0.65 + 0.35 * Math.sin(phase + t * (2.5 + wobble * 3));
+  // коли розгублена — додаткове тремтіння позиції
+  var jx = (vn(t * 6 + phase) - 0.5) * 4 * S * wobble;
+  var jy = (vn(t * 5.2 + phase * 1.3) - 0.5) * 4 * S * wobble;
+  x += jx; y += jy;
+
+  var I = lit * pulse * (1 + 0.18 * warmth);
+  if (I < 0.06){
+    cx.fillStyle = 'rgba(150,160,185,' + (0.2 + 0.1 * Math.sin(phase + t)).toFixed(3) + ')';
+    cx.beginPath();
+    cx.arc(x, y, 1.4 * S * size, 0, TAU);
+    cx.fill();
+    return;
+  }
+  var rg = 26 * size * S * (0.7 + 0.4 * lit);
+  var gr = cx.createRadialGradient(x, y, 0, x, y, rg);
+  gr.addColorStop(0, 'rgba(255,230,170,' + (0.3 * I).toFixed(3) + ')');
+  gr.addColorStop(0.2, 'rgba(242,170,70,' + (0.12 * I).toFixed(3) + ')');
+  gr.addColorStop(0.55, 'rgba(180,100,30,' + (0.035 * I).toFixed(3) + ')');
+  gr.addColorStop(1, 'rgba(100,50,15,0)');
+  cx.fillStyle = gr;
+  cx.fillRect(x - rg, y - rg, rg * 2, rg * 2);
+
+  var coreR = (1.2 + 1.9 * size * Math.min(1, lit + 0.15)) * S;
+  cx.fillStyle = 'rgba(255,245,220,' + Math.min(1, 0.55 + 0.45 * I).toFixed(3) + ')';
+  cx.beginPath();
+  cx.arc(x, y, coreR, 0, TAU);
+  cx.fill();
+}
+
+// --- малювання супутника (скромний) ---
+function paintSat(x, y, t, warmth){
+  var pulse = 0.85 + 0.15 * Math.sin(t * 2.1);
+  var I = 0.7 * pulse * (1 + 0.2 * warmth);
+  var rg = 22 * S;
+  var gr = cx.createRadialGradient(x, y, 0, x, y, rg);
+  gr.addColorStop(0, 'rgba(230,235,250,' + (0.28 * I).toFixed(3) + ')');
+  gr.addColorStop(0.25, 'rgba(190,200,230,' + (0.1 * I).toFixed(3) + ')');
+  gr.addColorStop(1, 'rgba(120,140,180,0)');
+  cx.fillStyle = gr;
+  cx.fillRect(x - rg, y - rg, rg * 2, rg * 2);
+
+  cx.fillStyle = 'rgba(240,245,255,' + Math.min(1, 0.7 + 0.3 * I).toFixed(3) + ')';
+  cx.beginPath();
+  cx.arc(x, y, 2.1 * S, 0, TAU);
+  cx.fill();
+}
+
+// --- тонка орбітальна дуга між супутником і іскрою ---
+function paintOrbitArc(sx, sy, ix, iy, strength, t){
+  if (strength < 0.05) return;
+  var mx = (sx + ix) / 2;
+  var my = (sy + iy) / 2;
+  var dx = ix - sx, dy = iy - sy;
+  var len = Math.hypot(dx, dy) || 1;
+  var nx = -dy / len, ny = dx / len;
+  var bend = 8 * S;
+  var cxp = mx + nx * bend;
+  var cyp = my + ny * bend;
+
+  var a = 0.14 * strength * (0.7 + 0.3 * Math.sin(t * 1.8));
+  cx.strokeStyle = 'rgba(200,215,240,' + a.toFixed(3) + ')';
+  cx.lineWidth = 1.1 * S;
+  cx.lineCap = 'round';
+  cx.setLineDash([3 * S, 4 * S]);
+  cx.beginPath();
+  cx.moveTo(sx, sy);
+  cx.quadraticCurveTo(cxp, cyp, ix, iy);
+  cx.stroke();
+  cx.setLineDash([]);
+}
+
+// --- статична сцена ---
+function still(){
+  cx.clearRect(0, 0, W, H);
+  // фон
+  for (var i = 0; i < bgLinks.length; i++){
+    var L = bgLinks[i];
+    var p1 = posOf(bgStars[L[0]].bx, bgStars[L[0]].by);
+    var p2 = posOf(bgStars[L[1]].bx, bgStars[L[1]].by);
+    cx.strokeStyle = 'rgba(140,155,185,0.08)';
+    cx.lineWidth = 0.8;
+    cx.beginPath();
+    cx.moveTo(p1[0], p1[1]);
+    cx.lineTo(p2[0], p2[1]);
+    cx.stroke();
+  }
+  for (var j = 0; j < bgStars.length; j++){
+    var bs = bgStars[j];
+    var bp = posOf(bs.bx, bs.by);
+    paintBgStar(bp[0], bp[1], bs.phase, 10);
+  }
+  // упевнені іскри
+  for (var k = 0; k < sparks.length; k++){
+    var sp = sparks[k];
+    var p = posOf(sp.bx, sp.by);
+    paintSpark(p[0], p[1], sp.size, 0.88, 0.05, sp.phase, 10, 0.1);
+  }
+  // супутник на орбіті біля першої
+  var fp = posOf(sparks[0].bx, sparks[0].by);
+  paintSat(fp[0] + 28 * S, fp[1] - 12 * S, 10, 0.1);
+}
+
+// --- основний кадр ---
+function draw(t, dt){
+  // хронологія допомоги: супутник послідовно підходить до кожної іскри
+  // 0–2 с   : тільки розгублені іскри + фон
+  // 2–4 с   : поява супутника біля першої
+  // далі    : ~2.8 с на кожну іскру
+  var helpStart = 2.2;
+  var perSpark = 2.9;
+  var currentTarget = Math.min(sparks.length - 1, Math.floor(Math.max(0, t - helpStart) / perSpark));
+  var localT = (t - helpStart) % perSpark;
+  var helpProgress = sm(0.3, 1.8, localT);   // наскільки вже допоміг поточній
+
+  // тепло від курсора
+  var now = performance.now();
+  var targetW = 0;
+  if (!(mouse.touch && now - mouse.t > 1600)){
+    var minD = 1e5;
+    for (var i = 0; i < sparks.length; i++){
+      var p = posOf(sparks[i].bx, sparks[i].by);
+      minD = Math.min(minD, Math.hypot(mouse.x - p[0], mouse.y - p[1]));
+    }
+    // також від супутника
+    minD = Math.min(minD, Math.hypot(mouse.x - sat.x, mouse.y - sat.y));
+    targetW = 1 - sm(0, Math.min(W, H) * 0.38, minD);
+  }
+  warm += (targetW - warm) * (1 - Math.exp(-dt / 0.55));
+
+  cx.clearRect(0, 0, W, H);
+
+  // --- фонове сузір'я (дуже тихе) ---
+  for (var i = 0; i < bgLinks.length; i++){
+    var L = bgLinks[i];
+    var p1 = posOf(bgStars[L[0]].bx, bgStars[L[0]].by);
+    var p2 = posOf(bgStars[L[1]].bx, bgStars[L[1]].by);
+    cx.strokeStyle = 'rgba(140,155,185,0.07)';
+    cx.lineWidth = 0.7 * S;
+    cx.beginPath();
+    cx.moveTo(p1[0], p1[1]);
+    cx.lineTo(p2[0], p2[1]);
+    cx.stroke();
+  }
+  for (var j = 0; j < bgStars.length; j++){
+    var bs = bgStars[j];
+    var bp = posOf(bs.bx, bs.by);
+    paintBgStar(bp[0], bp[1], bs.phase, t);
+  }
+
+  // --- оновлення стану іскор ---
+  for (var k = 0; k < sparks.length; k++){
+    var sp = sparks[k];
+    if (k < currentTarget){
+      // вже допомогли повністю
+      sp.helped = 1;
+      sp.wobble = 0.04;
+      sp.lit = 0.88;
+    } else if (k === currentTarget && t > helpStart){
+      sp.helped = helpProgress;
+      sp.wobble = lerp(0.85, 0.05, helpProgress);
+      sp.lit = lerp(0.28, 0.88, helpProgress);
+    } else {
+      // ще чекають — тремтять
+      sp.helped = 0;
+      sp.wobble = 0.7 + 0.25 * Math.sin(t * 1.3 + sp.phase);
+      sp.lit = 0.22 + 0.12 * Math.sin(t * 2.1 + sp.phase);
+    }
+  }
+
+  // --- позиція супутника ---
+  var satVisible = t > helpStart - 0.4;
+  if (satVisible){
+    var tgt = sparks[currentTarget];
+    var tp = posOf(tgt.bx, tgt.by);
+    // орбітальний кут
+    sat.angle = t * 0.9 + currentTarget * 1.7;
+    var orbitR = 26 * S + 6 * S * Math.sin(t * 0.7);
+    // трохи позаду і збоку
+    var ox = Math.cos(sat.angle) * orbitR;
+    var oy = Math.sin(sat.angle) * orbitR * 0.7;
+    // плавний перехід між іскрами
+    if (localT < 0.4 && currentTarget > 0){
+      var prev = sparks[currentTarget - 1];
+      var pp = posOf(prev.bx, prev.by);
+      var blend = sm(0, 0.4, localT);
+      sat.x = lerp(pp[0] + ox, tp[0] + ox, blend);
+      sat.y = lerp(pp[1] + oy, tp[1] + oy, blend);
+    } else {
+      sat.x = tp[0] + ox;
+      sat.y = tp[1] + oy;
+    }
+  }
+
+  // --- орбітальні дуги (нитки впевненості) ---
+  if (satVisible && currentTarget < sparks.length){
+    var tgt = sparks[currentTarget];
+    var tp = posOf(tgt.bx, tgt.by);
+    paintOrbitArc(sat.x, sat.y, tp[0], tp[1], helpProgress * 0.9 + 0.2, t);
+  }
+  // залишити легкі дуги біля вже допоможених
+  for (var k = 0; k < currentTarget; k++){
+    var sp = sparks[k];
+    var p = posOf(sp.bx, sp.by);
+    var ang = t * 0.6 + k * 2.1;
+    var sx = p[0] + Math.cos(ang) * 22 * S;
+    var sy = p[1] + Math.sin(ang) * 15 * S;
+    paintOrbitArc(sx, sy, p[0], p[1], 0.25, t);
+  }
+
+  // --- іскри ---
+  for (var k = 0; k < sparks.length; k++){
+    var sp = sparks[k];
+    var p = posOf(sp.bx, sp.by);
+    paintSpark(p[0], p[1], sp.size, sp.lit, sp.wobble, sp.phase, t, warm * 0.4);
+  }
+
+  // --- супутник (малюємо поверх, але він скромний) ---
+  if (satVisible){
+    var appear = sm(helpStart - 0.4, helpStart + 0.5, t);
+    // трохи зменшуємо яскравість, щоб не перебивав
+    paintSat(sat.x, sat.y, t, warm * 0.5);
+    // ледь помітний слід орбіти
+    if (appear > 0.5){
+      cx.strokeStyle = 'rgba(180,195,230,' + (0.06 * appear).toFixed(3) + ')';
+      cx.lineWidth = 0.8 * S;
+      cx.beginPath();
+      var tgt = sparks[currentTarget];
+      var tp = posOf(tgt.bx, tgt.by);
+      cx.ellipse(tp[0], tp[1], 28 * S, 18 * S, 0, 0, TAU);
+      cx.stroke();
+    }
+  }
+}
+
+function loop(now){
+  if (!t0) t0 = now;
+  var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  last = now;
+  if (visible) draw((now - t0) / 1000, dt);
+  requestAnimationFrame(loop);
+}
+
+function onMove(e){
+  var r = hero.getBoundingClientRect();
+  mouse.x = e.clientX - r.left;
+  mouse.y = e.clientY - r.top;
+  mouse.t = performance.now();
+  mouse.touch = e.pointerType === 'touch';
+}
+
+function resized(){
+  size();
+  if (reduce) still();
+}
+
+size();
+if (window.ResizeObserver) new ResizeObserver(resized).observe(hero);
+else addEventListener('resize', resized);
+
+if (reduce){
+  still();
+} else {
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
+  }
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

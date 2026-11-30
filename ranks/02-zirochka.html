@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Зірочка · NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6}
+*{box-sizing:border-box}
+html{background:#05070d}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--si);
+  font:300 clamp(16px,2.1vw,19px)/1.8 'Jost','Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(ellipse 70% 55% at 50% 30%,#121a2c 0%,#05070d 72%) fixed}
+
+/* Далекі зорі: чотири розріджені шари мерехтять із різними періодами, тож небо ніколи не завмирає разом */
+.sky{position:fixed;inset:0;pointer-events:none}
+body::before,body::after,.sky::before,.sky::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat}
+body::before{background-image:radial-gradient(1px 1px at 41px 63px,rgba(210,220,240,.9),transparent),radial-gradient(1px 1px at 223px 181px,rgba(210,220,240,.7),transparent),radial-gradient(1.4px 1.4px at 131px 251px,rgba(255,224,160,.8),transparent);background-size:317px 293px;animation:t1 7s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 97px 29px,rgba(210,220,240,.8),transparent),radial-gradient(1px 1px at 301px 233px,rgba(210,220,240,.6),transparent);background-size:379px 341px;animation:t2 11s ease-in-out infinite alternate}
+.sky::before{background-image:radial-gradient(1px 1px at 157px 311px,rgba(210,220,240,.85),transparent),radial-gradient(1px 1px at 369px 71px,rgba(210,220,240,.6),transparent),radial-gradient(1.4px 1.4px at 53px 143px,rgba(255,224,160,.7),transparent);background-size:433px 389px;animation:t3 5s ease-in-out infinite}
+.sky::after{background-image:radial-gradient(1px 1px at 211px 97px,rgba(210,220,240,.75),transparent),radial-gradient(1px 1px at 419px 367px,rgba(210,220,240,.6),transparent);background-size:487px 443px;animation:t4 13s ease-in-out infinite alternate}
+@keyframes t1{from{opacity:.2}to{opacity:1}}
+@keyframes t2{from{opacity:1}to{opacity:.25}}
+@keyframes t3{0%{opacity:.3}50%{opacity:1}100%{opacity:.2}}
+@keyframes t4{from{opacity:.15}to{opacity:.9}}
+
+main{position:relative;z-index:1}
+
+/* Сцена: дві зірки й промінь між ними. Полотно прозоре, зорі лишаються під ним */
+.hero{position:relative;height:clamp(300px,50vh,470px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+.intro{position:relative;margin-top:-34px;padding:0 20px;text-align:center}
+h1{margin:0;padding-left:.2em;font-weight:200;font-size:clamp(46px,10vw,80px);line-height:1.05;letter-spacing:.2em;color:#fff}
+h1 span{color:var(--dim)}
+.motto{margin:18px 0 0;font-size:clamp(17px,2.6vw,22px);letter-spacing:.14em;color:var(--gl)}
+.status{margin:26px auto 0;max-width:34rem;font-size:clamp(13.5px,1.8vw,15px);line-height:1.9;letter-spacing:.07em;color:var(--dim)}
+.status b{font-weight:400;color:var(--si)}
+.rule{width:min(320px,70%);height:1px;margin:38px auto 46px;background:linear-gradient(90deg,transparent,rgba(242,166,59,.55),transparent)}
+
+.story{max-width:38rem;margin:0 auto;padding:0 22px 72px}
+h2{margin:0 0 1.6em;font-weight:300;font-size:clamp(18px,2.4vw,22px);letter-spacing:.18em;color:var(--gold)}
+.story p{margin:0 0 1.35em;text-wrap:pretty}
+blockquote{margin:3rem 0 0;padding:.2rem 0 .2rem 1.4rem;border-left:1px solid rgba(242,166,59,.55)}
+blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
+
+.rise{opacity:0;transform:translateY(10px);animation:rise 1.6s ease var(--d,0s) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* Тиха версія: без руху, обидві зірки й промінь між ними вже світять, текст одразу видно */
+@media (prefers-reduced-motion:reduce){
+  .rise{opacity:1;transform:none;animation:none}
+  body::before,body::after,.sky::before,.sky::after{animation:none;opacity:.7}
+}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em">← NOVA</a>
+<div class="sky" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="hero" role="img" aria-label="Зірка простягає промінь світла до нової слабкої іскри, і та розгорається рівним світлом">
+    <canvas id="c"></canvas>
+  </section>
+
+  <header class="intro">
+    <h1 class="rise" style="--d:2.2s"><span>2.</span> Зірочка</h1>
+    <p class="motto rise" style="--d:2.8s">Світити — це допомагати</p>
+    <p class="status rise" style="--d:3.3s">Внесок: <b>150 000</b> · Зарплата: <b>1 000</b> · Статус: <b>«Більше, ніж гра»</b></p>
+    <div class="rule rise" style="--d:3.7s"></div>
+  </header>
+
+  <article class="story">
+    <h2 class="rise" style="--d:4s">Перший промінь для іншого</h2>
+    <p class="rise" style="--d:4.3s">Минув перший час. Початкові побоювання та ніяковість залишилися позаду. Тепер уже вдається впевнено орієнтуватися в чаті, знати правила та розуміти, як усе влаштовано. Але справжнє перетворення сталося не тоді, коли з’явилися перші зібрані ресурси, а під час однієї пізньої розмови.</p>
+    <p class="rise" style="--d:4.6s">У групу зайшов новий гравець — збентежений, який щойно припустився безглуздої помилки й опустив руки. Хтось у чаті мовчав, хтось був зайнятий своїми справами. І в цей момент з’явилася думка: «Пам'ять ще свіжа, як самостійно було страшно всього тиждень тому».</p>
+    <p class="rise" style="--d:4.9s">Тут не було місця повчанням чи спробам удавати з себе мудреця. У приватні повідомлення полетіли прості слова: «Не переймайся, це дрібниці. Давай допоможу все виправити, адже довелося через це пройти на власному досвіді».</p>
+    <p class="rise" style="--d:5.2s">Розмова затягнулася до півночі: розбиралися з деталями, сміялися з кумедних огріхів і ділилися простими життєвими історіями. Тоді вперше прийшло відчуття: NOVA — це справді більше, ніж просто гра на екрані. Це про людей, які стають світлом одне для одного у найтемніші моменти.</p>
+    <blockquote class="rise" style="--d:5.6s"><p>«Стати справжньою частиною сім’ї вдається не тоді, коли приймаєш допомогу, а тоді, коли робиш перший свідомий крок, щоб освітити шлях комусь іншому.»</p></blockquote>
+  </article>
+</main>
+
+
+<script>
+(function(){
+'use strict';
+var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TAU = 6.2832;
+// Хронологія сцени, секунди: нова іскра, початок променя, тривалість його росту
+var TB = 3.2, TG = 5.4, GROW = 3.4, TT = TG + GROW;   // TT: мить, коли промінь торкається іскри
+var W = 1, H = 1, S = 1, RG = 100, LEN = 1;
+var A = { x: 0, y: 0 }, B = { x: 0, y: 0 }, CP = { x: 0, y: 0 };
+var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, wA = 0, wB = 0, visible = true, t0 = 0, last = 0;
+
+// Допоміжні функції: плавний перехід, шум значень, гаусів «сплеск»
+function sm(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function hh(i){ var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function vn(x){ var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hh(i) * (1 - u) + hh(i + 1) * u; }
+function bump(u, c, w){ var d = (u - c) / w; return Math.exp(-d * d); }
+function q(u){   // точка на дузі променя: легка крива, наче простягнута рука
+  var a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+  return [a * A.x + b * CP.x + c * B.x, a * A.y + b * CP.y + c * B.y];
+}
+
+function size(){
+  var r = hero.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), narrow;
+  W = Math.max(1, r.width); H = Math.max(1, r.height); narrow = W < 520;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  A.x = W * (narrow ? .64 : .63); A.y = H * (narrow ? .32 : .34);   // наша Зірочка: трохи правіше й вище
+  B.x = W * (narrow ? .30 : .36); B.y = H * .70;                      // нова іскра: осторонь і нижче
+  var dx = B.x - A.x, dy = B.y - A.y; LEN = Math.hypot(dx, dy);
+  CP.x = (A.x + B.x) / 2 - dy * .12; CP.y = (A.y + B.y) / 2 + dx * .12; // вигин дуги вгору й ліворуч
+  S = Math.min(1.4, Math.max(.85, Math.min(W, H) / 380));
+  RG = Math.min(W * .30, H * .34);
+}
+
+// Одна зірка: сяйво з м'яким фізичним спадом, тепле гало й крихітне ядро
+function star(x, y, I, f, rg, w, k){
+  if (I < .002) return;
+  var Al = I * Math.min(1.25, f / .9) * (1 + .28 * w), r = rg * (1 + .08 * w);
+  function c(R, G, Bl, a){ return 'rgba(' + R + ',' + G + ',' + Bl + ',' + Math.min(1, a * Al).toFixed(3) + ')'; }
+  var gr = cx.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, c(255, 240, 205, .34)); gr.addColorStop(.03, c(255, 226, 160, .20));
+  gr.addColorStop(.09, c(250, 190, 100, .10)); gr.addColorStop(.2, c(242, 166, 59, .045));
+  gr.addColorStop(.4, c(210, 130, 50, .018)); gr.addColorStop(.7, c(140, 80, 30, .006));
+  gr.addColorStop(1, c(140, 80, 30, 0));
+  cx.fillStyle = gr; cx.fillRect(x - r, y - r, r * 2, r * 2);
+  var hr = (2 + 4 * Math.min(1, I)) * S * k, hg = cx.createRadialGradient(x, y, 0, x, y, hr * 2.2);
+  hg.addColorStop(0, 'rgba(255,244,214,' + Math.min(1, .55 * Al).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,224,160,0)');
+  cx.fillStyle = hg; cx.beginPath(); cx.arc(x, y, hr * 2.2, 0, TAU); cx.fill();
+  cx.fillStyle = 'rgba(255,250,235,' + Math.min(1, .5 + .5 * Math.min(1, I) * Math.min(1, f)).toFixed(3) + ')';
+  cx.beginPath(); cx.arc(x, y, (.35 + 1.55 * Math.min(1, I)) * S * k * (.92 + .16 * Math.min(1.2, f)), 0, TAU); cx.fill();
+}
+
+// Промінь: тонка дуга з градієнтом уздовж неї. Видимий до точки росту p, «дихає» (m),
+// а по ньому від Зірочки до іскри біжить м'який дотик (позиція uc, сила e)
+function beam(p, m, uc, e, boost){
+  var g = cx.createLinearGradient(A.x, A.y, B.x, B.y), pe = p * 1.07, i, u, a;
+  for (i = 0; i <= 20; i++){
+    u = i / 20;
+    a = (.17 - .08 * u + .45 * e * bump(u, uc, .13)) * (1 - sm(pe - .07, pe, u))
+      * sm(0, .05, u) * (1 - .5 * sm(.92, 1, u)) * m * boost;
+    g.addColorStop(u, 'rgba(255,232,180,' + Math.min(1, a).toFixed(3) + ')');
+  }
+  cx.strokeStyle = g; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(A.x, A.y); cx.quadraticCurveTo(CP.x, CP.y, B.x, B.y);
+  cx.lineWidth = 3.2; cx.globalAlpha = .2; cx.stroke();   // ледь помітне м'яке сяйво навколо
+  cx.lineWidth = 1.1; cx.globalAlpha = 1; cx.stroke();    // тонке ядро променя
+}
+
+// Малює кадр за готовим станом s
+function render(s){
+  cx.clearRect(0, 0, W, H);
+  if (s.p > .001) beam(s.p, s.m, s.uc, s.e, s.boost);
+  // Крихітні пилинки тепла рухаються вздовж променя від Зірочки до іскри
+  for (var k = 0; k < s.motes; k++){
+    var u = (s.t * .06 + k / 5) % 1, pt = q(u), off = Math.sin(s.t * .8 + k * 1.7) * 3 * S;
+    var nx = -(B.y - A.y) / LEN, ny = (B.x - A.x) / LEN;
+    cx.fillStyle = 'rgba(255,236,190,' + (.5 * Math.sin(Math.PI * u) * s.mm).toFixed(3) + ')';
+    cx.beginPath(); cx.arc(pt[0] + nx * off, pt[1] + ny * off, .9 * S, 0, TAU); cx.fill();
+  }
+  // Єдине слабке кільце: відповідь іскри на перший дотик
+  if (s.rip > 0 && s.rip < 1){
+    var rr = s.rgB * (.2 + 1.0 * (1 - Math.pow(1 - s.rip, 2))), ra = .2 * Math.pow(1 - s.rip, 1.4) * sm(0, .1, s.rip);
+    cx.strokeStyle = 'rgba(255,226,160,' + ra.toFixed(3) + ')'; cx.lineWidth = 1;
+    cx.beginPath(); cx.arc(B.x, B.y, rr, 0, TAU); cx.stroke();
+  }
+  star(B.x + s.jxB, B.y + s.jyB, s.IB, s.fB, s.rgB, s.wB, .8);
+  star(A.x + s.jxA, A.y + s.jyA, s.IA, s.fA, RG, s.wA, 1.15);
+}
+
+function draw(t, dt){
+  var s = { t: t };
+  // Зірочка: з'являється швидко й спокійно, мерехтить м'яко й упевнено
+  s.IA = sm(0, 1.2, t - .25);
+  s.fA = .94 + .05 * Math.sin(TAU * 2.1 * t) + .035 * Math.sin(TAU * 5.3 * t + .9) + .02 * Math.sin(TAU * 11 * t)
+       + .1 * (vn(t * 5) - .5) + .03 * Math.sin(TAU * t / 8);
+  s.jxA = (vn(t * 4.7 + 3) - .5) * .3; s.jyA = (vn(t * 4.1 + 19) - .5) * .3;
+
+  // Нова іскра: слабка, нестабільна, з провалами. Після дотику променя вирівнюється й теплішає
+  var ub = t - TB, c = sm(0, 1, (t - TT) / 6.5), IB0 = 0;
+  if (ub > 0){
+    var ramp = Math.pow(sm(0, 1, ub / 2.8), 1.5) * .3;
+    var bm = .10 * bump(ub, .2, .1) + .18 * bump(ub, .9, .14) + .24 * bump(ub, 1.6, .18);
+    IB0 = Math.min(.34, ramp + bm * (1 - ramp));
+  }
+  s.IB = IB0 * (1 - c) + .78 * c * (ub > 0 ? 1 : 0);
+  var unst = 1 - c * .88;
+  var fU = .62 + .6 * (vn(t * 12 + 5) - .5) + .12 * Math.sin(TAU * 5.7 * t) + .08 * Math.sin(TAU * 14 * t + 2);
+  var fC = .9 + .05 * Math.sin(TAU * 2.7 * t + 1) + .035 * Math.sin(TAU * 6.1 * t + .3) + .08 * (vn(t * 6 + 2) - .5);
+  var dip = sm(.64, .84, vn(t * 2.4 + 7)) * unst;                      // раптові провали яскравості
+  s.fB = Math.min(1.2, Math.max(.15, (fU * (1 - c) + fC * c) * (1 - .8 * dip)));
+  var jam = .25 + .6 * unst;
+  s.jxB = (vn(t * 8.3 + 31) - .5) * jam; s.jyB = (vn(t * 7.1 + 53) - .5) * jam;
+  s.rgB = RG * .62 * (.3 + .7 * sm(0, 1, s.IB / .78));
+
+  // Промінь: росте від Зірочки до іскри, потім дихає, і кожен подих несе м'який дотик
+  s.p = sm(0, 1, (t - TG) / GROW);
+  var mg = .55, beta = 0;
+  s.uc = 0; s.e = 0; s.motes = 0; s.mm = 0; s.rip = -1; s.m = mg;
+  if (t > TT){
+    beta = ((t - TT) / 5.4) % 1;
+    var mb = .16 + .84 * Math.pow(Math.sin(Math.PI * beta), 1.3), kk = sm(0, 1, (t - TT) / 1.2);
+    s.m = mg * (1 - kk) + mb * kk;
+    if (beta < .62){ s.uc = beta / .62; s.e = Math.sin(Math.PI * s.uc); }
+    s.motes = 5; s.mm = sm(0, 1, (t - TT - 1) / 2) * s.m;
+    s.rip = (t - TT) / 5;
+  }
+
+  // Тепло від наближення курсора чи дотику: плавно, без стрибків
+  var now = performance.now(), tA = 0, tBw = 0, R = Math.min(W, H) * .45;
+  if (!(mouse.touch && now - mouse.t > 1600)){
+    tA = 1 - sm(0, R, Math.hypot(mouse.x - A.x, mouse.y - A.y));
+    tBw = 1 - sm(0, R, Math.hypot(mouse.x - B.x, mouse.y - B.y));
+  }
+  var kd = 1 - Math.exp(-dt / .7);
+  wA += (tA - wA) * kd; wB += (tBw - wB) * kd;
+  s.wA = wA; s.wB = wB; s.boost = 1 + .3 * Math.max(wA, wB);
+  render(s);
+}
+
+// Тиха версія: обидві зірки й промінь між ними вже світять
+function still(){
+  render({ t: 20, IA: 1, fA: .94, jxA: 0, jyA: 0, IB: .78, fB: .9, jxB: 0, jyB: 0, rgB: RG * .62, wA: 0, wB: 0,
+    p: 1, m: .7, uc: .55, e: 1, boost: 1, motes: 0, mm: 0, rip: -1 });
+}
+
+function loop(now){
+  if (!t0) t0 = now;
+  var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
+  if (visible) draw((now - t0) / 1000, dt);
+  requestAnimationFrame(loop);
+}
+function onMove(e){
+  var r = hero.getBoundingClientRect();
+  mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.t = performance.now(); mouse.touch = e.pointerType === 'touch';
+}
+function resized(){ size(); if (reduce) still(); }
+
+size();
+if (window.ResizeObserver) new ResizeObserver(resized).observe(hero); else addEventListener('resize', resized);
+if (reduce){
+  still();
+} else {
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

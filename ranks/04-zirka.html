@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4. Зірка · NOVA</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6}
+*{box-sizing:border-box}
+html{background:#05070d}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--si);
+  font:300 clamp(16px,2.1vw,19px)/1.8 'Jost','Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(ellipse 70% 55% at 50% 30%,#121a2c 0%,#05070d 72%) fixed}
+
+/* Далекі зорі */
+.sky{position:fixed;inset:0;pointer-events:none}
+body::before,body::after,.sky::before,.sky::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:repeat}
+body::before{background-image:radial-gradient(1px 1px at 41px 63px,rgba(210,220,240,.9),transparent),radial-gradient(1px 1px at 223px 181px,rgba(210,220,240,.7),transparent),radial-gradient(1.4px 1.4px at 131px 251px,rgba(255,224,160,.8),transparent);background-size:317px 293px;animation:t1 7s ease-in-out infinite alternate}
+body::after{background-image:radial-gradient(1px 1px at 97px 29px,rgb(210,220,240,.8),transparent),radial-gradient(1px 1px at 301px 233px,rgba(210,220,240,.6),transparent);background-size:379px 341px;animation:t2 11s ease-in-out infinite alternate}
+.sky::before{background-image:radial-gradient(1px 1px at 157px 311px,rgb(210,220,240,.85),transparent),radial-gradient(1px 1px at 369px 71px,rgb(210,220,240,.6),transparent),radial-gradient(1.4px 1.4px at 53px 143px,rgba(255,224,160,.7),transparent);background-size:433px 389px;animation:t3 5s ease-in-out infinite}
+.sky::after{background-image:radial-gradient(1px 1px at 211px 97px,rgba(210,220,240,.75),transparent),radial-gradient(1px 1px at 419px 367px,rgb(210,220,240,.6),transparent);background-size:487px 443px;animation:t4 13s ease-in-out infinite alternate}
+@keyframes t1{from{opacity:.2}to{opacity:1}}
+@keyframes t2{from{opacity:1}to{opacity:.25}}
+@keyframes t3{0%{opacity:.3}50%{opacity:1}100%{opacity:.2}}
+@keyframes t4{from{opacity:.15}to{opacity:.9}}
+
+main{position:relative;z-index:1}
+
+.hero{position:relative;height:clamp(320px,52vh,520px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+.intro{position:relative;margin-top:-34px;padding:0 20px;text-align:center}
+h1{margin:0;padding-left:.2em;font-weight:200;font-size:clamp(46px,10vw,80px);line-height:1.05;letter-spacing:.2em;color:#fff}
+h1 span{color:var(--dim)}
+.motto{margin:18px 0 0;font-size:clamp(17px,2.6vw,22px);letter-spacing:.14em;color:var(--gl)}
+.status{margin:26px auto 0;max-width:38rem;font-size:clamp(13px,1.7vw,14.5px);line-height:1.9;letter-spacing:.06em;color:var(--dim)}
+.status b{font-weight:400;color:var(--si)}
+.rule{width:min(320px,70%);height:1px;margin:38px auto 46px;background:linear-gradient(90deg,transparent,rgba(242,166,59,.55),transparent)}
+
+.story{max-width:38rem;margin:0 auto;padding:0 22px 72px}
+h2{margin:0 0 1.6em;font-weight:300;font-size:clamp(18px,2.4vw,22px);letter-spacing:.18em;color:var(--gold)}
+.story p{margin:0 0 1.35em;text-wrap:pretty}
+blockquote{margin:3rem 0 0;padding:.2rem 0 .2rem 1.4rem;border-left:1px solid rgba(242,166,59,.55)}
+blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
+
+.rise{opacity:0;transform:translateY(10px);animation:rise 1.6s ease var(--d,0s) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .rise{opacity:1;transform:none;animation:none}
+  body::before,body::after,.sky::before,.sky::after{animation:none;opacity:.7}
+}
+</style>
+</head>
+<body>
+<a class="back-home" href="../index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em">← NOVA</a>
+<div class="sky" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="hero" role="img" aria-label="Зорі поступово узгоджують свій ритм і починають пульсувати одним спільним серцебиттям">
+    <canvas id="c"></canvas>
+  </section>
+
+  <header class="intro">
+    <h1 class="rise" style="--d:2.6s"><span>4.</span> Зірка</h1>
+    <p class="motto rise" style="--d:3.2s">Сила у єдності</p>
+    <p class="status rise" style="--d:3.7s">Внесок: <b>350 000</b> · Разом: <b>750 000</b> · Зарплата: <b>2 200</b> · Статус: <b>«Суперечити не можна — але завжди можна почути одне одного»</b></p>
+    <div class="rule rise" style="--d:4.1s"></div>
+  </header>
+
+  <article class="story">
+    <h2 class="rise" style="--d:4.4s">Коли кожен голос має значення</h2>
+    <p class="rise" style="--d:4.7s">На цьому етапі спільнота вже відчувається як єдиний організм. Усі знають одне одного в обличчя, звички та жарти стали рідними, а спільні цілі здаються ближчими. Але саме тут наступає момент перевірки на справжню зрілість.</p>
+    <p class="rise" style="--d:5s">Виникла суперечка щодо важливого рішення у таборі: кожен мав свою думку, і розбіжності почали переходити межі дружньої дискусії. Здавалося, що єдиного знаменника не знайти, і група ось-ось розкололася на окремі кутки.</p>
+    <p class="rise" style="--d:5.3s">Тоді нашій героїні чи герою вдалося зробити те, чого ніхто не очікував. Замість того, щоб сперечатися чи відстоювати лише свою правоту, людина зупинила всіх простими словами: «Послухайте. Ми можемо мати різні погляди, але мета в нас одна. Сила NOVA не в тому, щоб усі думали однаково, а в тому, щоб попри розбіжності залишатися разом».</p>
+    <p class="rise" style="--d:5.6s">Ці слова остудили гарячі голови. Усі сіли за загальний «стіл», вислухали одне одного без крику й знайшли рішення, яке задовольнило кожного. У той вечір стало зрозуміло: справжня сила спільноти народжується не в наказових правилах, а в умінні почути людину поруч.</p>
+    <blockquote class="rise" style="--d:6s"><p>«Справжня єдність — це не відсутність суперечок. Це здатність чути біль, думку й почуття іншого навіть тоді, коли ви дивитеся на речі по-різному.»</p></blockquote>
+  </article>
+</main>
+
+<script>
+(function(){
+'use strict';
+var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TAU = 6.28318530718;
+var W = 1, H = 1, S = 1, CX = 0, CY = 0;
+var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, warm = 0, visible = true;
+var t0 = 0, last = 0;
+
+// --- допоміжні ---
+function sm(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+function hh(i){ var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function vn(x){ var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hh(i) * (1 - u) + hh(i + 1) * u; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+
+// --- зірки ---
+// 6 зірок: різні розміри, відтінки, початкові фази й періоди
+var stars = [];
+function initStars(){
+  // позиції в спокійному «сузір’ї» навколо центру
+  var layout = [
+    { ang: -0.35, dist: 0.22, size: 1.15, tint: 0 },   // тепла головна
+    { ang:  0.85, dist: 0.28, size: 0.85, tint: 1 },   // срібляста
+    { ang:  2.15, dist: 0.20, size: 1.00, tint: 2 },   // голубувата
+    { ang: -1.70, dist: 0.31, size: 0.70, tint: 0 },   // тепла менша
+    { ang:  1.45, dist: 0.38, size: 0.60, tint: 1 },   // срібляста мала
+    { ang: -2.60, dist: 0.26, size: 0.90, tint: 2 }    // голубувата
+  ];
+  stars = layout.map(function(L, i){
+    return {
+      ang: L.ang,
+      dist: L.dist,
+      size: L.size,
+      tint: L.tint,                 // 0 теплий, 1 срібло, 2 холодний
+      // хаотичний початковий ритм
+      period: 1.7 + hh(i * 3.1) * 2.4,   // різні періоди
+      phase0: hh(i * 7.7) * TAU,
+      // цільовий спільний період (після синхронізації)
+      targetPeriod: 2.85,
+      // поточний стан
+      periodNow: 1.7 + hh(i * 3.1) * 2.4,
+      phase: hh(i * 7.7) * TAU,
+      // легке індивідуальне мерехтіння
+      flicker: 0.04 + hh(i * 2.3) * 0.05
+    };
+  });
+}
+
+// відтінки: теплий золотий / сріблястий / холодний блакитний
+function starColor(tint, a){
+  if (tint === 0) return 'rgba(255,220,150,' + a + ')';
+  if (tint === 1) return 'rgba(220,230,245,' + a + ')';
+  return 'rgba(180,210,245,' + a + ')';
+}
+function starCore(tint, a){
+  if (tint === 0) return 'rgba(255,245,220,' + a + ')';
+  if (tint === 1) return 'rgba(245,248,255,' + a + ')';
+  return 'rgba(230,240,255,' + a + ')';
+}
+
+// --- відлуння комети (перші секунди) ---
+var cometTrail = [];
+function initCometEcho(){
+  cometTrail = [];
+  for (var i = 0; i < 18; i++){
+    cometTrail.push({
+      u: i / 18,
+      life: 1,
+      ox: (hh(i * 4.1) - 0.5) * 8,
+      oy: (hh(i * 5.7) - 0.5) * 5,
+      s: 0.6 + hh(i * 2.2) * 0.9
+    });
+  }
+}
+
+function size(){
+  var r = hero.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  S = Math.min(1.3, Math.max(0.8, Math.min(W, H) / 420));
+  CX = W * 0.5;
+  CY = H * 0.48;
+  if (!stars.length) initStars();
+  if (!cometTrail.length) initCometEcho();
+}
+
+// --- малювання однієї зірки ---
+function paintStar(x, y, size, tint, intensity, pulse, warmth){
+  if (intensity < 0.02) return;
+  var I = intensity * (0.75 + 0.35 * pulse) * (1 + 0.18 * warmth);
+  var rg = 38 * size * S * (0.85 + 0.2 * warmth);
+
+  // зовнішнє сяйво
+  var gr = cx.createRadialGradient(x, y, 0, x, y, rg);
+  var baseA = 0.28 * I;
+  if (tint === 0){
+    gr.addColorStop(0, 'rgba(255,230,170,' + (baseA * 1.1).toFixed(3) + ')');
+    gr.addColorStop(0.15, 'rgba(242,180,80,' + (baseA * 0.45).toFixed(3) + ')');
+    gr.addColorStop(0.45, 'rgba(200,130,40,' + (baseA * 0.12).toFixed(3) + ')');
+  } else if (tint === 1){
+    gr.addColorStop(0, 'rgba(230,235,250,' + (baseA * 1.0).toFixed(3) + ')');
+    gr.addColorStop(0.15, 'rgba(190,205,230,' + (baseA * 0.4).toFixed(3) + ')');
+    gr.addColorStop(0.45, 'rgba(140,160,200,' + (baseA * 0.1).toFixed(3) + ')');
+  } else {
+    gr.addColorStop(0, 'rgba(200,220,250,' + (baseA * 1.0).toFixed(3) + ')');
+    gr.addColorStop(0.15, 'rgba(150,190,240,' + (baseA * 0.4).toFixed(3) + ')');
+    gr.addColorStop(0.45, 'rgba(100,150,210,' + (baseA * 0.1).toFixed(3) + ')');
+  }
+  gr.addColorStop(1, 'rgba(80,100,140,0)');
+  cx.fillStyle = gr;
+  cx.fillRect(x - rg, y - rg, rg * 2, rg * 2);
+
+  // ядро
+  var coreR = (1.6 + 2.4 * size) * S * (0.9 + 0.15 * pulse);
+  cx.fillStyle = starCore(tint, Math.min(1, 0.7 + 0.3 * I).toFixed(3));
+  cx.beginPath();
+  cx.arc(x, y, coreR, 0, TAU);
+  cx.fill();
+
+  // гаряча точка
+  cx.fillStyle = 'rgba(255,252,245,' + (0.85 * I).toFixed(3) + ')';
+  cx.beginPath();
+  cx.arc(x, y, coreR * 0.32, 0, TAU);
+  cx.fill();
+}
+
+// --- легкі світлові хвилі (до синхронізації) ---
+function paintRipple(x, y, r, a, tint){
+  if (a < 0.01 || r < 2) return;
+  cx.strokeStyle = starColor(tint, a.toFixed(3));
+  cx.lineWidth = 1;
+  cx.beginPath();
+  cx.arc(x, y, r, 0, TAU);
+  cx.stroke();
+}
+
+// --- статична сцена ---
+function still(){
+  cx.clearRect(0, 0, W, H);
+  for (var i = 0; i < stars.length; i++){
+    var st = stars[i];
+    var x = CX + Math.cos(st.ang) * st.dist * Math.min(W, H) * 0.72;
+    var y = CY + Math.sin(st.ang) * st.dist * Math.min(W, H) * 0.55;
+    paintStar(x, y, st.size, st.tint, 0.92, 0.85, 0.15);
+  }
+}
+
+// --- основний кадр ---
+function draw(t, dt){
+  // часові фази історії
+  // 0–2.8 с : відлуння комети гасне
+  // 2.0–8 с  : хаотичне мерехтіння + хвилі
+  // 6–12 с   : поступова синхронізація
+  // 12+ с    : спільне серцебиття
+  var echo = 1 - sm(0.4, 3.2, t);                 // хвіст комети
+  var chaos = 1 - sm(6.5, 11.5, t);               // хаотичність ритмів
+  var sync  = sm(6.0, 12.5, t);                   // синхронізація 0→1
+  var heart = sm(11.0, 14.0, t);                  // сила спільного пульсу
+
+  // тепло від курсора
+  var now = performance.now();
+  var targetW = 0;
+  if (!(mouse.touch && now - mouse.t > 1800)){
+    // середня відстань до найближчих зірок
+    var minD = 1e5;
+    for (var i = 0; i < stars.length; i++){
+      var st = stars[i];
+      var sx = CX + Math.cos(st.ang) * st.dist * Math.min(W, H) * 0.72;
+      var sy = CY + Math.sin(st.ang) * st.dist * Math.min(W, H) * 0.55;
+      minD = Math.min(minD, Math.hypot(mouse.x - sx, mouse.y - sy));
+    }
+    targetW = 1 - sm(0, Math.min(W, H) * 0.42, minD);
+  }
+  warm += (targetW - warm) * (1 - Math.exp(-dt / 0.65));
+
+  cx.clearRect(0, 0, W, H);
+
+  // --- відлуння хвоста комети (згасає угорі) ---
+  if (echo > 0.02){
+    var baseX = W * 0.72, baseY = H * 0.12;
+    for (var c = 0; c < cometTrail.length; c++){
+      var ct = cometTrail[c];
+      var cu = ct.u;
+      var px = baseX - cu * W * 0.38 + ct.ox;
+      var py = baseY + cu * H * 0.18 + ct.oy;
+      var fa = echo * (1 - cu) * 0.55;
+      var sz = ct.s * S * (0.7 + 0.5 * (1 - cu));
+      cx.fillStyle = 'rgba(255,210,130,' + (fa * 0.7).toFixed(3) + ')';
+      cx.beginPath();
+      cx.arc(px, py, sz, 0, TAU);
+      cx.fill();
+    }
+  }
+
+  // --- оновлення фаз зірок ---
+  var sharedPhase = t * TAU / 2.85;   // спільний такт
+  for (var i = 0; i < stars.length; i++){
+    var st = stars[i];
+    // плавно підтягуємо період до спільного
+    st.periodNow = lerp(st.period, st.targetPeriod, sync);
+    // фаза: суміш індивідуальної і спільної
+    var indPhase = st.phase0 + t * TAU / st.periodNow;
+    st.phase = lerp(indPhase, sharedPhase + st.phase0 * 0.15, sync * 0.92);
+  }
+
+  // --- спочатку малюємо хвилі (під зірками) ---
+  if (chaos > 0.05){
+    for (var i = 0; i < stars.length; i++){
+      var st = stars[i];
+      var x = CX + Math.cos(st.ang) * st.dist * Math.min(W, H) * 0.72;
+      var y = CY + Math.sin(st.ang) * st.dist * Math.min(W, H) * 0.55;
+      // кілька хвиль різного віку
+      for (var w = 0; w < 2; w++){
+        var age = (t * 0.55 + st.phase0 * 0.3 + w * 0.9) % 2.4;
+        var rr = age * 38 * S * st.size;
+        var aa = chaos * 0.11 * (1 - age / 2.4) * (0.6 + 0.4 * Math.sin(st.phase));
+        paintRipple(x, y, rr, aa, st.tint);
+      }
+    }
+  }
+
+  // --- зірки ---
+  for (var i = 0; i < stars.length; i++){
+    var st = stars[i];
+    var x = CX + Math.cos(st.ang) * st.dist * Math.min(W, H) * 0.72;
+    var y = CY + Math.sin(st.ang) * st.dist * Math.min(W, H) * 0.55;
+
+    // пульс: від хаотичного до спільного серцебиття
+    var indPulse = 0.55 + 0.45 * Math.sin(st.phase);
+    // невелике індивідуальне мерехтіння завжди залишається
+    var flick = 1 + st.flicker * Math.sin(t * 5.3 + st.phase0 * 3);
+    var pulse = lerp(indPulse, 0.62 + 0.38 * Math.sin(sharedPhase), sync) * flick;
+
+    // після синхронізації — трохи тепліше загальне сяйво
+    var warmBoost = heart * 0.25 + warm * 0.35;
+    var intensity = 0.55 + 0.45 * sm(1.5, 4.0, t);  // з’являються після відлуння
+
+    paintStar(x, y, st.size, st.tint, intensity, pulse, warmBoost);
+  }
+
+  // --- м’яке спільне «дихання» центру після синхронізації ---
+  if (heart > 0.1){
+    var breath = 0.5 + 0.5 * Math.sin(sharedPhase);
+    var cr = 90 * S * (0.7 + 0.3 * breath);
+    var ca = heart * 0.04 * (0.6 + 0.4 * breath);
+    var cg = cx.createRadialGradient(CX, CY, 0, CX, CY, cr);
+    cg.addColorStop(0, 'rgba(255,220,160,' + ca.toFixed(3) + ')');
+    cg.addColorStop(0.5, 'rgba(200,160,100,' + (ca * 0.35).toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(120,90,50,0)');
+    cx.fillStyle = cg;
+    cx.beginPath();
+    cx.arc(CX, CY, cr, 0, TAU);
+    cx.fill();
+  }
+}
+
+function loop(now){
+  if (!t0) t0 = now;
+  var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  last = now;
+  if (visible) draw((now - t0) / 1000, dt);
+  requestAnimationFrame(loop);
+}
+
+function onMove(e){
+  var r = hero.getBoundingClientRect();
+  mouse.x = e.clientX - r.left;
+  mouse.y = e.clientY - r.top;
+  mouse.t = performance.now();
+  mouse.touch = e.pointerType === 'touch';
+}
+
+function resized(){
+  size();
+  if (reduce) still();
+}
+
+size();
+if (window.ResizeObserver) new ResizeObserver(resized).observe(hero);
+else addEventListener('resize', resized);
+
+if (reduce){
+  still();
+} else {
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
+  }
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

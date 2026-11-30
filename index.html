@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101b">
+  <meta name="description" content="NOVATEAMQQ — космічна сім'я NOVA. Єдність, розвиток і спільні перемоги.">
+  <title>NOVATEAMQQ — NOVA Family</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Ранги — сітка */
+    .ranks-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+      gap:14px;
+      margin-top:28px;
+    }
+    .rank-card{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding:18px 18px 16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:6px;
+      background:rgba(8,14,24,.55);
+      text-decoration:none;
+      color:inherit;
+      transition:border-color .25s, background .25s, transform .25s;
+    }
+    .rank-card:hover{
+      border-color:rgba(255,195,77,.45);
+      background:rgba(12,20,34,.75);
+      transform:translateY(-2px);
+    }
+    .rank-card .num{
+      font-size:12px;
+      letter-spacing:.18em;
+      color:var(--dim,#9aa8b8);
+      font-variant-numeric:tabular-nums;
+    }
+    .rank-card h3{
+      margin:0;
+      font-weight:300;
+      font-size:clamp(20px,2.4vw,24px);
+      letter-spacing:.08em;
+      color:#fff;
+    }
+    .rank-card h3 span{color:var(--gold,#ffc34d)}
+    .rank-card .motto{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.06em;
+      color:var(--gl,#fff0b5);
+      opacity:.9;
+    }
+    .rank-card .go{
+      margin-top:auto;
+      padding-top:8px;
+      font-size:12px;
+      letter-spacing:.14em;
+      color:var(--dim,#9aa8b8);
+    }
+    .rank-card:hover .go{color:var(--gold,#ffc34d)}
+
+    .galaxy-cta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-top:22px;
+      padding:20px 22px;
+      border:1px solid rgba(255,195,77,.25);
+      border-radius:6px;
+      background:linear-gradient(135deg,rgba(255,195,77,.08),rgba(8,14,24,.6));
+      text-decoration:none;
+      color:inherit;
+      transition:border-color .25s, background .25s;
+    }
+    .galaxy-cta:hover{border-color:rgba(255,195,77,.55)}
+    .galaxy-cta strong{
+      display:block;
+      font-weight:300;
+      font-size:clamp(18px,2.2vw,22px);
+      letter-spacing:.1em;
+      color:#fff;
+    }
+    .galaxy-cta span{font-size:13px;color:var(--dim,#9aa8b8);letter-spacing:.06em}
+    .galaxy-cta .arrow{font-size:22px;color:var(--gold,#ffc34d)}
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="NOVA — на головну">
+      <span class="brand-mark">N<span class="star">✦</span></span>
+      <span class="brand-name">NOVA<small>TEAMQQ</small></span>
+    </a>
+    <button class="menu-toggle" aria-label="Відкрити меню" aria-expanded="false">☰</button>
+    <nav class="nav">
+      <a href="#about">Про NOVA</a>
+      <a href="#values">Код NOVA</a>
+      <a href="#ranks">Ранги</a>
+      <a href="#galaxy">Галактика</a>
+      <a href="#crew">Сім'я</a>
+      <a href="#contact" class="nav-cta">На зв'язок ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-image" role="img" aria-label="Футуристичний космічний світ із золотою емблемою NOVA"></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="pulse"></span> NOVA FAMILY · ЗОРЯНИЙ ШТАБ</p>
+        <h1>МИ — СИЛА.<br><span>МИ — NOVA.</span></h1>
+        <p class="hero-copy">Цілий всесвіт, створений нашою командою. Будуємо, розвиваємося та бережемо одне одного — кожен важливий, усі рівні.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#about">Увійти у всесвіт NOVA <span>↘</span></a>
+          <a class="button ghost" href="#ranks">Ранги сім'ї</a>
+        </div>
+        <div class="hero-signature"><span class="line"></span><span>N★</span><span class="line"></span></div>
+      </div>
+      <div class="hero-side-note">UNITY · PROGRESS · RESPECT</div>
+      <div class="scroll-cue">SCROLL TO EXPLORE <span>↓</span></div>
+    </section>
+
+    <section class="section intro" id="about">
+      <div class="section-kicker">01 / ХТО МИ</div>
+      <div class="intro-grid">
+        <h2>ОДНА КОМАНДА.<br><span>ОДНА ВІЗІЯ.</span></h2>
+        <div>
+          <p class="lead">NOVA — це спільнота, де важливий кожен.</p>
+          <p class="muted">Ми цінуємо взаємопідтримку, чесність і командну роботу. Наші перемоги складаються з внеску кожного учасника, а сила — у взаємній повазі.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section values" id="values">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">02 / КОД NOVA</div>
+          <h2>НАШІ <span>ПРИНЦИПИ</span></h2>
+        </div>
+        <p>Не просто слова — фундамент нашої сім'ї.</p>
+      </div>
+      <div class="cards">
+        <article class="value-card"><span class="card-number">01</span><div class="symbol">✦</div><h3>ЄДНІСТЬ</h3><p>Рухаємося вперед разом. У NOVA кожен має значення.</p></article>
+        <article class="value-card"><span class="card-number">02</span><div class="symbol">⌁</div><h3>ВЗАЄМНА ПОВАГА</h3><p>Підтримуємо, слухаємо та бережемо одне одного.</p></article>
+        <article class="value-card"><span class="card-number">03</span><div class="symbol">↗</div><h3>РОЗВИТОК</h3><p>Будуємо нове, вчимося та стаємо сильнішими щодня.</p></article>
+      </div>
+    </section>
+
+    <section class="achievement" id="achievements">
+      <div class="achievement-bg"></div>
+      <div class="achievement-content">
+        <div class="section-kicker">03 / СПІЛЬНИЙ ПРОГРЕС</div>
+        <p class="achievement-label">НАШ РУХ — НАША СИЛА</p>
+        <h2>КОЖЕН КРОК<br><span>МАЄ ЗНАЧЕННЯ.</span></h2>
+        <p class="muted">Рейтинг, досягнення та командні цілі — результат спільної роботи, а не одного гравця.</p>
+        <div class="achievement-tags"><span>TEAMWORK</span><span>PROGRESS</span><span>NOVA SPIRIT</span></div>
+      </div>
+    </section>
+
+    <section class="section rank-section" id="ranks">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">04 / ШЛЯХ NOVA</div>
+          <h2>РАНГИ <span>СІМ'Ї</span></h2>
+        </div>
+        <p>Кожен ранг — це історія, характер і особливий внесок у спільноту. Від першої іскри до космосу.</p>
+      </div>
+
+      <div class="ranks-grid">
+        <a class="rank-card" href="ranks/01-iskra.html">
+          <span class="num">01</span>
+          <h3><span>Іскра</span></h3>
+          <p class="motto">Перший крок у нашу сім’ю</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/02-zirochka.html">
+          <span class="num">02</span>
+          <h3><span>Зірочка</span></h3>
+          <p class="motto">Світити — це допомагати</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/03-kometa.html">
+          <span class="num">03</span>
+          <h3><span>Комета</span></h3>
+          <p class="motto">Рух до великих цілей</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/04-zirka.html">
+          <span class="num">04</span>
+          <h3><span>Зірка</span></h3>
+          <p class="motto">Сила у єдності</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/05-meteor.html">
+          <span class="num">05</span>
+          <h3><span>Метеор</span></h3>
+          <p class="motto">Швидше. Далі. Вище.</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/06-suzirya.html">
+          <span class="num">06</span>
+          <h3><span>Сузір'я</span></h3>
+          <p class="motto">Разом ми — сила</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/07-suputnyk.html">
+          <span class="num">07</span>
+          <h3><span>Супутник</span></h3>
+          <p class="motto">Підтримка та розвиток</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/08-planeta.html">
+          <span class="num">08</span>
+          <h3><span>Планета</span></h3>
+          <p class="motto">Стабільність і розвиток</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/09-sonce.html">
+          <span class="num">09</span>
+          <h3><span>Сонце</span></h3>
+          <p class="motto">Лідерство і вдячність</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+        <a class="rank-card" href="ranks/10-kosmos.html">
+          <span class="num">10</span>
+          <h3><span>Космос</span></h3>
+          <p class="motto">Найвищий ранг сім'ї</p>
+          <span class="go">ВІДКРИТИ →</span>
+        </a>
+      </div>
+
+      <a class="galaxy-cta" href="galaxy-map.html">
+        <div>
+          <strong>ГАЛАКТИЧНА МАПА ГРАВЦІВ</strong>
+          <span>Жива карта рангів усієї сім'ї NOVA</span>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+    </section>
+
+    <section class="section galaxy-section" id="galaxy">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">05 / ЗОРЯНА МАПА</div>
+          <h2>ОДНА СІМ’Я.<br><span>БЕЗЛІЧ ЗІРОК.</span></h2>
+        </div>
+        <p>Кожен учасник — окрема зоря. Жодна не важливіша за іншу: наша сила в сузір’ї.</p>
+      </div>
+      <div class="galaxy-panel" aria-label="Декоративна анімована карта сузір’я NOVA">
+        <div class="galaxy-core"><span>N</span><i>✦</i><small>NOVA</small></div>
+        <span class="orbit-ring ring-1"></span>
+        <span class="orbit-ring ring-2"></span>
+        <span class="orbit-ring ring-3"></span>
+        <span class="member-star ms-1">✦</span>
+        <span class="member-star ms-2">✦</span>
+        <span class="member-star ms-3">✦</span>
+        <span class="member-star ms-4">✦</span>
+        <span class="member-star ms-5">✦</span>
+        <span class="member-star ms-6">✦</span>
+        <span class="member-star ms-7">✦</span>
+        <span class="member-star ms-8">✦</span>
+        <div class="galaxy-caption"><span>СУЗІР’Я NOVA</span><span>UNITY / RESPECT / PROGRESS</span></div>
+      </div>
+    </section>
+
+    <section class="section crew" id="crew">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">06 / НАША СІМ'Я</div>
+          <h2>РІЗНІ ЛЮДИ.<br><span>СПІЛЬНИЙ ДУХ.</span></h2>
+        </div>
+        <p>Кожен зі своїм характером. Усі рівні в команді.</p>
+      </div>
+      <div class="crew-panel">
+        <div class="crew-emblem">N<span>✦</span></div>
+        <div>
+          <h3>NOVA FAMILY</h3>
+          <p>ОДНА КОМАНДА · СПІЛЬНИЙ ДУХ</p>
+          <small>У NOVA кожен має своє місце серед зірок.</small>
+        </div>
+        <div class="crew-stamp">ONE<br>FAMILY</div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="section-kicker">07 / ЗВ'ЯЗОК</div>
+      <h2>ПОБАЧИМОСЯ<br><span>СЕРЕД ЗІРОК.</span></h2>
+      <p class="muted">Маєш питання або хочеш дізнатися більше про NOVA?</p>
+      <a class="button primary" href="mailto:novateamqq@proton.me">Написати NOVA ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="footer-brand" href="#home">NOVA <span>✦</span></a>
+    <p>NOVA — БІЛЬШЕ НІЖ СІМ'Я</p>
+    <small>© <span id="year"></span> NOVATEAMQQ · BUILT TOGETHER</small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
