@@ -6,8 +6,22 @@
   <meta name="theme-color" content="#07101b">
   <meta name="description" content="NOVATEAMQQ — космічна сім'я NOVA. Єдність, розвиток і спільні перемоги.">
   <title>NOVATEAMQQ — NOVA Family</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
   <style>
+    /* Логотип у шапці */
+    .brand-logo{
+      width:36px;height:36px;border-radius:50%;
+      object-fit:cover;display:block;flex:none;
+      box-shadow:0 0 18px rgba(255,195,72,.35);
+    }
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    /* Зовнішні посилання */
+    .ext-links{
+      display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;justify-content:center;
+    }
+    .ext-links .button{min-width:160px;justify-content:center}
     /* Ранги — сітка */
     .ranks-grid{
       display:grid;
@@ -92,16 +106,17 @@
   <div class="stars" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="NOVA — на головну">
-      <span class="brand-mark">N<span class="star">✦</span></span>
+      <img class="brand-logo" src="assets/favicon.png" width="36" height="36" alt="NOVA">
       <span class="brand-name">NOVA<small>TEAMQQ</small></span>
     </a>
     <button class="menu-toggle" aria-label="Відкрити меню" aria-expanded="false">☰</button>
     <nav class="nav">
       <a href="#about">Про NOVA</a>
-      <a href="#values">Код NOVA</a>
       <a href="#ranks">Ранги</a>
       <a href="#galaxy">Галактика</a>
-      <a href="#crew">Сім'я</a>
+      <a href="https://novateamqq.wordpress.com/" target="_blank" rel="noopener">Блог</a>
+      <a href="https://novateamqq.wordpress.com/connect/" target="_blank" rel="noopener">Бортжурнал</a>
+      <a href="https://novateamqq.wordpress.com/rules/" target="_blank" rel="noopener">Правила</a>
       <a href="#contact" class="nav-cta">На зв'язок ↗</a>
     </nav>
   </header>
@@ -288,13 +303,21 @@
     <section class="section contact" id="contact">
       <div class="section-kicker">07 / ЗВ'ЯЗОК</div>
       <h2>ПОБАЧИМОСЯ<br><span>СЕРЕД ЗІРОК.</span></h2>
-      <p class="muted">Маєш питання або хочеш дізнатися більше про NOVA?</p>
-      <a class="button primary" href="mailto:novateamqq@proton.me">Написати NOVA ↗</a>
+      <p class="muted">Блог, бортжурнал, правила сім'ї та зв'язок з командою.</p>
+      <div class="ext-links">
+        <a class="button primary" href="https://novateamqq.wordpress.com/" target="_blank" rel="noopener">Блог NOVA ↗</a>
+        <a class="button ghost" href="https://novateamqq.wordpress.com/connect/" target="_blank" rel="noopener">Бортжурнал ↗</a>
+        <a class="button ghost" href="https://novateamqq.wordpress.com/rules/" target="_blank" rel="noopener">Правила сім'ї ↗</a>
+        <a class="button ghost" href="mailto:novateamqq@proton.me">Написати ↗</a>
+      </div>
     </section>
   </main>
 
   <footer>
-    <a class="footer-brand" href="#home">NOVA <span>✦</span></a>
+    <a class="footer-brand" href="#home" style="display:inline-flex;align-items:center;gap:10px">
+      <img src="assets/favicon.png" width="28" height="28" alt="" style="border-radius:50%">
+      NOVA
+    </a>
     <p>NOVA — БІЛЬШЕ НІЖ СІМ'Я</p>
     <small>© <span id="year"></span> NOVATEAMQQ · BUILT TOGETHER</small>
   </footer>

@@ -34,13 +34,13 @@ novateamqq-site/
 
 ## Як залити на GitHub Pages
 
-1. Створи новий репозиторій на github.com (наприклад `novateamqq`)
+1. Репозиторій уже створено: `novateamqq/nova`
 2. Завантаж **вміст** цієї папки в корінь репозиторію  
    (не саму папку `novateamqq-site`, а файли всередині)
 3. Settings → Pages → Source: **Deploy from a branch**
 4. Branch: `main` → folder: `/ (root)` → Save
 5. Через 1–2 хвилини сайт буде за адресою:  
-   `https://github.com/novateamqq/nova/`
+   **https://novateamqq.github.io/nova/**
 
 ### Зручні інструменти
 
