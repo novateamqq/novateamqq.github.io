@@ -351,6 +351,9 @@
             <label for="guest-website">Website</label>
             <input id="guest-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
+          <div class="cf-turnstile"
+               data-sitekey="0x4AAAAAAGmsByOyngw"
+               data-theme="auto"></div>
           <button class="button primary guest-submit" type="submit">НАДІСЛАТИ ПОВІДОМЛЕННЯ ↗</button>
           <p class="guest-status" id="guest-status" role="status" aria-live="polite"></p>
         </form>
@@ -366,6 +369,7 @@
     <p>NOVA — БІЛЬШЕ НІЖ СІМ'Я</p>
     <small>© <span id="year"></span> NOVATEAMQQ · BUILT TOGETHER</small>
   </footer>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="script.js"></script>
 </body>
 </html>
