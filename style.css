@@ -139,3 +139,21 @@ footer{background:#061321;border-top:1px solid rgba(255,205,98,.2)}
   .hero:after{background:linear-gradient(90deg,rgba(5,15,29,.82),rgba(5,15,29,.48) 70%,rgba(5,15,29,.18)),linear-gradient(0deg,#081426,transparent 65%)}
   .nav{background:rgba(8,20,38,.97);border:1px solid rgba(255,210,115,.2)}
 }
+
+
+/* NOVA guest message form */
+.guest-message{max-width:680px;margin:54px auto 0;padding:30px clamp(20px,4vw,38px);text-align:left;border:1px solid rgba(255,207,110,.32);background:linear-gradient(145deg,rgba(24,52,75,.88),rgba(9,24,42,.92));box-shadow:0 18px 45px rgba(0,0,0,.18)}
+.guest-message>.section-kicker{text-align:center;justify-content:center}
+.guest-message h3{margin:12px 0 8px;text-align:center;font:600 clamp(24px,4vw,34px) Rajdhani,sans-serif;letter-spacing:2px;color:#fff1c9}
+.guest-message>.muted{text-align:center;margin:0 auto 25px;max-width:500px}
+.guest-form{display:grid;gap:10px}
+.guest-form label{font:600 12px Rajdhani,sans-serif;letter-spacing:1.5px;color:#ffe6a4;text-transform:uppercase}
+.guest-form input,.guest-form textarea{width:100%;padding:14px 15px;border:1px solid rgba(145,197,222,.35);border-radius:2px;background:rgba(4,13,25,.72);color:#fff8e9;font:15px 'Exo 2',sans-serif;outline:none}
+.guest-form input:focus,.guest-form textarea:focus{border-color:#63d5ff;box-shadow:0 0 0 2px rgba(99,213,255,.12)}
+.guest-form textarea{resize:vertical;min-height:125px;line-height:1.6}
+.guest-submit{justify-content:center;border:0;cursor:pointer;margin-top:8px;min-height:48px}
+.guest-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.guest-status{min-height:22px;margin:5px 0 0;text-align:center;color:#bfe9c9;font-size:13px;line-height:1.5}
+.guest-status.error{color:#ffb5a9}
+.guest-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:600px){.guest-message{margin-top:38px;padding:24px 18px}.guest-submit{width:100%;font-size:11px;letter-spacing:.8px}}
