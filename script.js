@@ -12,10 +12,17 @@ if(guestForm){
     event.preventDefault();
     if(!guestForm.reportValidity())return;
     const formData=new FormData(guestForm);
+    const turnstileToken=String(formData.get('cf-turnstile-response')||'').trim();
+    if(!turnstileToken){
+      guestStatus.classList.add('error');
+      guestStatus.textContent='Підтвердь, будь ласка, перевірку Cloudflare.';
+      return;
+    }
     const payload={
       name:String(formData.get('name')||'').trim(),
       message:String(formData.get('message')||'').trim(),
-      website:String(formData.get('website')||'').trim()
+      website:String(formData.get('website')||'').trim(),
+      turnstileToken
     };
     guestSubmit.disabled=true;
     guestStatus.classList.remove('error');
