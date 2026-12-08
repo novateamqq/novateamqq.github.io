@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <meta name="description" content="Калькулятор бюджету NOVA FAMILY: тижневий дохід, виплати складу, операційні витрати та резерв казни.">
+  <link rel="canonical" href="https://novateamqq.github.io/budget.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="NOVA FAMILY">
+  <meta property="og:title" content="Бюджет NOVA — фінансовий центр">
+  <meta property="og:description" content="Планування доходів, виплат і резерву казни NOVA FAMILY.">
+  <meta property="og:image" content="https://novateamqq.github.io/assets/nova-sunrise-world.png">
+  <title>Бюджет NOVA — NOVA FAMILY</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="budget.css">
+</head>
+<body class="budget-page">
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html#home" aria-label="NOVA — на головну">
+      <img class="brand-logo" src="assets/favicon.png" width="36" height="36" alt="NOVA">
+      <span class="brand-name">NOVA<small>TEAMQQ</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false">☰</button>
+    <nav class="nav" aria-label="Основна навігація">
+      <a href="index.html#about">Про NOVA</a>
+      <a href="index.html#ranks">Ранги</a>
+      <a href="index.html#galaxy">Галактика</a>
+      <a class="budget-nav-link" href="budget.html" aria-current="page">Бюджет NOVA</a>
+      <a href="https://novateamqq.wordpress.com/" target="_blank" rel="noopener">Блог</a>
+      <a href="https://novateamqq.wordpress.com/connect/" target="_blank" rel="noopener">Бортжурнал</a>
+      <a href="https://www.youtube.com/@Naum_ASY" target="_blank" rel="noopener noreferrer">Музика</a>
+      <a href="https://novateamqq.wordpress.com/rules/" target="_blank" rel="noopener">Правила</a>
+      <a href="index.html#contact" class="nav-cta">На зв'язок ↗</a>
+    </nav>
+  </header>
+
+  <main class="budget-shell">
+    <section class="budget-hero" aria-labelledby="budget-title">
+      <div class="budget-hero-copy">
+        <p class="section-kicker"><span class="budget-pulse"></span> NOVA FAMILY · ФІНАНСОВИЙ ЦЕНТР</p>
+        <h1 id="budget-title">КАЛЬКУЛЯТОР <span>БЮДЖЕТУ</span></h1>
+        <p class="budget-lead">Контролюй тижневий дохід, плануй виплати складу та бач реальний резерв казни. Усі суми — в ігрових одиницях, без позначення валюти.</p>
+      </div>
+      <div class="budget-hero-mark" aria-hidden="true"><span>N</span><i>✦</i></div>
+    </section>
+
+    <div class="budget-toolbar" aria-label="Дії калькулятора">
+      <p><span class="live-dot"></span> Розрахунок оновлюється автоматично</p>
+      <div class="budget-actions">
+        <button class="budget-button secondary" id="copyReportBtn" type="button"><span aria-hidden="true">▣</span> Скопіювати звіт</button>
+        <button class="budget-button reset" id="resetBtn" type="button"><span aria-hidden="true">↻</span> Скинути значення</button>
+      </div>
+    </div>
+
+    <div class="budget-layout">
+      <div class="budget-inputs">
+        <section class="budget-panel" aria-labelledby="income-title">
+          <div class="budget-panel-heading">
+            <span class="panel-index">01</span>
+            <div><h2 id="income-title">ДОХІД ТА АКТИВНІСТЬ ТИЖНЯ</h2><p>Загальна виручка з контрактів та графік виплат</p></div>
+          </div>
+          <div class="budget-fields">
+            <div class="budget-field full-field">
+              <label for="weeklyIncome">Тижневий дохід з контрактів</label>
+              <input type="number" id="weeklyIncome" value="120000" min="0" step="1000" inputmode="numeric">
+              <small>Загальний дохід за 7 днів</small>
+            </div>
+            <div class="budget-field">
+              <label for="activeHours">Активних годин виплат на тиждень</label>
+              <input type="number" id="activeHours" value="56" min="0" step="1" inputmode="numeric">
+              <small>Наприклад: 8 год/день × 7 = 56 год</small>
+            </div>
+            <div class="budget-field">
+              <label for="avgOnline">Середній онлайн на виплаті (осіб)</label>
+              <input type="number" id="avgOnline" value="10" min="0" step="1" inputmode="numeric">
+              <small>Для розрахунку виплати на 1 гравця за годину</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="budget-panel" aria-labelledby="payouts-title">
+          <div class="budget-panel-heading">
+            <span class="panel-index">02</span>
+            <div><h2 id="payouts-title">ВИПЛАТИ СКЛАДУ</h2><p>Погодинні зарплати та премії за контракти · за тиждень</p></div>
+            <output class="panel-total" id="subtotalPayoutsBadge">70 000</output>
+          </div>
+          <div class="budget-fields">
+            <div class="budget-field">
+              <label for="baseHourlyPool">Базові виплати щогодини</label>
+              <input type="number" id="baseHourlyPool" value="45000" min="0" step="500" inputmode="numeric">
+              <small>Загальний пул погодинних виплат за тиждень</small>
+            </div>
+            <div class="budget-field">
+              <label for="contractBonuses">Бонуси за закриті контракти</label>
+              <input type="number" id="contractBonuses" value="25000" min="0" step="500" inputmode="numeric">
+              <small>Премії за активну здачу контрактів</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="budget-panel" aria-labelledby="ops-title">
+          <div class="budget-panel-heading">
+            <span class="panel-index">03</span>
+            <div><h2 id="ops-title">ОПЕРАЦІЙНІ ТА RP-ВИТРАТИ</h2><p>Обслуговування, авто, спорядження та івенти</p></div>
+            <output class="panel-total" id="subtotalOpsBadge">20 000</output>
+          </div>
+          <div class="budget-fields">
+            <div class="budget-field">
+              <label for="suppliesAmmo">Спорядження, авто та витратники</label>
+              <input type="number" id="suppliesAmmo" value="15000" min="0" step="500" inputmode="numeric">
+              <small>Ремонт транспорту, аптечки, боєприпаси</small>
+            </div>
+            <div class="budget-field">
+              <label for="finesEvents">Штрафи, викуп або активності</label>
+              <input type="number" id="finesEvents" value="5000" min="0" step="500" inputmode="numeric">
+              <small>RP-витрати, призи на внутрішні івенти</small>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="budget-results" aria-label="Підсумки та аналітика бюджету">
+        <section class="budget-panel balance-panel" id="balanceCard" aria-live="polite">
+          <div class="balance-topline"><span>ЧИСТИЙ РЕЗЕРВ / ДЕФІЦИТ КАЗНИ</span><span class="balance-status" id="statusBadge">Профіцит (Плюс)</span></div>
+          <div class="balance-value" id="netBalanceValue">+30 000</div>
+          <p class="balance-period">за тиждень</p>
+          <div class="allocation-heading"><span>Структура тижневого доходу</span><strong id="reservePercentText">Резерв: 25.0%</strong></div>
+          <div class="allocation-bar" role="img" aria-label="Розподіл доходу між виплатами, операційними витратами та резервом">
+            <span id="barPayouts"></span><span id="barOps"></span><span id="barReserve"></span>
+          </div>
+          <div class="allocation-legend">
+            <span><i class="legend-dot payouts-dot"></i>Виплати <b id="pctPayouts">58%</b></span>
+            <span><i class="legend-dot ops-dot"></i>Витрати <b id="pctOps">17%</b></span>
+            <span><i class="legend-dot reserve-dot" id="legendReserveDot"></i>Резерв <b id="pctReserve">25%</b></span>
+          </div>
+          <div class="balance-breakdown">
+            <div><span>Тижневий дохід</span><strong id="summaryIncome">120 000</strong></div>
+            <div><span>Планові витрати всього</span><strong class="expense-value" id="summaryExpenses">-90 000</strong></div>
+          </div>
+        </section>
+
+        <section class="budget-panel analytics-panel">
+          <div class="analytics-heading"><span class="analytics-icon">⌁</span><div><h2>АВТОМАТИЧНА АНАЛІТИКА</h2><p>Ключові показники виплат</p></div></div>
+          <div class="metric-grid">
+            <article class="metric-card"><span>Середній дохід / день</span><strong id="avgDailyIncome">17 143</strong><small>за 7 днів</small></article>
+            <article class="metric-card"><span>Дохід / активну год.</span><strong id="avgHourlyIncome">2 143</strong><small id="hoursSubtext">при 56 год/тиждень</small></article>
+            <article class="metric-card"><span>Бюджет виплат / год.</span><strong id="hourlyPayoutPool">804</strong><small>базовий пул на годину</small></article>
+            <article class="metric-card"><span>На 1 гравця / годину</span><strong id="perPlayerHourly">80</strong><small id="onlineSubtext">при онлайні 10 осіб</small></article>
+          </div>
+          <div class="budget-advice" id="adviceBox">💡 <strong>Порада:</strong> Казна в плюсі. Погодинна ставка комфортна для поточного онлайну, а залишок можна відкласти на розвиток сім'ї.</div>
+        </section>
+        <p class="budget-footnote">Усі розрахунки виконуються у вашому браузері. Дані не надсилаються на сервер.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="budget-toast" id="toastMessage" role="status" aria-live="polite"></div>
+  <footer>
+    <a class="footer-brand" href="index.html#home" style="display:inline-flex;align-items:center;gap:10px">
+      <img src="assets/favicon.png" width="28" height="28" alt="" style="border-radius:50%">NOVA
+    </a>
+    <p>NOVA — БІЛЬШЕ НІЖ СІМ'Я</p>
+    <small>© <span id="year"></span> NOVATEAMQQ · BUILT TOGETHER</small>
+  </footer>
+  <script src="script.js"></script>
+  <script src="budget.js" defer></script>
+</body>
+</html>
