@@ -1,0 +1,24 @@
+(() => {
+'use strict';
+const DEFAULT_VALUES={weeklyIncome:120000,activeHours:56,avgOnline:10,baseHourlyPool:45000,contractBonuses:25000,suppliesAmmo:15000,finesEvents:5000};
+const inputs=Object.fromEntries(Object.keys(DEFAULT_VALUES).map(k=>[k,document.getElementById(k)]));
+const fmt=n=>new Intl.NumberFormat('uk-UA',{maximumFractionDigits:0}).format(Math.round(Number(n)||0));
+const val=(el,fallback=0)=>{const n=Number.parseFloat(el.value);return Number.isFinite(n)&&n>=0?n:fallback};
+function toast(message,error=false){const el=document.getElementById('toastMessage');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)}
+function set(id,value){document.getElementById(id).textContent=value}
+function calculate(){
+const income=val(inputs.weeklyIncome),hours=Math.max(1,val(inputs.activeHours,1)),online=Math.max(1,val(inputs.avgOnline,1)),base=val(inputs.baseHourlyPool),bonus=val(inputs.contractBonuses),supplies=val(inputs.suppliesAmmo),fines=val(inputs.finesEvents);
+const payouts=base+bonus,ops=supplies+fines,expenses=payouts+ops,net=income-expenses,pct=income>0?net/income*100:(net<0?-100:0);
+set('subtotalPayoutsBadge',fmt(payouts));set('subtotalOpsBadge',fmt(ops));set('netBalanceValue',(net>0?'+':'')+fmt(net));set('summaryIncome',fmt(income));set('summaryExpenses','-'+fmt(expenses));
+const card=document.getElementById('balanceCard'),balance=document.getElementById('netBalanceValue'),badge=document.getElementById('statusBadge'),percent=document.getElementById('reservePercentText'),dot=document.getElementById('legendReserveDot'),advice=document.getElementById('adviceBox');
+if(net>=0){balance.style.color='#7be0b2';badge.textContent=net===0?'В нуль':'Профіцит (Плюс)';badge.style.cssText='background:rgba(123,224,178,.1);color:#a3f0cb;border-color:rgba(123,224,178,.35)';card.style.borderColor='rgba(123,224,178,.36)';percent.style.color='#a3f0cb';percent.textContent='Резерв: '+pct.toFixed(1)+'%';dot.style.background='#65c994';advice.classList.remove('warning');advice.innerHTML='💡 <strong>Порада:</strong> Казна в плюсі. Залишок можна відкласти на розвиток сім’ї.'}
+else{balance.style.color='#ff7887';badge.textContent='Дефіцит (Мінус)';badge.style.cssText='background:rgba(255,120,135,.1);color:#ff9ba5;border-color:rgba(255,120,135,.35)';card.style.borderColor='rgba(255,120,135,.48)';percent.style.color='#ff9ba5';percent.textContent='Дефіцит: '+Math.abs(pct).toFixed(1)+'%';dot.style.background='#ff7887';advice.classList.add('warning');advice.innerHTML='⚠️ <strong>Увага:</strong> Витрати перевищують дохід з контрактів! Переглянь базові виплати або бонуси.'}
+const scale=Math.max(income,expenses,1);document.getElementById('barPayouts').style.width=(payouts/scale*100)+'%';document.getElementById('barOps').style.width=(ops/scale*100)+'%';document.getElementById('barReserve').style.width=(Math.max(net,0)/scale*100)+'%';
+set('pctPayouts',(income>0?Math.round(payouts/income*100):0)+'%');set('pctOps',(income>0?Math.round(ops/income*100):0)+'%');set('pctReserve',(income>0?Math.round(net/income*100):0)+'%');
+set('avgDailyIncome',fmt(income/7));set('avgHourlyIncome',fmt(income/hours));set('hoursSubtext','при '+hours+' год/тиждень');set('hourlyPayoutPool',fmt(base/hours));set('perPlayerHourly',fmt(base/hours/online));set('onlineSubtext','при онлайні '+online+' осіб');
+}
+Object.values(inputs).forEach(el=>{el.addEventListener('input',calculate);el.addEventListener('change',calculate)});
+document.getElementById('resetBtn').addEventListener('click',()=>{Object.entries(DEFAULT_VALUES).forEach(([k,v])=>inputs[k].value=v);calculate();toast('Значення скинуто до базових!')});
+document.getElementById('copyReportBtn').addEventListener('click',async()=>{const income=val(inputs.weeklyIncome),payouts=val(inputs.baseHourlyPool)+val(inputs.contractBonuses),ops=val(inputs.suppliesAmmo)+val(inputs.finesEvents),net=income-payouts-ops,per=document.getElementById('perPlayerHourly').textContent;const report=['📊 Звіт по бюджету NOVA:','• Тижневий дохід з контрактів: '+fmt(income),'• Погодинні виплати та бонуси: '+fmt(payouts),'• Операційні та RP-витрати: '+fmt(ops),'• Чистий резерв казни: '+(net>=0?'+':'')+fmt(net),'• Орієнтовна погодинна ставка на 1 гравця: ~'+per+'/год'].join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(report);else{const t=document.createElement('textarea');t.value=report;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy failed')}toast('Звіт для Discord / Telegram скопійовано!')}catch(e){toast('Не вдалося скопіювати звіт у цьому браузері.',true)}});
+calculate();
+})();
