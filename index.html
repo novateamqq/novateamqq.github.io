@@ -337,6 +337,24 @@
         <a class="button ghost" href="https://novateamqq.wordpress.com/rules/" target="_blank" rel="noopener">Правила сім'ї ↗</a>
         <a class="button ghost" href="mailto:novateamqq@proton.me">Написати ↗</a>
       </div>
+
+      <div class="guest-message">
+        <div class="section-kicker">ПРЯМИЙ КАНАЛ NOVA</div>
+        <h3>ЗАЛИШИТИ ПОВІДОМЛЕННЯ</h3>
+        <p class="muted">Напиши команді NOVA — повідомлення надійде до нашої Telegram-групи.</p>
+        <form class="guest-form" id="guest-form">
+          <label for="guest-name">Ім’я або нік</label>
+          <input id="guest-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+          <label for="guest-message">Повідомлення</label>
+          <textarea id="guest-message" name="message" rows="5" maxlength="1500" required></textarea>
+          <div class="guest-honeypot" aria-hidden="true">
+            <label for="guest-website">Website</label>
+            <input id="guest-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button class="button primary guest-submit" type="submit">НАДІСЛАТИ ПОВІДОМЛЕННЯ ↗</button>
+          <p class="guest-status" id="guest-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </section>
   </main>
 
