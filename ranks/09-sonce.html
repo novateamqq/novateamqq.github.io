@@ -1,11 +1,10 @@
-<!doctype html>
-<html lang="uk">
-<head>
+<!DOCTYPE html>
+<html lang="uk"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>9. Сонце · NOVA</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&amp;display=swap" rel="stylesheet">
 <style>
 :root{--gold:#f2a63b;--gl:#ffe0a0;--si:#d3d9e4;--dim:#8a93a6}
 *{box-sizing:border-box}
@@ -70,7 +69,7 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
 <div class="sky" aria-hidden="true"></div>
 <div class="frost" aria-hidden="true"></div>
 <div class="glow" aria-hidden="true"></div>
-<canvas id="c" aria-hidden="true"></canvas>
+<canvas id="c" aria-hidden="true" width="780" height="493"></canvas>
 <main>
   <section class="hero" id="hero" role="img" aria-label="Зимова сцена: Сонце повільно приходить, і його тепло оживляє іскри, нитки сузір’я та орбіти навколо"></section>
 
@@ -98,17 +97,27 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
 var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 var TAU = 6.2832, ROT = -.28;
-// Хронологія, секунди: Сонце починає приходити, перша хвиля тепла, інтервал між хвилями, тривалість хвилі
 var TS = 2.4, TW = TS + 3.4, WP = 4.6, WD = 13;
 var COOL = [150, 170, 196], WARM = [255, 222, 160];
 var W = 1, H = 1, S = 1, CX = 0, CY = 0, RS = 60, RO = 100, RM = 100;
-var VW = 1, VH = 1, DPR = 1, HX = 0, HY = 0;   // розмір екрана й положення сцени на ньому
+var VW = 1, VH = 1, DPR = 1, HX = 0, HY = 0;
 var sp = [], ed = [], ob = [];
-// Планети на орбітах: фаза зберігається між змінами розміру
 var pl = [{ o: 0, ph: 1.1, per: 50, r: 2.4 }, { o: 1, ph: 3.9, per: 80, r: 3.2 }, { o: 2, ph: 5.6, per: 120, r: 2 }];
-var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, pw = 0, pbx = 0, pby = 0, visible = true, t0 = 0, last = 0;
+var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, pw = 0, pbx = 0, pby = 0;
+var t0 = 0, last = 0, raf = 0, running = false, inView = true;
 
-// Допоміжні функції: плавний перехід, шум значень, гаусів «сплеск», змішування кольорів
+// --- Offscreen layers (rebuilt on resize) ---
+var layerSun = null;
+var layerRS = 0;
+
+// Spark glow sprite
+var GL = (function(){
+  var c = document.createElement('canvas'); c.width = c.height = 64;
+  var g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,226,160,.9)'); r.addColorStop(.3, 'rgba(255,210,130,.3)'); r.addColorStop(1, 'rgba(255,200,120,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
+})();
+
 function sm(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 function hh(i){ var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
 function vn(x){ var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hh(i) * (1 - u) + hh(i + 1) * u; }
@@ -117,38 +126,57 @@ function mix(a, b, k){ return a + (b - a) * k; }
 function cmix(k){ return Math.round(mix(COOL[0], WARM[0], k)) + ',' + Math.round(mix(COOL[1], WARM[1], k)) + ',' + Math.round(mix(COOL[2], WARM[2], k)); }
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-// Спрайт тепла для оживлених іскор
-var GL = (function(){
-  var c = document.createElement('canvas'); c.width = c.height = 64;
-  var g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,226,160,.9)'); r.addColorStop(.3, 'rgba(255,210,130,.3)'); r.addColorStop(1, 'rgba(255,200,120,0)');
-  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c;
-})();
-
-function clear(a, b){   // чи не проходить нитка крізь Сонце
+function clear(a, b){
   var dx = b.x - a.x, dy = b.y - a.y, u = Math.max(0, Math.min(1, ((CX - a.x) * dx + (CY - a.y) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(a.x + dx * u - CX, a.y + dy * u - CY) > RS * 1.5;
+}
+
+function makeLayer(w, h){
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+// Pre-render soft sun discs only (no corona rays)
+function rebuildLayers(){
+  if (W < 2 || H < 2) return;
+  layerRS = RS;
+
+  var maxR = Math.ceil(RS * 2.8);
+  layerSun = makeLayer(maxR * 2, maxR * 2);
+  var sctx = layerSun.getContext('2d');
+  var scx = maxR, scy = maxR;
+  function disc(R, stops){
+    var g = sctx.createRadialGradient(scx, scy, 0, scx, scy, R);
+    for (var q = 0; q < stops.length; q++)
+      g.addColorStop(stops[q][0], 'rgba(' + stops[q][1] + ',' + stops[q][2] + ')');
+    sctx.fillStyle = g;
+    sctx.beginPath(); sctx.arc(scx, scy, R, 0, TAU); sctx.fill();
+  }
+  // Softer, more compact glow — no long rays
+  disc(RS * 2.6, [[0,'255,206,120',.22],[.4,'255,206,120',.08],[.75,'255,200,120',.03],[1,'255,200,120',0]]);
+  disc(RS * 1.55, [[0,'255,226,160',.5],[.5,'255,208,128',.2],[1,'255,200,120',0]]);
+  disc(RS * 1.15, [[0,'255,244,218',.95],[.5,'255,218,146',.88],[.8,'246,180,78',.55],[1,'242,166,59',0]]);
 }
 
 function size(){
   var r = hero.getBoundingClientRect(), i, j;
   W = Math.max(1, r.width); H = Math.max(1, r.height);
   VW = Math.max(1, window.innerWidth); VH = Math.max(1, window.innerHeight);
-  DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5e6 / (VW * VH)))); // ліміт пікселів для слабких пристроїв
+  DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (VW * VH))));
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
   CX = W * .5; CY = H * .48; S = Math.min(1.4, Math.max(.85, Math.min(W, H) / 380));
-  RO = Math.min(W * .475, H * .9);                  // найбільша піввісь орбіт: вміщається в сцену
-  RS = Math.min(Math.min(W, H) * .2, RO * .28);     // радіус Сонця
-  RM = RO * 1.02;                                   // межа, до якої сягає сім'я навколо
+  RO = Math.min(W * .475, H * .9);
+  RS = Math.min(Math.min(W, H) * .2, RO * .28);
+  RM = RO * 1.02;
   ob = [.42, .68, .95].map(function(k){ return { a: RO * k, b: RO * k * .42 }; });
-  // Іскри: фіксований візерунок, не змінюється між завантаженнями
+
   var rnd = mulberry(9); sp = [];
-  for (i = 0; i < 16; i++){
+  for (i = 0; i < 12; i++){
     var a = rnd() * TAU, rr = RS * 1.7 + (RM - RS * 1.7) * Math.sqrt(rnd());
     var s = { x: Math.min(W - 8, Math.max(8, CX + rr * Math.cos(a))), y: Math.min(H - 8, Math.max(8, CY + rr * Math.sin(a) * .55)), f: .8 + rnd() * 1.6, p: rnd() * TAU, k: rnd(), w: 0 };
     s.d = Math.hypot(s.x - CX, s.y - CY); sp.push(s);
   }
-  // Нитки сузір'я: кожна іскра тягнеться до найближчих сусідок
   ed = []; var seen = {};
   for (i = 0; i < sp.length; i++){
     var near = [];
@@ -159,77 +187,67 @@ function size(){
       if (near[n].d < RM * .6 && !seen[key] && clear(sp[i], sp[jj])){ seen[key] = 1; ed.push([i, jj]); }
     }
   }
+
+  rebuildLayers();
 }
 
-// Кадр сцени. still: тиха версія, вже тепла й жива, без руху
 function draw(t, dt, still){
   var i, k, s;
   if (still){ t = 40; dt = 0; }
-  // Полотно на весь екран: сяйво може йти під заголовок і далі, жодної невидимої межі
+
   var hr = hero.getBoundingClientRect(); HX = hr.left; HY = hr.top;
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, VW, VH);
-  if (HY + H < -400 || HY > VH + 400) return;                      // сцена далеко за екраном: нічого не малюємо
-  cx.setTransform(DPR, 0, 0, DPR, DPR * HX, DPR * HY);             // далі координати рахуються від сцени
-  var Is = still ? 1 : Math.pow(sm(0, 1, (t - TS) / 7), 1.4);        // Сонце приходить повільно, без спалаху
-  var rf = still ? 1 : .55 + .45 * sm(0, 1, (t - TS) / 8);
-  var br = still ? 0 : Math.sin(t * 1.05);                             // ледь помітне «дихання», період ~6 с
-  var wash = still ? 1 : sm(0, 1, (t - TW) / 12) * Is;                 // теплий золотий відтінок усієї сцени
-  var Rx = RM * 1.15;
+  if (HY + H < -400 || HY > VH + 400) return;
+  cx.setTransform(DPR, 0, 0, DPR, DPR * HX, DPR * HY);
 
-  // Тепло від курсора чи дотику: плавно, лише коли Сонце вже прийшло
+  var Is = still ? 1 : Math.pow(sm(0, 1, (t - TS) / 7), 1.4);
+  var rf = still ? 1 : .55 + .45 * sm(0, 1, (t - TS) / 8);
+  var br = still ? 0 : Math.sin(t * 1.05);
+  // Simple warmth progress — no per-frame radial gradients for waves
+  var warmProg = still ? 1 : sm(0, 1, (t - TW) / 10) * Is;
+  var r1 = still ? 1e9 : RS * 2.4 * (0.35 + warmProg * 0.65);
+
+  // Mouse warmth (lightweight)
   var now = performance.now(), tg = 0;
-  var mlx = mouse.x - HX, mly = mouse.y - HY;   // курсор у координатах сцени
+  var mlx = mouse.x - HX, mly = mouse.y - HY;
   if (!still && mlx > -30 && mlx < W + 30 && mly > -30 && mly < H + 160 && !(mouse.touch && now - mouse.t > 1600)) tg = 1;
   var kd = 1 - Math.exp(-dt / .8); pw += (tg - pw) * kd;
   pbx += (mlx - pbx) * (1 - Math.exp(-dt / .25)); pby += (mly - pby) * (1 - Math.exp(-dt / .25));
   var pwv = pw * Is;
 
-  // Хвилі тепла: широкі повільні пульси; перша визначає, куди вже дійшло тепло
-  var waves = [], r1 = 0;
-  if (still){ waves.push({ r: Rx * .35, a: .10 }, { r: Rx * .75, a: .06 }); r1 = 1e9; }
-  else if (t > TW){
-    r1 = Rx * (1 - Math.pow(1 - Math.min(1, (t - TW) / WD), 1.8));
-    for (var j = Math.max(0, Math.floor((t - TW - WD) / WP)); j <= Math.floor((t - TW) / WP); j++){
-      var p = (t - TW - j * WP) / WD;
-      if (p > 0 && p < 1) waves.push({ r: Rx * (1 - Math.pow(1 - p, 1.8)), a: .16 * Math.pow(1 - p, 1.2) * sm(0, .06, p) * Is });
+  function warmAt(d){
+    return Math.min(1.05, sm(0, 1, (r1 - d + RS * 0.25) / (RS * 1.5)));
+  }
+
+  // One light pulse ring (stroke only — cheap, no createRadialGradient)
+  if (!still && warmProg > 0.08 && warmProg < 0.92){
+    var pulseR = RS * (1.15 + warmProg * 1.5);
+    var pulseA = 0.09 * Math.sin(warmProg * Math.PI) * Is;
+    if (pulseA > 0.012){
+      cx.beginPath();
+      cx.strokeStyle = 'rgba(255,210,140,' + pulseA.toFixed(3) + ')';
+      cx.lineWidth = 1.8 * S;
+      cx.arc(CX, CY, pulseR, 0, TAU);
+      cx.stroke();
     }
   }
-  function warmAt(d){   // наскільки тепло вже дійшло до відстані d від Сонця
-    var w = sm(0, 1, (r1 - d + .1 * RM) / (.22 * RM)), b = 0;
-    for (var q = 0; q < waves.length; q++) b += bump((d - waves[q].r) / (RM * .09), 0, 1) * waves[q].a / .17 * .35;
-    return Math.min(1.15, w + b * w);
-  }
 
-  // Тепле сяйво навколо Сонця. Прохолодна зимова імла й загальний відтінок усієї сторінки
-  // задані шарами .frost і .glow у CSS, тому в сцені немає країв чи меж
-  if (wash > .002){
-    var Rw = RM * 2.1, wg = cx.createRadialGradient(CX, CY, 0, CX, CY, Rw);
-    wg.addColorStop(0, 'rgba(255,200,120,' + (.14 * wash * (1 + .15 * pwv)).toFixed(3) + ')'); wg.addColorStop(1, 'rgba(255,200,120,0)');
-    cx.fillStyle = wg; cx.fillRect(CX - Rw, CY - Rw, Rw * 2, Rw * 2);
-  }
-
-  // М'які золоті концентричні хвилі
-  for (k = 0; k < waves.length; k++){
-    var wv = waves[k], wd = Rx * .07, wgr = cx.createRadialGradient(CX, CY, Math.max(0, wv.r - wd), CX, CY, wv.r + wd);
-    wgr.addColorStop(0, 'rgba(255,208,130,0)'); wgr.addColorStop(.5, 'rgba(255,208,130,' + wv.a.toFixed(3) + ')'); wgr.addColorStop(1, 'rgba(255,208,130,0)');
-    cx.fillStyle = wgr; cx.beginPath(); cx.arc(CX, CY, wv.r + wd, 0, TAU); cx.fill();
-  }
-
-  // Тепло для кожної іскри
+  // Spark warmth
   for (i = 0; i < sp.length; i++){
     s = sp[i];
-    var pb = pwv * (1 - sm(0, 150 * S, Math.hypot(s.x - pbx, s.y - pby)));
-    s.w = still ? 1 : Math.min(1.15, warmAt(s.d) + .35 * pb);
+    var pb = pwv * (1 - sm(0, 120 * S, Math.hypot(s.x - pbx, s.y - pby)));
+    s.w = still ? 1 : Math.min(1.1, warmAt(s.d) + .28 * pb);
   }
 
-  // Орбіти проступають, коли до них доходить тепло
+  // Orbits (3 ellipses — very cheap)
   cx.lineWidth = 1;
   for (i = 0; i < ob.length; i++){
     var wo = still ? 1 : Math.min(1, warmAt(ob[i].a));
     cx.strokeStyle = 'rgba(' + cmix(wo) + ',' + mix(.05, .22, wo).toFixed(3) + ')';
     cx.beginPath(); cx.ellipse(CX, CY, ob[i].a, ob[i].b, ROT, 0, TAU); cx.stroke();
   }
-  // Нитки сузір'я знову проступають
+
+  // Constellation threads
   cx.lineWidth = .9;
   for (i = 0; i < ed.length; i++){
     var wl = Math.min(1, Math.min(sp[ed[i][0]].w, sp[ed[i][1]].w));
@@ -237,34 +255,19 @@ function draw(t, dt, still){
     cx.beginPath(); cx.moveTo(sp[ed[i][0]].x, sp[ed[i][0]].y); cx.lineTo(sp[ed[i][1]].x, sp[ed[i][1]].y); cx.stroke();
   }
 
-  // Довгі ледь помітні промені корони: дихають кожен у своєму ритмі
-  var rk = still ? 1 : sm(0, 1, (t - TS - 1.5) / 6) * Is, Rb = RS * rf * (1 + .025 * br) * (1 + .06 * pwv);
-  if (rk > .01){
-    var R0 = Rb * .96, rg = cx.createRadialGradient(CX, CY, R0, CX, CY, Rb * 4.4);
-    rg.addColorStop(0, 'rgba(255,214,140,.30)'); rg.addColorStop(.5, 'rgba(255,214,140,.10)'); rg.addColorStop(1, 'rgba(255,214,140,0)');
-    cx.strokeStyle = rg; cx.lineCap = 'round';
-    for (k = 0; k < 36; k++){
-      var an = k / 36 * TAU + (hh(k * 7.7) - .5) * .14 + (still ? 0 : t * .004), L = Rb * (1.4 + 2.6 * hh(k * 3.1));
-      cx.globalAlpha = Math.min(1, rk * (.5 + .5 * (still ? .6 : Math.sin(t * .55 + k * 1.9))) * (1 + .25 * pwv));
-      cx.lineWidth = (1 + 1.2 * hh(k * 5.3)) * S;
-      cx.beginPath(); cx.moveTo(CX + Math.cos(an) * R0, CY + Math.sin(an) * R0); cx.lineTo(CX + Math.cos(an) * (R0 + L), CY + Math.sin(an) * (R0 + L)); cx.stroke();
-    }
+  // Sun discs from pre-rendered layer (soft glow, no rays)
+  var Rb = RS * rf * (1 + .025 * br) * (1 + .05 * pwv);
+  if (Is > .002 && layerSun){
+    var sunScale = (Rb / (layerRS || RS)) * (1 + .02 * pwv);
+    var sw = layerSun.width, sh = layerSun.height;
+    cx.save();
+    cx.globalAlpha = Math.min(1, Is * (1 + .08 * pwv));
+    cx.drawImage(layerSun, CX - sw * sunScale / 2, CY - sh * sunScale / 2, sw * sunScale, sh * sunScale);
+    cx.restore();
     cx.globalAlpha = 1;
   }
 
-  // Сонце: широке тепле сяйво, середнє сяйво й рівний м'який диск, жодного спалаху
-  if (Is > .002){
-    function sun(R, stops){
-      var g = cx.createRadialGradient(CX, CY, 0, CX, CY, R);
-      for (var q = 0; q < stops.length; q++) g.addColorStop(stops[q][0], 'rgba(' + stops[q][1] + ',' + Math.min(1, stops[q][2] * Is * (1 + .18 * pwv)).toFixed(3) + ')');
-      cx.fillStyle = g; cx.fillRect(CX - R, CY - R, R * 2, R * 2);
-    }
-    sun(Rb * 3.4, [[0, '255,206,120', .30], [.35, '255,206,120', .12], [.7, '255,200,120', .04], [1, '255,200,120', 0]]);
-    sun(Rb * 1.7, [[0, '255,226,160', .5], [.5, '255,208,128', .22], [1, '255,200,120', 0]]);
-    sun(Rb * 1.25, [[0, '255,244,218', .95], [.52, '255,218,146', .9], [.8, '246,180,78', .6], [1, '242,166,59', 0]]);
-  }
-
-  // Іскри: узимку холодні й нерухомі, у теплі оживають і мерехтять
+  // Sparks
   for (i = 0; i < sp.length; i++){
     s = sp[i]; var w = Math.min(1, s.w);
     var tw = still ? 1 : 1 - .35 * w * (.5 - .5 * Math.sin(t * s.f * 2 + s.p)) - .1 * w * (vn(t * 3 + s.k * 40) - .5);
@@ -272,7 +275,8 @@ function draw(t, dt, still){
     cx.globalAlpha = 1; cx.fillStyle = 'rgba(' + cmix(w) + ',' + ((.22 + .63 * w) * tw).toFixed(3) + ')';
     cx.beginPath(); cx.arc(s.x, s.y, (1.1 + .9 * w) * S, 0, TAU); cx.fill();
   }
-  // Планети: узимку завмерли, у теплі починають рух
+
+  // Planets
   var cr = Math.cos(ROT), sr = Math.sin(ROT);
   for (i = 0; i < pl.length; i++){
     var o = ob[pl[i].o], wp = still ? 1 : Math.min(1, warmAt(o.a));
@@ -283,20 +287,38 @@ function draw(t, dt, still){
     cx.beginPath(); cx.arc(px, py, pl[i].r * S * (.9 + .2 * wp), 0, TAU); cx.fill();
   }
 
-  // Світла пляма там, де курсор чи дотик: Сонце віддає тепло всім, хто поруч
-  if (pwv > .01){
-    var bl = 110 * S, bg = cx.createRadialGradient(pbx, pby, 0, pbx, pby, bl);
-    bg.addColorStop(0, 'rgba(255,214,140,' + (.14 * pwv).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(255,214,140,0)');
-    cx.fillStyle = bg; cx.fillRect(pbx - bl, pby - bl, bl * 2, bl * 2);
+  // Cursor warmth — reuse spark sprite instead of new gradient
+  if (pwv > .02){
+    var bl = 48 * S;
+    cx.globalAlpha = 0.25 * pwv;
+    cx.drawImage(GL, pbx - bl, pby - bl, bl * 2, bl * 2);
+    cx.globalAlpha = 1;
   }
 }
 
+var FRAME_MS = 1000 / 30;
 function loop(now){
+  if (!running) return;
   if (!t0) t0 = now;
-  var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
-  if (visible) draw((now - t0) / 1000, dt, false);
-  requestAnimationFrame(loop);
+  if (inView && !document.hidden && now - last >= FRAME_MS){
+    var dt = Math.min(.1, (now - last) / 1000 || .016);
+    last = now;
+    draw((now - t0) / 1000, dt, false);
+  }
+  raf = requestAnimationFrame(loop);
 }
+
+function start(){
+  if (running || reduce) return;
+  running = true; last = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  running = false;
+  if (raf) cancelAnimationFrame(raf);
+  raf = 0;
+}
+
 function onMove(e){
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = performance.now(); mouse.touch = e.pointerType === 'touch';
 }
@@ -305,8 +327,23 @@ function resized(){ size(); if (reduce) draw(0, 0, true); }
 size();
 if (window.ResizeObserver) new ResizeObserver(resized).observe(hero);
 addEventListener('resize', resized);
+
+// Pause when tab hidden or section off-screen
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) stop(); else if (inView) start();
+});
+
+if ('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(entries){
+    inView = entries[0].isIntersecting;
+    if (inView && !document.hidden) start(); else stop();
+  }, { threshold: 0.05 });
+  io.observe(hero);
+} else {
+  inView = true;
+}
+
 if (reduce){
-  // Тиха версія малюється один раз, але сцена їде разом зі сторінкою, тож перемальовуємо при прокручуванні
   var pend = 0;
   addEventListener('scroll', function(){ if (!pend) pend = requestAnimationFrame(function(){ pend = 0; draw(0, 0, true); }); }, { passive: true });
   draw(0, 0, true);
@@ -314,9 +351,10 @@ if (reduce){
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
   document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
-  requestAnimationFrame(loop);
+  start();
 }
 })();
 </script>
-</body>
-</html>
+
+
+</body></html>
