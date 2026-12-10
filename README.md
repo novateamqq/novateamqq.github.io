@@ -1,55 +1,33 @@
-# NOVATEAMQQ — NOVA Universe
+# NOVA — NOVATEAMQQ
 
-Легкий статичний сайт для GitHub Pages.  
-Лише HTML + CSS + JS. Без збірки, без фреймворків.
+Офіційний сайт спільноти NOVA FAMILY: https://novateamqq.github.io/
 
-## Структура
+Статичний сайт на HTML, CSS і JavaScript. Працює через GitHub Pages, без збірки та фреймворків.
 
-```
-novateamqq-site/
-├── index.html              ← головна
-├── style.css
-├── script.js
-├── galaxy-map.html         ← жива галактична мапа гравців
-├── ranks/
-│   ├── 01-iskra.html
-│   ├── 02-zirochka.html
-│   ├── 03-kometa.html
-│   ├── 04-zirka.html
-│   ├── 05-meteor.html
-│   ├── 06-suzirya.html
-│   ├── 07-suputnyk.html
-│   ├── 08-planeta.html
-│   ├── 09-sonce.html
-│   └── 10-kosmos.html
-└── assets/
-    ├── nova-hero.jpg
-    └── nova-sunrise-world.png
-```
+## Основні сторінки
 
-## Як подивитися локально
+- `index.html` — головна сторінка NOVA FAMILY.
+- `galaxy-map.html` — галактична мапа та склад команди.
+- `budget.html` — фінансовий калькулятор NOVA.
+- `ranks/` — десять окремих сторінок рангів від «Іскри» до «Космосу».
+- `assets/` — зображення, іконки та інші ресурси.
 
-1. Відкрий папку `novateamqq-site`
-2. Подвійний клік по `index.html` (Chrome / Firefox / Edge)
+## Локальний перегляд
 
-## Як залити на GitHub Pages
+Відкрийте `index.html` у сучасному браузері. Для функцій, які завантажують зовнішні дані, зручніше запускати сайт через локальний вебсервер.
 
-1. Репозиторій уже створено: `novateamqq/nova`
-2. Завантаж **вміст** цієї папки в корінь репозиторію  
-   (не саму папку `novateamqq-site`, а файли всередині)
-3. Settings → Pages → Source: **Deploy from a branch**
-4. Branch: `main` → folder: `/ (root)` → Save
-5. Через 1–2 хвилини сайт буде за адресою:  
-   **https://novateamqq.github.io/nova/**
+## Публікація
 
-### Зручні інструменти
+Репозиторій: `novateamqq/novateamqq.github.io`
 
-- **VS Code** — редагувати код
-- **GitHub Desktop** — заливати зміни без командного рядка
+GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 
-## Особливості
+Після публікації сайт доступний за адресою https://novateamqq.github.io/.
 
-- Ранги — окремі легкі сторінки (lazy за своєю природою)
-- Canvas-анімації запускаються тільки на сторінці рангу
-- Підтримка `prefers-reduced-motion`
-- Мобільне меню + адаптив
+## Технології та особливості
+
+- HTML, CSS і JavaScript без етапу збірки.
+- Адаптивна верстка для мобільних і настільних пристроїв.
+- Canvas-анімації на сторінках рангів і мапі.
+- Підтримка налаштування `prefers-reduced-motion`.
+- Дані мапи можуть завантажуватися із зовнішньої таблиці; передбачено резервний знімок даних.
