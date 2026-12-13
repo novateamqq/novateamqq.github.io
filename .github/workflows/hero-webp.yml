@@ -56,5 +56,6 @@ jobs:
             echo "Optimized images are already up to date."
           else
             git commit -m "Add responsive optimized NOVA hero images"
+            git pull --rebase origin main
             git push
           fi
