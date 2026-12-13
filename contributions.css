@@ -700,3 +700,26 @@ body::after {
 @media(prefers-reduced-motion:reduce) {
   .contributions-page *, .contributions-page *::before, .contributions-page *::after { animation:none!important; transition:none!important; }
 }
+
+
+/* Mobile fix: keep the Top Player nickname and amount inside its stat card. */
+.contributions-page .stat-card { min-width: 0; }
+.contributions-page .stat-value.small {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 600px) {
+  .contributions-page .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contributions-page .stat-card {
+    min-width: 0;
+    padding: 14px 12px;
+  }
+  .contributions-page #statTop {
+    font-size: clamp(13px, 3.5vw, 15px);
+    line-height: 1.35;
+  }
+}
