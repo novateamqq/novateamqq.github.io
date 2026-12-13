@@ -6,6 +6,18 @@ const SESSION_KEY = "nova_contributions_demo_authenticated";
 const CONTRIBUTIONS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=0&single=true&output=csv";
 const ROSTER_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv";
 const RANK_NAMES = {1:"Іскра",2:"Зірочка",3:"Комета",4:"Зірка",5:"Метеор",6:"Сузір’я",7:"Супутник",8:"Планета",9:"Сонце",10:"Космос"};
+const RANK_STORIES = {
+  1:"Перший крок у сім’ю: сама присутність уже є початком спільної історії.",
+  2:"Світити — означає допомагати: цей ранг нагадує про підтримку тих, хто поруч.",
+  3:"Рух до великих цілей: важливіше не йти самому, а рухатися разом.",
+  4:"Сила у єдності: чути одне одного й зберігати команду навіть у суперечках.",
+  5:"Швидше, далі, вище: не втрачати темп і пам’ятати, що внесок кожного має значення.",
+  6:"Разом ми — сила: помічати інших і підтримувати зв’язок між учасниками.",
+  7:"Підтримка та розвиток: ділитися досвідом і допомагати новачкам зростати.",
+  8:"Стабільність і розвиток: бути надійною опорою для спільноти.",
+  9:"Лідерство і вдячність. Це особливий ранг, який присвоює сім’я, а не сума внесків.",
+  10:"Без меж. Особливий ранг визнання сім’ї, який не можна придбати внесками."
+};
 let contributionRows=[],roster=new Map(),players=[],activePlayer=null;
 const money=n=>Math.round(n||0).toLocaleString("uk-UA");
 const rankNumber=s=>{const m=String(s||"").match(/^\s*(\d{1,2})/);return m?Number(m[1]):0;};
@@ -42,7 +54,7 @@ function buildPlayers(){
  const map=new Map(),ensure=nick=>{if(!map.has(nick))map.set(nick,{nick:nick,rows:[],total:0,count:0,max:0,rankPath:[],first:0,last:0});return map.get(nick);};
  roster.forEach((rank,nick)=>{ensure(nick).currentRank=rank;});
  contributionRows.forEach(r=>{const p=ensure(r.nick);p.rows.push(r);p.total+=r.amount;p.count++;p.max=Math.max(p.max,r.amount);if(r.dateKey){p.first=p.first?Math.min(p.first,r.dateKey):r.dateKey;p.last=Math.max(p.last,r.dateKey);}});
- map.forEach(p=>{p.rows.sort((a,b)=>a.dateKey-b.dateKey);let prev=0;p.rows.forEach(r=>{const n=rankNumber(r.rank);if(n&&n!==prev){p.rankPath.push({rank:n,dateKey:r.dateKey});prev=n;}});if(!p.currentRank){const last=[...p.rows].reverse().find(r=>rankNumber(r.rank));p.currentRank=last?rankNumber(last.rank):0;}p.currentRankName=p.currentRank?p.currentRank+". "+RANK_NAMES[p.currentRank]:"Ранг не вказаний";Object.assign(p,classify(p));});
+ map.forEach(p=>{p.rows.sort((a,b)=>a.dateKey-b.dateKey);let prev=0;p.rows.forEach(r=>{const n=rankNumber(r.rank);if(n&&n!==prev){p.rankPath.push({rank:n,dateKey:r.dateKey});prev=n;}});if(!p.currentRank){const last=[...p.rows].reverse().find(r=>rankNumber(r.rank));p.currentRank=last?rankNumber(last.rank):0;}p.currentRankName=p.currentRank?p.currentRank+". "+RANK_NAMES[p.currentRank]:"Ранг не вказаний";p.rankStory=p.currentRank?RANK_STORIES[p.currentRank]:"Поточний ранг ще не визначений у доступних записах.";Object.assign(p,classify(p));});
  players=[...map.values()].sort((a,b)=>b.total-a.total||b.count-a.count||a.nick.localeCompare(b.nick,"uk"));
  $("playerCount").textContent=players.length.toLocaleString("uk-UA");$("recordCount").textContent=contributionRows.length.toLocaleString("uk-UA");$("totalAmount").textContent=money(contributionRows.reduce((s,r)=>s+r.amount,0));renderTop();renderGallery();
 }
@@ -58,8 +70,8 @@ function renderGallery(){const q=$("search").value.trim().toLowerCase(),filter=$
 function openModal(p){
  activePlayer=p;$("modal").hidden=false;$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
- $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Зафіксованих змін рангів"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
- $("badgeList").innerHTML=p.badges.map(b=>'<span class="badge">'+b.icon+" "+b.name+'</span>').join("");
+ $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Рангів у записах"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
+ $("rankStory").textContent=p.rankStory;$("badgeList").innerHTML=p.badges.map(b=>'<span class="badge">'+b.icon+" "+b.name+'</span>').join("");
  $("rankTimeline").innerHTML=p.rankPath.length?p.rankPath.map(x=>'<span class="rank-chip">'+RANK_NAMES[x.rank]+' · '+dateText(x.dateKey)+'</span>').join(""):'<span class="rank-chip">Історія рангів у внесках поки відсутня</span>';
  $("history").innerHTML=p.rows.length?[...p.rows].reverse().slice(0,30).map(r=>'<div class="history-row"><span>'+dateText(r.dateKey)+' · '+(r.rank||"Ранг не вказаний")+'</span><span>'+money(r.amount)+'</span></div>').join(""):'<div class="history-row">Поки немає записів про внески. Учасник є в галереї за даними складу NOVA.</div>';
  $("modal").setAttribute("aria-hidden","false");
