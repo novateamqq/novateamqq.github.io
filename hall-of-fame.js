@@ -73,7 +73,20 @@ function openModal(p){
  $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Рангів у записах"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
  $("rankStory").textContent=p.rankStory;$("badgeList").innerHTML=p.badges.map(b=>'<span class="badge">'+b.icon+" "+b.name+'</span>').join("");
  $("rankTimeline").innerHTML=p.rankPath.length?p.rankPath.map(x=>'<span class="rank-chip">'+RANK_NAMES[x.rank]+' · '+dateText(x.dateKey)+'</span>').join(""):'<span class="rank-chip">Історія рангів у внесках поки відсутня</span>';
- $("history").innerHTML=p.rows.length?[...p.rows].reverse().slice(0,30).map(r=>'<div class="history-row"><span>'+dateText(r.dateKey)+' · '+(r.rank||"Ранг не вказаний")+'</span><span>'+money(r.amount)+'</span></div>').join(""):'<div class="history-row">Поки немає записів про внески. Учасник є в галереї за даними складу NOVA.</div>';
+ const historyRoot=$("history");
+ historyRoot.replaceChildren();
+ if(p.rows.length){
+  [...p.rows].reverse().slice(0,30).forEach(r=>{
+   const row=document.createElement("div");row.className="history-row";
+   const detail=document.createElement("span");detail.textContent=dateText(r.dateKey)+" · "+(r.rank||"Ранг не вказаний");
+   const amount=document.createElement("span");amount.textContent=money(r.amount);
+   row.append(detail,amount);historyRoot.appendChild(row);
+  });
+ }else{
+  const row=document.createElement("div");row.className="history-row";
+  row.textContent="Поки немає записів про внески. Учасник є в галереї за даними складу NOVA.";
+  historyRoot.appendChild(row);
+ }
  $("modal").setAttribute("aria-hidden","false");
 }
 function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");activePlayer=null;}
