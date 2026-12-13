@@ -40,14 +40,18 @@ jobs:
           mobile.thumbnail((1100, 1100), Image.Resampling.LANCZOS)
           mobile.save("assets/nova-sunrise-world-mobile.webp", "WEBP", quality=80, method=6)
 
-          for path in (Path("assets/nova-sunrise-world.webp"), Path("assets/nova-sunrise-world-mobile.webp")):
+          social = image.copy()
+          social.thumbnail((1200, 675), Image.Resampling.LANCZOS)
+          social.save("assets/nova-sunrise-world-social.jpg", "JPEG", quality=84, optimize=True, progressive=True)
+
+          for path in (Path("assets/nova-sunrise-world.webp"), Path("assets/nova-sunrise-world-mobile.webp"), Path("assets/nova-sunrise-world-social.jpg")):
               print(f"{path}: {path.stat().st_size:,} bytes")
           PY
       - name: Commit optimized images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/nova-sunrise-world.webp assets/nova-sunrise-world-mobile.webp
+          git add assets/nova-sunrise-world.webp assets/nova-sunrise-world-mobile.webp assets/nova-sunrise-world-social.jpg
           if git diff --cached --quiet; then
             echo "Optimized images are already up to date."
           else
