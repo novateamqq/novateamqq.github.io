@@ -94,7 +94,21 @@ $("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEvent
 $("search").addEventListener("input",renderGallery);$("awardFilter").addEventListener("change",renderGallery);
 function fillAwardFilter(){const names=[...new Set(players.flatMap(p=>p.badges.map(b=>b.name)))].sort((a,b)=>a.localeCompare(b,"uk"));$("awardFilter").innerHTML='<option value="">Усі відзнаки</option>'+names.map(n=>'<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>').join("");}
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-function showApp(){$("loginView").hidden=true;$("appView").hidden=false;boot();}
+function loadContributionSnapshot(){
+ if(Array.isArray(window.NOVA_CONTRIBUTIONS))return Promise.resolve();
+ return new Promise(resolve=>{
+  const script=document.createElement("script");
+  script.src="contributions-data.js";
+  script.onload=resolve;
+  script.onerror=resolve;
+  document.head.appendChild(script);
+ });
+}
+function showApp(){
+ $("loginView").hidden=true;
+ $("appView").hidden=false;
+ loadContributionSnapshot().then(boot);
+}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginSubmit");btn.disabled=true;btn.textContent="Перевірка…";try{if(await sha256($("passwordInput").value)!==PASSWORD_HASH){$("loginError").textContent="Неправильний пароль.";return;}sessionStorage.setItem(SESSION_KEY,"1");showApp();}catch(err){$("loginError").textContent=err.message||"Помилка перевірки.";}finally{btn.disabled=false;btn.textContent="Увійти";}});
 $("logoutButton").addEventListener("click",()=>{sessionStorage.removeItem(SESSION_KEY);$("appView").hidden=true;$("loginView").hidden=false;});
 async function boot(){
