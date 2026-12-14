@@ -3,9 +3,29 @@ const menuButton=document.querySelector('.menu-toggle');const nav=document.query
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.section,.achievement,.rank-feature').forEach(el=>{el.classList.add('reveal');observer.observe(el)})}
 
 
-// NOVA guest message form — sends through the Cloudflare Worker.
+// NOVA guest message form — load Cloudflare Turnstile only when needed.
 const guestForm=document.querySelector('#guest-form');
 if(guestForm){
+  const loadTurnstile=()=>{
+    if(window.turnstile||document.querySelector('script[data-nova-turnstile]'))return;
+    const script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.async=true;
+    script.defer=true;
+    script.dataset.novaTurnstile='true';
+    document.head.appendChild(script);
+  };
+  if('IntersectionObserver' in window){
+    const turnstileObserver=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){
+        loadTurnstile();
+        turnstileObserver.disconnect();
+      }
+    },{rootMargin:'300px 0px'});
+    turnstileObserver.observe(guestForm);
+  }else{
+    loadTurnstile();
+  }
   const guestStatus=document.querySelector('#guest-status');
   const guestSubmit=guestForm.querySelector('button[type="submit"]');
   guestForm.addEventListener('submit',async event=>{
