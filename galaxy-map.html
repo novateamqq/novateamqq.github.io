@@ -118,7 +118,7 @@ body.list .nl{display:block}
 // Для варіанту Apps Script залишайте порожнім.
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv';
 // Копія сторінки для відкриття в новій вкладці (запасний варіант повного екрана)
-const SRC = '<!doctype html>' + document.documentElement.outerHTML;
+function makeSRC(){ return '<!doctype html>' + document.documentElement.outerHTML; }
 const RANKS = {1:'Іскра',2:'Зірочка',3:'Комета',4:'Зірка',5:'Метеор',6:'Сузір\u2019я',7:'Супутник',8:'Планета',9:'Сонце',10:'Космос'};
 const DEMO = [
   ['Ahmet_Zamachay','3. Комета'],['Asya_Pomidorova','10. Космос'],['Karlos_Kastaneda','9. Сонце'],
@@ -309,7 +309,16 @@ function draw(t){
     card.classList.add('on');
   } else { card.classList.remove('on'); cardP = null; }
 }
-function loop(t){ draw(t); requestAnimationFrame(loop); }
+let animationFrame = 0;
+function loop(t){ draw(t); animationFrame = requestAnimationFrame(loop); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  } else if (!reduce && !animationFrame){
+    animationFrame = requestAnimationFrame(loop);
+  }
+});
 
 function fillCard(p){
   card.innerHTML = '';
@@ -533,7 +542,7 @@ function fsSync(){
 function fsOpenTab(){
   if (mOn) mPause(); // щоб музика не грала в двох вкладках одразу
   // Відкриваємо ту саму мапу в окремій вкладці, де вона займає весь екран
-  const u = URL.createObjectURL(new Blob([SRC], { type: 'text/html' }));
+  const u = URL.createObjectURL(new Blob([makeSRC()], { type: 'text/html' }));
   window.open(u, '_blank');
 }
 fsBtn.hidden = false;
@@ -615,7 +624,7 @@ if (window.google && google.script && google.script.run){
 } else {
   render(toRows([['Нік','Ранг']].concat(DEMO)));
 }
-if (reduce) draw(0); else requestAnimationFrame(loop);
+if (reduce) draw(0); else if (!document.hidden) animationFrame = requestAnimationFrame(loop);
 </script>
 </body>
 </html>
