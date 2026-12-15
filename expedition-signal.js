@@ -1,4 +1,4 @@
-/* NOVA EXPEDITION 001 — тихий далекий пульсар */
+/* NOVA EXPEDITION 001 — сигнал невідомого пристрою */
 (() => {
   const button = document.getElementById('expedition-sound-toggle');
   const block = document.getElementById('expedition-promo');
@@ -20,71 +20,70 @@
         if (!enabled || played) return;
         played = true;
 
-        const now = context.currentTime + 0.08;
+        const now = context.currentTime + 0.06;
         const master = context.createGain();
-        const filter = context.createBiquadFilter();
-        const delay = context.createDelay(1.0);
-        const feedback = context.createGain();
-        const echoLevel = context.createGain();
-
-        // Дуже тихий загальний рівень: звук має бути фоном, а не сигналізацією.
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.075, now + 0.25);
-        master.gain.setValueAtTime(0.075, now + 3.1);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+        master.gain.linearRampToValueAtTime(0.19, now + 0.12);
+        master.gain.setValueAtTime(0.19, now + 2.8);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
+        master.connect(context.destination);
 
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(430, now);
-        filter.Q.setValueAtTime(0.45, now);
+        // Ледь чутний низький гул — ніби працює невідомий прилад.
+        const hum = context.createOscillator();
+        const humGain = context.createGain();
+        hum.type = 'sine';
+        hum.frequency.setValueAtTime(68, now);
+        humGain.gain.setValueAtTime(0.0001, now);
+        humGain.gain.linearRampToValueAtTime(0.10, now + 0.35);
+        humGain.gain.setValueAtTime(0.10, now + 2.7);
+        humGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+        hum.connect(humGain);
+        humGain.connect(master);
+        hum.start(now);
+        hum.stop(now + 4.25);
 
-        delay.delayTime.setValueAtTime(0.42, now);
-        feedback.gain.setValueAtTime(0.16, now);
-        echoLevel.gain.setValueAtTime(0.28, now);
+        // Три виразні електронні імпульси з металевим резонансом.
+        [0, 0.92, 2.08].forEach((offset, index) => {
+          const at = now + offset;
+          const carrier = context.createOscillator();
+          const metallic = context.createOscillator();
+          const band = context.createBiquadFilter();
+          const envelope = context.createGain();
+          const shimmer = context.createGain();
 
-        master.connect(filter);
-        filter.connect(context.destination);
-        filter.connect(delay);
-        delay.connect(feedback);
-        feedback.connect(delay);
-        delay.connect(echoLevel);
-        echoLevel.connect(context.destination);
+          carrier.type = 'triangle';
+          carrier.frequency.setValueAtTime(390 + index * 38, at);
+          carrier.frequency.exponentialRampToValueAtTime(245 + index * 24, at + 0.48);
 
-        // Три приглушені імпульси з великими паузами — не мелодія.
-        [0, 1.42, 2.94].forEach((offset, index) => {
-          const pulseAt = now + offset;
-          const fundamental = context.createOscillator();
-          const harmonic = context.createOscillator();
-          const body = context.createGain();
-          const overtone = context.createGain();
+          metallic.type = 'sine';
+          metallic.frequency.setValueAtTime(760 + index * 95, at);
+          metallic.frequency.exponentialRampToValueAtTime(510 + index * 70, at + 0.34);
 
-          fundamental.type = 'sine';
-          fundamental.frequency.setValueAtTime(104 - index * 2, pulseAt);
-          fundamental.frequency.exponentialRampToValueAtTime(88 - index * 2, pulseAt + 0.42);
+          band.type = 'bandpass';
+          band.frequency.setValueAtTime(820 + index * 90, at);
+          band.Q.setValueAtTime(2.8, at);
 
-          harmonic.type = 'sine';
-          harmonic.frequency.setValueAtTime(208 - index * 4, pulseAt);
-          harmonic.frequency.exponentialRampToValueAtTime(176 - index * 4, pulseAt + 0.34);
+          envelope.gain.setValueAtTime(0.0001, at);
+          envelope.gain.exponentialRampToValueAtTime(0.72, at + 0.035);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, at + 0.58);
 
-          body.gain.setValueAtTime(0.0001, pulseAt);
-          body.gain.exponentialRampToValueAtTime(0.62, pulseAt + 0.09);
-          body.gain.exponentialRampToValueAtTime(0.0001, pulseAt + 0.72);
+          shimmer.gain.setValueAtTime(0.0001, at);
+          shimmer.gain.exponentialRampToValueAtTime(0.22, at + 0.025);
+          shimmer.gain.exponentialRampToValueAtTime(0.0001, at + 0.32);
 
-          overtone.gain.setValueAtTime(0.0001, pulseAt);
-          overtone.gain.exponentialRampToValueAtTime(0.10, pulseAt + 0.07);
-          overtone.gain.exponentialRampToValueAtTime(0.0001, pulseAt + 0.38);
+          carrier.connect(envelope);
+          envelope.connect(master);
+          metallic.connect(band);
+          band.connect(shimmer);
+          shimmer.connect(master);
 
-          fundamental.connect(body);
-          harmonic.connect(overtone);
-          body.connect(master);
-          overtone.connect(master);
-
-          fundamental.start(pulseAt);
-          harmonic.start(pulseAt);
-          fundamental.stop(pulseAt + 0.76);
-          harmonic.stop(pulseAt + 0.42);
+          carrier.start(at);
+          metallic.start(at);
+          carrier.stop(at + 0.62);
+          metallic.stop(at + 0.36);
         });
 
-        status.textContent = 'Далекий сигнал пульсара активовано';
+        status.textContent = 'Сигнал невідомого пристрою активовано';
       };
 
       if (context.state === 'suspended') {
