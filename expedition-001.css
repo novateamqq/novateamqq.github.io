@@ -54,3 +54,31 @@ h2{font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-.04em;margin:0
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .hint-area{margin:10px 0}.hint{padding:9px 0;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:4px;font-size:12px;font-weight:750;letter-spacing:.06em;cursor:pointer}.hint:disabled{opacity:.45;cursor:default;text-decoration:none}.hint-text{padding:12px 14px;border-left:2px solid var(--gold);background:rgba(243,210,143,.07);color:#f5dfb5;font-size:13px}.back{display:block;margin:16px 0 0;padding:8px 0;border:0;background:none;color:var(--muted);font-size:11px;letter-spacing:.08em;cursor:pointer;text-align:left}.back:hover{color:var(--blue)}
+
+
+/* NOVA EXPEDITION 001 — optional soundtrack control */
+.music-control{
+  position:sticky;top:8px;z-index:20;
+  width:min(760px,calc(100% - 28px));margin:12px auto 0;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 14px;border:1px solid rgba(139,216,245,.24);
+  background:rgba(7,13,24,.92);backdrop-filter:blur(12px);
+  box-shadow:0 8px 28px rgba(0,0,0,.22);
+}
+.music-control__copy{display:grid;gap:3px;min-width:0}
+.music-control__eyebrow{color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.16em}
+.music-control__status{color:var(--muted);font-size:11px}
+.music-control__button{
+  flex:none;min-height:38px;padding:9px 13px;border:1px solid rgba(139,216,245,.4);
+  background:rgba(139,216,245,.08);color:#c9efff;cursor:pointer;
+  font-size:10px;font-weight:800;letter-spacing:.08em;
+}
+.music-control__button:hover,.music-control__button:focus-visible{
+  border-color:var(--blue);background:rgba(139,216,245,.16);outline:none;
+}
+.music-control__button[aria-pressed="true"]{border-color:rgba(243,210,143,.65);color:var(--gold)}
+.music-control__button:disabled{opacity:.55;cursor:default}
+@media(max-width:560px){
+  .music-control{align-items:stretch;flex-direction:column;gap:9px;padding:11px 12px}
+  .music-control__button{width:100%}
+}
