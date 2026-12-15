@@ -27,3 +27,20 @@
 @keyframes expedition-pulse{0%,100%{opacity:.55;transform:scale(.82)}50%{opacity:1;transform:scale(1.22)}}
 @media(max-width:600px){.expedition-promo{width:calc(100% - 28px);min-height:300px;margin:38px auto;padding:30px 18px}.expedition-promo__issue{display:none}.expedition-promo__button{width:100%;max-width:320px}}
 @media(prefers-reduced-motion:reduce){.expedition-promo__pulse{animation:none}.expedition-promo__button{transition:none}}
+
+
+/* Optional NOVA signal sound control */
+.expedition-promo__sound{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;margin:15px 0 0;padding:9px 15px;
+  border:1px solid rgba(139,216,245,.32);border-radius:2px;
+  background:rgba(139,216,245,.07);color:#bfeaff;
+  font:700 10px/1.2 'Rajdhani',sans-serif;letter-spacing:.14em;
+  cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.expedition-promo__sound:hover,.expedition-promo__sound:focus-visible{
+  border-color:rgba(139,216,245,.72);background:rgba(139,216,245,.14);outline:none;
+}
+.expedition-promo__sound[aria-pressed="true"]{border-color:rgba(243,210,143,.65);color:#f3d28f}
+.expedition-promo__sound-status{display:block;min-height:14px;margin-top:6px;color:rgba(189,205,221,.55);font:600 9px/1.4 'Rajdhani',sans-serif;letter-spacing:.1em}
+@media(prefers-reduced-motion:reduce){.expedition-promo__sound{transition:none}}
