@@ -141,7 +141,10 @@ const SNAPSHOT = [
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, PHI = -0.3;
 const cv = $('cv'), cx = cv.getContext('2d'), card = $('card');
+const expeditionMode = new URLSearchParams(location.search).get('expedition') === '001';
+let expeditionBeaconPoint = null;
 let W, H, T, RM, players = [], stars = [], disc = [];
+if (expeditionMode) cv.setAttribute('aria-label', 'Галактична мапа NOVA. Знайди маяк експедиції на орбіті шостого рангу Сузір’я.');
 let sel = null, selP = null, hov = null, cardP = null, cw = 0, ch = 0;
 let q = '', zoom = 1, px = 0, py = 0, labels = true;
 const SPR = {};
@@ -298,6 +301,26 @@ function draw(t){
     cx.fillStyle = 'rgb(' + tone(sel) + ')'; cx.fillText(RANKS[sel], xy[0] + 8, xy[1] - 8);
   }
 
+  // Окремий маяк експедиції на орбіті 6 «Сузір’я». Він не є гравцем.
+  if (expeditionMode){
+    const a = 1.72, xy = P(rad(6) * Math.cos(a), rad(6) * Math.sin(a));
+    expeditionBeaconPoint = { x: xy[0], y: xy[1] };
+    const pulse = reduce ? 0 : .5 + .5 * Math.sin(ts * 2.2);
+    cx.save();
+    cx.globalAlpha = .82 + pulse * .18;
+    cx.strokeStyle = '#f2a63b'; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.arc(xy[0], xy[1], 15 + pulse * 7, 0, TAU); cx.stroke();
+    cx.strokeStyle = 'rgba(255,224,160,.55)'; cx.lineWidth = 1;
+    cx.beginPath(); cx.arc(xy[0], xy[1], 25 + pulse * 5, 0, TAU); cx.stroke();
+    cx.fillStyle = '#ffe0a0'; cx.shadowColor = '#f2a63b'; cx.shadowBlur = 18;
+    cx.beginPath(); cx.arc(xy[0], xy[1], 5.5, 0, TAU); cx.fill();
+    cx.shadowBlur = 0; cx.font = '600 11px Jost, Arial, sans-serif';
+    cx.lineWidth = 3; cx.strokeStyle = 'rgba(5,7,13,.95)';
+    cx.strokeText('МАЯК NOVA', xy[0] + 21, xy[1] - 15);
+    cx.fillStyle = '#ffe0a0'; cx.fillText('МАЯК NOVA', xy[0] + 21, xy[1] - 15);
+    cx.restore();
+  } else expeditionBeaconPoint = null;
+
   // Картка слідує за планетою
   const tg = hov || selP;
   if (tg){
@@ -357,6 +380,9 @@ function sync(){
 }
 
 // ---------- Керування ----------
+function expeditionBeaconAt(mx, my){
+  return !!(expeditionMode && expeditionBeaconPoint && Math.hypot(expeditionBeaconPoint.x - mx, expeditionBeaconPoint.y - my) <= 30);
+}
 function pick(mx, my){
   let best = null, bd = 18;
   for (const p of players){ const d = Math.hypot(p.x - mx, p.y - my); if (d < bd){ bd = d; best = p; } }
@@ -388,13 +414,17 @@ cv.addEventListener('pointermove', e => {
   }
   if (e.pointerType === 'mouse'){
     hov = pick(e.clientX, e.clientY);
-    cv.style.cursor = (hov || orbitAt(e.clientX, e.clientY)) ? 'pointer' : 'default'; req();
+    cv.style.cursor = (expeditionBeaconAt(e.clientX, e.clientY) || hov || orbitAt(e.clientX, e.clientY)) ? 'pointer' : 'default'; req();
   }
 });
 cv.addEventListener('pointerup', () => { drag = null; });
 cv.addEventListener('pointerleave', () => { hov = null; req(); });
 cv.addEventListener('click', e => {
   if (moved > 4){ moved = 0; return; }
+  if (expeditionBeaconAt(e.clientX, e.clientY)){
+    window.location.href = 'expedition-001.html?beacon=found#riddle-one';
+    return;
+  }
   const p = pick(e.clientX, e.clientY);
   if (p){ selP = p; sel = p.rank; }
   else { const r = orbitAt(e.clientX, e.clientY); sel = r ? (sel === r ? null : r) : null; selP = null; }

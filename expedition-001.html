@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="NOVA EXPEDITION 001 — інтерактивна комікс-пригода «Невідомий сигнал».">
+  <meta name="robots" content="noindex,nofollow">
+  <title>NOVA EXPEDITION 001 — Невідомий сигнал</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="expedition-001.css">
+  <script src="expedition-001.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="index.html" aria-label="NOVA — на головну">NOVA <span>UNIVERSE</span></a>
+    <span class="issue">ІСТОРІЯ №001</span>
+  </header>
+
+  <main class="comic">
+    <section class="cover panel">
+      <p class="kicker">NOVA EXPEDITION 001</p>
+      <h1>НЕВІДОМИЙ<br><em>СИГНАЛ</em></h1>
+      <p class="cover-copy">Десь поміж зірок хтось залишив повідомлення. Воно чекало саме на тебе.</p>
+      <div class="signal-art" aria-hidden="true">
+        <span class="planet planet-one"></span><span class="planet planet-two"></span>
+        <span class="signal-ring ring-one"></span><span class="signal-ring ring-two"></span>
+        <span class="signal-core">✦</span>
+      </div>
+      <p class="caption">ОДНА ГАЛАКТИКА. ТРИ ЗАГАДКИ. ОДНА ІСТОРІЯ.</p>
+      <button class="action" id="begin" type="button">РОЗПОЧАТИ ПРИГОДУ <span>→</span></button>
+    </section>
+
+    <section class="story panel" id="story" hidden>
+      <p class="panel-label">СЦЕНА 01 · ВХІДНИЙ СИГНАЛ</p>
+      <div class="speech">
+        <p>«Якщо ти чуєш цей сигнал — значить, NOVA вже достатньо велика, щоб знайти мене».</p>
+      </div>
+      <p class="narration">Голос обривається. Кілька секунд — лише тиша. Потім стара карта зоряного простору оживає, ніби хтось щойно прокинувся після довгого сну. На ній блимають три точки.</p>
+      <div class="speech speech-alt">
+        <p>«Я залишив три сліди. Перший — серед зірок. Другий — у тому, що об'єднує їх. Третій — там, де починається ваша історія. Не поспішай. Карта пам'ятає більше, ніж показує».</p>
+      </div>
+      <p class="narration">На мить з'являється ще один рядок: «Якщо маяк усе ще світиться — отже, ви не забули одне одного». Тепер шлях веде до галактичної карти.</p>
+      <a class="action link-action" id="map-link" href="galaxy-map.html?expedition=001">ВІДКРИТИ ГАЛАКТИЧНУ КАРТУ <span>↗</span></a>
+      <p class="small-note" id="map-note">Знайди окремий маяк NOVA біля орбіти рангу «Сузір'я». Торкнися його, щоб повернутися до історії.</p>
+    </section>
+
+    <section class="riddle panel" id="riddle-one" hidden>
+      <p class="panel-label">СЦЕНА 02 · ПЕРШИЙ СЛІД</p>
+      <h2>Малюнок серед зірок</h2>
+      <p class="narration">Ти знаходиш окремий маяк осторонь звичних маршрутів. Він не схожий на інші: старий корпус, тріщина крізь символ NOVA, але всередині ще жевріє світло. Коли торкаєшся його, лунає знайомий голос:</p>
+      <div class="speech"><p>«Колись я дивився на ці зорі й думав, що вони самотні. Та варто побачити їх разом — і темрява вже не здається такою безмежною. Я не планета і не окрема зоря. Я народжуюся тоді, коли зорі утворюють впізнаваний малюнок. Хто я?»</p></div>
+      <div class="answer">
+        <label class="visually-hidden" for="answer-one">Твоя відповідь</label>
+        <input id="answer-one" type="text" autocomplete="off" placeholder="Введи відповідь">
+        <button class="check" data-stage="one" type="button">ВІДПОВІСТИ</button>
+      </div>
+      <div class="hint-area">
+        <button class="hint" data-hint="one" type="button">ВІДКРИТИ ПІДКАЗКУ 1 З 3</button>
+        <p class="hint-text" id="hint-one" hidden></p>
+      </div>
+      <p class="feedback" id="feedback-one" role="status"></p>
+      <button class="back" data-back="story" type="button">← ПОВЕРНУТИСЯ ДО ПОПЕРЕДНЬОЇ СЦЕНИ</button>
+    </section>
+
+    <section class="riddle panel" id="riddle-two" hidden>
+      <p class="panel-label">СЦЕНА 03 · ДРУГИЙ СЛІД</p>
+      <h2>Те, що тримає разом</h2>
+      <p class="narration">Щойно відповідь прийнята, маяк передає координати другого фрагмента. На карті спалахують зорі, а між ними проступають тонкі світлові лінії. Це не випадковий маршрут — хтось навмисно з'єднав їх.</p>
+      <div class="speech"><p>«Я бачив, як великі світи руйнувалися не від зовнішнього ворога, а тому, що кожен тягнув у свій бік. І бачив, як маленькі команди долали неможливе. Окремо ми лише далекі вогники. Що перетворює нас на команду?»</p></div>
+      <div class="answer">
+        <label class="visually-hidden" for="answer-two">Твоя відповідь</label>
+        <input id="answer-two" type="text" autocomplete="off" placeholder="Введи відповідь">
+        <button class="check" data-stage="two" type="button">ВІДПОВІСТИ</button>
+      </div>
+      <div class="hint-area">
+        <button class="hint" data-hint="two" type="button">ВІДКРИТИ ПІДКАЗКУ 1 З 3</button>
+        <p class="hint-text" id="hint-two" hidden></p>
+      </div>
+      <p class="feedback" id="feedback-two" role="status"></p>
+      <button class="back" data-back="riddle-one" type="button">← ПОПЕРЕДНЯ СЦЕНА</button>
+    </section>
+
+    <section class="riddle panel" id="riddle-three" hidden>
+      <p class="panel-label">СЦЕНА 04 · ОСТАННІЙ СЛІД</p>
+      <h2>Хто залишив сигнал?</h2>
+      <p class="narration">Другий фрагмент відкриває приховану частину повідомлення. Зображення старіє просто на очах: зоряні маршрути зникають, станція на записі руйнується, а голос стає тихішим. Замість координат з'являється останнє запитання.</p>
+      <div class="speech"><p>«Я шукав назву для того, що залишиться після нас. Не для станції. Не для карти. Для всіх, хто одного дня продовжить шлях. Чотири літери. Назва світу, який ви створюєте разом. Назва вашого зоряного дому».</p></div>
+      <div class="answer">
+        <label class="visually-hidden" for="answer-three">Твоя відповідь</label>
+        <input id="answer-three" type="text" autocomplete="off" placeholder="Введи відповідь">
+        <button class="check" data-stage="three" type="button">ВІДПОВІСТИ</button>
+      </div>
+      <div class="hint-area">
+        <button class="hint" data-hint="three" type="button">ВІДКРИТИ ПІДКАЗКУ 1 З 3</button>
+        <p class="hint-text" id="hint-three" hidden></p>
+      </div>
+      <p class="feedback" id="feedback-three" role="status"></p>
+      <button class="back" data-back="riddle-two" type="button">← ПОПЕРЕДНЯ СЦЕНА</button>
+    </section>
+
+    <section class="finale panel" id="finale" hidden aria-live="polite">
+      <p class="panel-label">СЦЕНА 05 · СПРАВЖНЄ ДЖЕРЕЛО СИГНАЛУ</p>
+      <div class="final-star" aria-hidden="true">✦</div>
+      <h2>Ви знайшли майбутнє.</h2>
+      <div class="speech"><p>«Ти весь час шукав того, хто залишив цей сигнал. Але я не людина з далекої планети. Я — повідомлення від тих, ким ви ще станете».</p></div>
+      <p class="narration">Запис був створений не в далекому минулому, а в майбутньому — після багатьох пригод, перемог і помилок. Його відправник — майбутня команда NOVA. Вони залишили сигнал, щоб перші мандрівники не забули головного: жодна велика історія не починається з героя-одинака. Вона починається з тих, хто вирішив іти разом.</p><p class="narration">Тепер сигнал замовкає. Але на карті з'являється нова, ще не досліджена точка…</p>
+      <p class="endline">КІНЕЦЬ ПЕРШОЇ ІСТОРІЇ.<br><em>ПОЧАТОК НАСТУПНОЇ.</em></p>
+      <a class="action link-action" href="galaxy-map.html">ПОВЕРНУТИСЯ ДО ГАЛАКТИКИ <span>↗</span></a>
+      <button class="restart" id="restart" type="button">ПРОЙТИ ІСТОРІЮ ЩЕ РАЗ</button>
+    </section>
+  </main>
+
+  <footer class="footer"><a href="index.html">← Повернутися на головну NOVA</a><span>ЖОДНИХ ПРОФІЛІВ. ЖОДНИХ РЕЗУЛЬТАТІВ. ЛИШЕ ІСТОРІЯ.</span></footer>
+</body>
+</html>
