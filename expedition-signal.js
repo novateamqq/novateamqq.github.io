@@ -1,4 +1,4 @@
-/* NOVA EXPEDITION 001 — м'яке передавання даних невідомим пристроєм */
+/* NOVA EXPEDITION 001 — далекий м'який пульсар невідомого пристрою */
 (() => {
   const button = document.getElementById('expedition-sound-toggle');
   const block = document.getElementById('expedition-promo');
@@ -20,90 +20,87 @@
         if (!enabled || played) return;
         played = true;
 
-        const now = context.currentTime + 0.06;
+        const now = context.currentTime + 0.08;
         const master = context.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.18, now + 0.22);
-        master.gain.setValueAtTime(0.18, now + 3.0);
-        master.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+        master.gain.linearRampToValueAtTime(0.15, now + 0.45);
+        master.gain.setValueAtTime(0.15, now + 3.15);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 5.0);
         master.connect(context.destination);
 
-        // Теплий низький фон з легким рухом частоти.
-        const hum = context.createOscillator();
-        const humGain = context.createGain();
-        hum.type = 'sine';
-        hum.frequency.setValueAtTime(92, now);
-        hum.frequency.linearRampToValueAtTime(108, now + 1.8);
-        hum.frequency.linearRampToValueAtTime(84, now + 4.4);
-        humGain.gain.setValueAtTime(0.0001, now);
-        humGain.gain.linearRampToValueAtTime(0.12, now + 0.45);
-        humGain.gain.setValueAtTime(0.12, now + 3.1);
-        humGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.6);
-        hum.connect(humGain);
-        humGain.connect(master);
-        hum.start(now);
-        hum.stop(now + 4.65);
+        // Глибокий, майже непомітний фон далекого пристрою.
+        const drone = context.createOscillator();
+        const droneGain = context.createGain();
+        drone.type = 'sine';
+        drone.frequency.setValueAtTime(74, now);
+        drone.frequency.linearRampToValueAtTime(82, now + 2.1);
+        drone.frequency.linearRampToValueAtTime(70, now + 4.7);
+        droneGain.gain.setValueAtTime(0.0001, now);
+        droneGain.gain.linearRampToValueAtTime(0.10, now + 0.7);
+        droneGain.gain.setValueAtTime(0.10, now + 3.3);
+        droneGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+        drone.connect(droneGain);
+        droneGain.connect(master);
+        drone.start(now);
+        drone.stop(now + 4.85);
 
-        // Три округлі імпульси, як у попередній версії, з м'яким високим резонансом.
-        [0, 1.02, 2.18].forEach((offset, index) => {
+        // Три повільні округлі імпульси з м'яким відлунням.
+        [0, 1.12, 2.34].forEach((offset, index) => {
           const at = now + offset;
-          const body = context.createOscillator();
-          const overtone = context.createOscillator();
-          const bodyGain = context.createGain();
-          const toneGain = context.createGain();
-          const toneFilter = context.createBiquadFilter();
+          const pulse = context.createOscillator();
+          const pulseGain = context.createGain();
+          const shimmer = context.createOscillator();
+          const shimmerFilter = context.createBiquadFilter();
+          const shimmerGain = context.createGain();
 
-          body.type = 'triangle';
-          body.frequency.setValueAtTime(300 + index * 24, at);
-          body.frequency.exponentialRampToValueAtTime(205 + index * 18, at + 0.62);
+          pulse.type = 'sine';
+          pulse.frequency.setValueAtTime(248 + index * 16, at);
+          pulse.frequency.exponentialRampToValueAtTime(178 + index * 12, at + 0.78);
 
-          overtone.type = 'sine';
-          overtone.frequency.setValueAtTime(920 + index * 115, at);
-          overtone.frequency.exponentialRampToValueAtTime(680 + index * 75, at + 0.48);
+          pulseGain.gain.setValueAtTime(0.0001, at);
+          pulseGain.gain.linearRampToValueAtTime(0.34, at + 0.18);
+          pulseGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.95);
 
-          toneFilter.type = 'bandpass';
-          toneFilter.frequency.setValueAtTime(1050 + index * 100, at);
-          toneFilter.Q.setValueAtTime(1.6, at);
+          shimmer.type = 'sine';
+          shimmer.frequency.setValueAtTime(560 + index * 55, at + 0.04);
+          shimmer.frequency.exponentialRampToValueAtTime(420 + index * 38, at + 0.72);
+          shimmerFilter.type = 'lowpass';
+          shimmerFilter.frequency.setValueAtTime(1050, at);
+          shimmerGain.gain.setValueAtTime(0.0001, at);
+          shimmerGain.gain.linearRampToValueAtTime(0.075, at + 0.22);
+          shimmerGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.88);
 
-          bodyGain.gain.setValueAtTime(0.0001, at);
-          bodyGain.gain.linearRampToValueAtTime(0.42, at + 0.07);
-          bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.72);
-
-          toneGain.gain.setValueAtTime(0.0001, at);
-          toneGain.gain.linearRampToValueAtTime(0.13, at + 0.10);
-          toneGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.62);
-
-          body.connect(bodyGain);
-          bodyGain.connect(master);
-          overtone.connect(toneFilter);
-          toneFilter.connect(toneGain);
-          toneGain.connect(master);
-          body.start(at);
-          overtone.start(at);
-          body.stop(at + 0.75);
-          overtone.stop(at + 0.65);
+          pulse.connect(pulseGain);
+          pulseGain.connect(master);
+          shimmer.connect(shimmerFilter);
+          shimmerFilter.connect(shimmerGain);
+          shimmerGain.connect(master);
+          pulse.start(at);
+          shimmer.start(at);
+          pulse.stop(at + 0.98);
+          shimmer.stop(at + 0.92);
         });
 
-        // Ніжне дзижчання й короткі «пакети» даних між основними імпульсами.
-        [[0.52, 1180], [0.72, 1420], [1.56, 1260], [1.76, 1580], [2.72, 1360], [2.92, 1660]].forEach(([offset, frequency], index) => {
+        // Легкий високий перелив між імпульсами — без різких цифрових атак.
+        [0.62, 1.78, 3.0].forEach((offset, index) => {
           const at = now + offset;
-          const chirp = context.createOscillator();
+          const tone = context.createOscillator();
+          const toneGain = context.createGain();
           const filter = context.createBiquadFilter();
-          const gain = context.createGain();
-          chirp.type = 'sine';
-          chirp.frequency.setValueAtTime(frequency, at);
-          chirp.frequency.exponentialRampToValueAtTime(frequency * (index % 2 ? 0.82 : 1.18), at + 0.16);
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(frequency, at);
-          filter.Q.setValueAtTime(1.8, at);
-          gain.gain.setValueAtTime(0.0001, at);
-          gain.linearRampToValueAtTime(0.10, at + 0.035);
-          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
-          chirp.connect(filter);
-          filter.connect(gain);
-          gain.connect(master);
-          chirp.start(at);
-          chirp.stop(at + 0.25);
+          tone.type = 'sine';
+          tone.frequency.setValueAtTime(920 + index * 90, at);
+          tone.frequency.linearRampToValueAtTime(1120 + index * 80, at + 0.34);
+          tone.frequency.linearRampToValueAtTime(840 + index * 65, at + 0.72);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1500, at);
+          toneGain.gain.setValueAtTime(0.0001, at);
+          toneGain.gain.linearRampToValueAtTime(0.045, at + 0.20);
+          toneGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.78);
+          tone.connect(filter);
+          filter.connect(toneGain);
+          toneGain.connect(master);
+          tone.start(at);
+          tone.stop(at + 0.82);
         });
 
         status.textContent = 'Сигнал невідомого пристрою активовано';
