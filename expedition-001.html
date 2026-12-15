@@ -10,12 +10,21 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="expedition-001.css">
   <script src="expedition-001.js" defer></script>
+  <script src="expedition-music.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="wordmark" href="index.html" aria-label="NOVA — на головну">NOVA <span>UNIVERSE</span></a>
     <span class="issue">ІСТОРІЯ №001</span>
   </header>
+
+  <section class="music-control" aria-label="Музика експедиції">
+    <div class="music-control__copy">
+      <span class="music-control__eyebrow">NOVA EXPEDITION 001 · SOUNDTRACK</span>
+      <span class="music-control__status" id="expedition-music-status" role="status" aria-live="polite">Музика вимкнена</span>
+    </div>
+    <button class="music-control__button" id="expedition-music-toggle" type="button" aria-pressed="false">▶ УВІМКНУТИ МУЗИКУ</button>
+  </section>
 
   <main class="comic">
     <section class="cover panel">
