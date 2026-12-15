@@ -4,9 +4,8 @@
   const status = document.getElementById('expedition-sound-status');
   if (!button || !status) return;
 
-  const audio = new Audio(
-    'https://resource2.heygen.ai/audio/9752faf077d14febb2db9ed8da9b04c5/original.wav'
-  );
+  // Локальний MP3 у репозиторії: завантажується лише після натискання кнопки.
+  const audio = new Audio('assets/audio/nova-signal.mp3');
   audio.preload = 'none';
   audio.volume = 0.9;
 
