@@ -79,9 +79,12 @@ body.list .nl{display:block}
 @media(max-width:640px){
   #mp{right:10px;left:10px;width:auto;bottom:104px}
 }
+.memory-trace{position:fixed;top:58px;right:16px;z-index:80;width:28px;height:28px;border:1px solid rgba(242,166,59,.3);border-radius:50%;background:rgba(8,11,19,.8);color:#f2a63b;font-size:16px;opacity:.62;cursor:pointer}
+.memory-trace:focus-visible{outline:2px solid #f2a63b;opacity:1}
 </style>
 </head>
 <body>
+<button class="memory-trace" type="button" data-memory-fragment="map" aria-label="Невідомий слід" title="Слабкий сигнал">✧</button>
 <a class="back-home" href="index.html" style="position:fixed;top:14px;left:14px;z-index:50;padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(8,11,19,.8);color:#d3d9e4;font:300 13px Jost,Arial,sans-serif;text-decoration:none;letter-spacing:.08em;display:inline-flex;align-items:center;gap:8px"><img src="assets/favicon.png" width="24" height="24" alt="" style="width:24px;height:24px;border-radius:8px;object-fit:cover;box-shadow:none;flex:none">← NOVA</a>
 <canvas id="cv" role="img" aria-label="Галактична мапа рангів NOVA: чим ближче до центру, тим вищий ранг"></canvas>
 <div class="top">
@@ -656,5 +659,6 @@ if (window.google && google.script && google.script.run){
 }
 if (reduce) draw(0); else if (!document.hidden) animationFrame = requestAnimationFrame(loop);
 </script>
+<script>(function(){var b=document.querySelector('[data-memory-fragment="map"]');if(!b)return;b.addEventListener('click',function(){try{localStorage.setItem('nova_memory_fragment_map','НЕ ЗБЕРІГАЄТЬСЯ НА КАРТІ');}catch(e){}b.textContent='НЕ ЗБЕРІГАЄТЬСЯ НА КАРТІ';b.style.width='auto';b.style.padding='4px 9px';b.style.borderRadius='3px';b.style.opacity='1';b.setAttribute('aria-label','Фрагмент пам’яті знайдено: НЕ ЗБЕРІГАЄТЬСЯ НА КАРТІ');b.title='Фрагмент пам’яті знайдено';});})();</script>
 </body>
 </html>
