@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050914">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Таємниця NOVA · Космічна місія</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050914;--panel:#0d1928;--line:rgba(104,201,243,.2);--blue:#68c9f3;--gold:#f1dba5;--muted:#a0afc2;--white:#f1f5fb;--green:#72d5a5}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#14263a 0%,var(--bg) 58%);color:var(--white);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--blue)}
+    .shell{width:min(800px,100% - 32px);margin:auto;padding:24px 0 56px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 28px;border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;letter-spacing:.22em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.3em}
+    .tag{font-size:11px;letter-spacing:.16em;color:var(--blue);text-align:right}
+    .intro{padding:42px 0 24px}
+    .eyebrow{color:var(--blue);font-size:11px;letter-spacing:.22em}
+    h1{font-size:clamp(34px,7vw,58px);line-height:1.02;margin:12px 0;color:var(--gold)}
+    .intro p{max-width:600px;color:var(--muted);margin:0}
+    .panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(15,29,46,.96),rgba(7,13,24,.96));padding:clamp(20px,5vw,34px);box-shadow:0 20px 70px #0004}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+    .fragment{border:1px solid var(--line);padding:16px 12px;text-align:center;background:#091525}
+    .fragment .glyph{display:block;color:#50677f;font-size:30px;line-height:1.3}
+    .fragment.found{border-color:rgba(114,213,165,.55);background:#10251f}
+    .fragment.found .glyph{color:var(--green)}
+    .fragment b{display:block;font-size:12px;letter-spacing:.08em}
+    .fragment small{color:var(--muted);font-size:11px}
+    .progress-line{height:4px;background:#263447;margin:0 0 24px;overflow:hidden}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .25s}
+    .meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.08em}
+    h2{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:22px 0 10px}
+    .hint{color:var(--muted);font-size:14px;margin:0 0 20px}
+    .visit{display:inline-flex;margin:0 0 22px;padding:10px 14px;border:1px solid var(--line);text-decoration:none;font-size:13px}
+    .visit:hover{border-color:var(--blue);color:var(--gold)}
+    .answers{display:grid;gap:10px}
+    .answer{width:100%;padding:14px 16px;text-align:left;border:1px solid #344459;background:#0a1422;color:var(--white);font:inherit;cursor:pointer;transition:border-color .18s,background .18s}
+    .answer:hover:not(:disabled){border-color:var(--blue);background:#102238}
+    .answer:focus-visible,.action:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .answer:disabled{cursor:default;opacity:.78}
+    .answer.correct{border-color:var(--green);background:#10271f}
+    .answer.wrong{border-color:#d78a72;background:#2a1718}
+    .feedback{min-height:28px;margin:16px 0 0;color:var(--gold);font-size:14px}
+    .actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+    .action{border:1px solid var(--line);padding:12px 18px;background:#112237;color:var(--white);font:inherit;cursor:pointer}
+    .action.primary{background:linear-gradient(110deg,#b88c42,#f1dda5);color:#111827;border:0;font-weight:700}
+    .action:disabled{opacity:.35;cursor:not-allowed}
+    .result{text-align:center;padding:20px 0}
+    .result strong{display:block;font-size:clamp(44px,10vw,72px);color:var(--gold);line-height:1.2}
+    .note{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:var(--muted);font-size:12px}
+    .back{display:inline-block;margin-top:24px;font-size:13px;text-decoration:none;color:var(--muted)}
+    [hidden]{display:none!important}
+    @media(max-width:520px){.shell{width:min(100% - 24px,800px);padding-top:14px}.tag{max-width:130px}.cards{gap:6px}.fragment{padding:12px 5px}.fragment b{font-size:10px}.actions .action{flex:1}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand">NOVA<small>TEAMQQ</small></div>
+      <div class="tag">ТАЄМНА ОПЕРАЦІЯ<br>ТЕСТОВА ВЕРСІЯ</div>
+    </header>
+
+    <section class="intro" id="welcome">
+      <div class="eyebrow">СЕКТОР 01 · ЗАГУБЛЕНІ ФРАГМЕНТИ</div>
+      <h1>ТАЄМНИЦЯ<br>NOVA</h1>
+      <p>У галактиці зникли три символи. Вони заховані на сторінках NOVA — шукай маленьку тьмяну зірку біля заголовків і торкнися її. Знайди всі три, повернись сюди, а потім пройди фінальне випробування. Кожен символ — крок до розгадки.</p>
+      <div class="cards" aria-label="Колекція фрагментів">
+        <div class="fragment" id="card-ember"><span class="glyph">✧</span><b>ІСКРА</b><small>Головна сторінка</small></div>
+        <div class="fragment" id="card-orbit"><span class="glyph">◈</span><b>ОРБІТА</b><small>Галактична мапа</small></div>
+        <div class="fragment" id="card-star"><span class="glyph">✦</span><b>ЗОРЯ</b><small>Перший ранг</small></div>
+      </div>
+      <button class="action" id="check-fragments" type="button">ПЕРЕВІРИТИ ЗІБРАНЕ</button>
+      <p class="hint" id="collection-status" role="status" style="margin-top:14px">Знайди символи на трьох сторінках і натисни «Перевірити зібране».</p>
+      <div style="margin-top:24px"><button class="action primary" id="start" type="button" disabled>ФІНАЛЬНА МІСІЯ ЗАБЛОКОВАНА</button></div>
+    </section>
+
+    <section class="panel" id="game" hidden aria-live="polite">
+      <div class="progress-line"><div class="progress-fill" id="progress"></div></div>
+      <div class="meta"><span id="step">ВИПРОБУВАННЯ 1 / 3</span><span id="score">БАЛИ: 0</span></div>
+      <h2 id="question"></h2>
+      <p class="hint" id="hint"></p>
+      <a class="visit" id="visit" href="index.html" target="_blank" rel="noopener noreferrer">ДОСЛІДИТИ СТОРІНКУ NOVA ↗</a>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" id="feedback" role="status"></p>
+      <div class="actions">
+        <button class="action" id="restart" type="button">ПОВЕРНУТИСЯ ДО ФРАГМЕНТІВ</button>
+        <button class="action primary" id="next" type="button" disabled>ДАЛІ →</button>
+      </div>
+    </section>
+
+    <section class="panel result" id="result" hidden>
+      <div class="eyebrow">ПРОТОКОЛ ЗАВЕРШЕНО</div>
+      <h2>Ти відкрив таємницю загубленої галактики</h2>
+      <strong id="final-score">0 / 30</strong>
+      <p id="result-copy" class="hint"></p>
+      <div style="font-size:54px;color:var(--gold);margin:12px 0">✦</div>
+      <h2 style="color:var(--gold)">ХРАНИТЕЛЬ ГАЛАКТИКИ NOVA</h2>
+      <p class="hint">Це тестова відзнака. Поки що вона не впливає на реальні ранги чи внески команди.</p>
+      <button class="action primary" id="again" type="button">ПОВТОРИТИ ВИПРОБУВАННЯ</button>
+    </section>
+
+    <p class="note">ТЕСТОВИЙ РЕЖИМ: зібрані символи зберігаються тільки в локальному сховищі цього браузера. Жодних акаунтів, персональних даних, внесків або таблиць NOVA гра не використовує.</p>
+    <a class="back" href="index.html">← Повернутися на головну NOVA</a>
+  </main>
+
+  <script>
+    (function(){
+      'use strict';
+      var storageKey='novaQuestFragments_v1';
+      var fragmentIds=['ember','orbit','star'];
+      var fragmentNames={ember:'Іскра',orbit:'Орбіта',star:'Зоря'};
+      var missions=[
+        {question:'Які три принципи лежать в основі NOVA?',hint:'Згадай блок «Наші принципи» на головній сторінці.',url:'index.html#values',link:'ПЕРЕГЛЯНУТИ ГОЛОВНУ NOVA ↗',options:['Швидкість, сила, перемога','Єдність, взаємна повага, розвиток','Ранг, бюджет, рейтинг'],answer:1,success:'Вірно! Ці принципи об’єднують команду.'},
+        {question:'Як називається перший ранг у сім’ї NOVA?',hint:'Знайди назву першого рангу.',url:'ranks/01-iskra.html',link:'ВІДКРИТИ ПЕРШИЙ РАНГ ↗',options:['Комета','Зірочка','Іскра'],answer:2,success:'Правильно! Іскра — перший крок у сім’ю NOVA.'},
+        {question:'Що показує галактична мапа NOVA?',hint:'Подивись, які дані можна знайти на галактичній мапі.',url:'galaxy-map.html',link:'ДОСЛІДИТИ ГАЛАКТИЧНУ МАПУ ↗',options:['Учасників команди та їхні ранги','Розклад турнірів','Історію музичних треків'],answer:0,success:'Так! Мапа показує гравців NOVA та їхні ранги.'}
+      ];
+      var index=0,score=0,answered=false;
+      var welcome=document.getElementById('welcome'),game=document.getElementById('game'),result=document.getElementById('result');
+      var question=document.getElementById('question'),hint=document.getElementById('hint'),visit=document.getElementById('visit');
+      var answers=document.getElementById('answers'),feedback=document.getElementById('feedback'),next=document.getElementById('next');
+      function readFragments(){try{var x=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
+      function refreshCollection(){
+        var found=readFragments();
+        fragmentIds.forEach(function(id){var card=document.getElementById('card-'+id);var yes=found.indexOf(id)>=0;card.classList.toggle('found',yes);card.querySelector('.glyph').textContent=yes?'✓':({ember:'✧',orbit:'◈',star:'✦'}[id]);});
+        var count=fragmentIds.filter(function(id){return found.indexOf(id)>=0;}).length;
+        var status=document.getElementById('collection-status');
+        status.textContent=count===3?'Усі три фрагменти зібрано. Фінальна місія відкрита!':'Знайдено '+count+' із 3 фрагментів. Шукай решту на сторінках NOVA.';
+        var start=document.getElementById('start');start.disabled=count!==3;start.textContent=count===3?'ВІДКРИТИ ФІНАЛЬНУ МІСІЮ →':'ФІНАЛЬНА МІСІЯ ЗАБЛОКОВАНА';
+      }
+      function start(){index=0;score=0;welcome.hidden=true;result.hidden=true;game.hidden=false;render();}
+      function render(){
+        var m=missions[index];answered=false;
+        document.getElementById('step').textContent='ВИПРОБУВАННЯ '+(index+1)+' / '+missions.length;
+        document.getElementById('score').textContent='БАЛИ: '+score;
+        document.getElementById('progress').style.width=((index+1)/missions.length*100)+'%';
+        question.textContent=m.question;hint.textContent=m.hint;visit.href=m.url;visit.textContent=m.link;
+        feedback.textContent='';answers.textContent='';next.disabled=true;
+        m.options.forEach(function(option,i){var b=document.createElement('button');b.type='button';b.className='answer';b.textContent=option;b.addEventListener('click',function(){choose(i,b);});answers.appendChild(b);});
+        next.textContent=index===missions.length-1?'ВІДКРИТИ РЕЗУЛЬТАТ':'НАСТУПНЕ ВИПРОБУВАННЯ →';
+      }
+      function choose(choice,button){
+        if(answered)return;answered=true;var m=missions[index],buttons=answers.querySelectorAll('button');
+        buttons.forEach(function(b){b.disabled=true;});
+        if(choice===m.answer){score+=10;button.classList.add('correct');feedback.textContent=m.success;}
+        else{button.classList.add('wrong');buttons[m.answer].classList.add('correct');feedback.textContent='Не цього разу. Правильна відповідь підсвічена.';}
+        document.getElementById('score').textContent='БАЛИ: '+score;next.disabled=false;
+      }
+      function finish(){
+        game.hidden=true;result.hidden=false;document.getElementById('final-score').textContent=score+' / 30';
+        document.getElementById('result-copy').textContent=score===30?'Ідеально! Ти уважно дослідив всесвіт NOVA.':score>=20?'Чудова робота! Ти розгадав більшість таємниць.':'Місію завершено! Можеш пройти випробування ще раз і покращити результат.';
+      }
+      document.getElementById('check-fragments').addEventListener('click',refreshCollection);
+      document.getElementById('start').addEventListener('click',function(){if(readFragments().filter(function(x){return fragmentIds.indexOf(x)>=0;}).length===3)start();});
+      document.getElementById('restart').addEventListener('click',function(){game.hidden=true;welcome.hidden=false;refreshCollection();});
+      document.getElementById('again').addEventListener('click',start);
+      next.addEventListener('click',function(){if(!answered)return;if(index===missions.length-1){finish();return;}index++;render();});
+      window.addEventListener('storage',refreshCollection);
+      window.addEventListener('pageshow',refreshCollection);
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshCollection();});
+      refreshCollection();
+    }());
+  </script>
+</body>
+</html>
