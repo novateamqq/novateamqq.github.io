@@ -39,6 +39,9 @@
       input.disabled=true;
       document.querySelector('.check[data-stage="'+stage+'"]').disabled=true;
       document.querySelector('.hint[data-hint="'+stage+'"]').disabled=true;
+      if(stage==='three'){
+        try{localStorage.setItem('nova_expedition_001_complete','true');}catch(error){}
+      }
       show(order[stage]);
     }else{
       attempts[stage]++;
