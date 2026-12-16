@@ -51,10 +51,11 @@
     }
     links.forEach(([label, href, key]) => addLink(nav, label, href, key));
     if (!existingHeader.querySelector('.nova-universe-toggle')) {
-      const toggle = document.createElement('button');
-      toggle.className = 'nova-universe-toggle'; toggle.type = 'button';
-      toggle.setAttribute('aria-label','Відкрити навігацію'); toggle.setAttribute('aria-expanded','false'); toggle.textContent='☰';
-      existingHeader.appendChild(toggle);
+      const toggle = existingHeader.querySelector('.menu-toggle') || document.createElement('button');
+      toggle.classList.add('nova-universe-toggle'); toggle.type = 'button';
+      toggle.setAttribute('aria-label','Відкрити навігацію'); toggle.setAttribute('aria-expanded','false');
+      if (!toggle.textContent.trim()) toggle.textContent='☰';
+      if (!toggle.isConnected) existingHeader.appendChild(toggle);
     }
   }
   function addRankPager() {
