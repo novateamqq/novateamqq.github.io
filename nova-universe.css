@@ -28,3 +28,11 @@
 }
 @media(max-width:520px){.nova-rank-pager{grid-template-columns:1fr 1fr}.nova-rank-pager .nova-rank-all{grid-column:1/-1;grid-row:1}.nova-rank-pager .nova-rank-next{text-align:right}.nova-related-links{gap:8px 14px}}
 @media(prefers-reduced-motion:reduce){.nova-universe-links a{transition:none}}
+
+/* Compact overlay navigation keeps the full-screen galaxy canvas untouched. */
+.nova-map-menu{position:fixed;top:12px;right:14px;z-index:1000}
+.nova-map-menu .nova-universe-toggle{display:block;min-height:34px;padding:8px 12px;border:1px solid rgba(215,168,78,.42);background:rgba(5,10,18,.92);color:#f4d58b;font:700 10px/1 'Rajdhani',sans-serif;letter-spacing:.14em}
+.nova-map-menu .nova-universe-links{display:none;position:absolute;top:42px;right:0;width:190px;padding:8px 12px;border:1px solid rgba(215,168,78,.24);background:rgba(5,10,18,.97);box-shadow:0 12px 32px rgba(0,0,0,.45);flex-direction:column;align-items:stretch;gap:0}
+.nova-map-menu .nova-universe-links.is-open{display:flex}
+.nova-map-menu .nova-universe-links a{padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.nova-map-menu .nova-universe-links a:last-child{border-bottom:0}
