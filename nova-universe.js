@@ -86,7 +86,7 @@
     const target = footer || document.body;
     const box = document.createElement('nav');
     box.className = 'nova-related-links'; box.setAttribute('aria-label','Інші розділи NOVA');
-    box.innerHTML = links.slice(0,6).map(([label,href]) => '<a href="' + href + '">' + esc(label) + '</a>').join('');
+    box.innerHTML = links.slice(0,7).map(([label,href]) => '<a href="' + href + '">' + esc(label) + '</a>').join('');
     target.appendChild(box);
   }
   function wireToggle() {
