@@ -29,13 +29,21 @@
   }
   function buildHeader() {
     const existingHeader = document.querySelector('header.topbar');
-    if (isRank || file === 'galaxy-map.html') {
+    if (isRank) {
       document.querySelector('.back-home')?.remove();
       const header = document.createElement('header');
       header.className = 'nova-universe-header';
       header.innerHTML = '<a class="nova-universe-brand" href="' + prefix + 'index.html" aria-label="NOVA — на головну"><img src="' + prefix + 'assets/favicon.png" width="34" height="34" alt=""><span>NOVA<small>TEAMQQ · FAMILY</small></span></a><button class="nova-universe-toggle" type="button" aria-label="Відкрити навігацію" aria-expanded="false">☰</button><nav class="nova-universe-links" aria-label="Навігація NOVA"></nav>';
       document.body.insertBefore(header, document.body.firstChild);
       const nav = header.querySelector('nav');
+      links.forEach(([label, href, key]) => addLink(nav, label, href, key));
+      return;
+    }
+    if (file === 'galaxy-map.html') {
+      const menu = document.createElement('div'); menu.className = 'nova-map-menu';
+      menu.innerHTML = '<button class="nova-universe-toggle" type="button" aria-label="Відкрити навігацію" aria-expanded="false">NOVA MENU</button><nav class="nova-universe-links" aria-label="Навігація NOVA"></nav>';
+      document.body.appendChild(menu);
+      const nav = menu.querySelector('nav');
       links.forEach(([label, href, key]) => addLink(nav, label, href, key));
       return;
     }
@@ -72,7 +80,7 @@
     main.appendChild(pager);
   }
   function addRelatedFooter() {
-    if (file === 'index.html') return;
+    if (file === 'index.html' || file === 'galaxy-map.html') return;
     const footer = document.querySelector('footer');
     if (footer && footer.querySelector('.nova-related-links')) return;
     const target = footer || document.body;
@@ -84,7 +92,7 @@
   function wireToggle() {
     document.querySelectorAll('.nova-universe-toggle').forEach(button => {
       button.addEventListener('click', () => {
-        const header = button.closest('header');
+        const header = button.closest('header') || button.closest('.nova-map-menu');
         const nav = header?.querySelector('nav');
         const open = nav?.classList.toggle('is-open') || false;
         button.setAttribute('aria-expanded', String(open));
