@@ -1,0 +1,6 @@
+/* NOVA shared cross-page navigation — preserves each page's own visual identity */
+.nova-global-nav{position:fixed;z-index:1000;top:12px;right:14px;display:flex;align-items:center;gap:5px;max-width:calc(100vw - 190px);padding:6px;border:1px solid rgba(255,255,255,.13);background:rgba(5,10,18,.82);backdrop-filter:blur(12px);border-radius:4px;overflow-x:auto;scrollbar-width:none}
+.nova-global-nav::-webkit-scrollbar{display:none}
+.nova-global-nav a{flex:none;padding:7px 9px;border:1px solid transparent;border-radius:3px;color:#d3dce7;text-decoration:none;font:600 11px/1.2 'Exo 2',Arial,sans-serif;letter-spacing:.06em;white-space:nowrap}
+.nova-global-nav a:hover,.nova-global-nav a[aria-current=page]{border-color:rgba(215,168,78,.45);color:#f4d58b}
+@media(max-width:760px){.nova-global-nav{top:auto;bottom:12px;left:10px;right:10px;max-width:none;justify-content:flex-start}.nova-global-nav a{font-size:10px;padding:8px 9px}}
