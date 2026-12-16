@@ -11,7 +11,6 @@
     ['Галактика', prefix + 'galaxy-map.html', 'galaxy-map.html'],
     ['Бюджет', prefix + 'budget.html', 'budget.html'],
     ['Алея слави', prefix + 'hall-of-fame.html', 'hall-of-fame.html'],
-    ['Експедиція', prefix + 'expedition-001.html', 'expedition-001.html'],
     ['Музика', 'https://naumqq.github.io/', 'music']
   ];
   const rankFiles = [
