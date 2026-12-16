@@ -11,6 +11,7 @@
     ['Галактика', prefix + 'galaxy-map.html', 'galaxy-map.html'],
     ['Бюджет', prefix + 'budget.html', 'budget.html'],
     ['Алея слави', prefix + 'hall-of-fame.html', 'hall-of-fame.html'],
+    ['Кодекс NOVA', prefix + 'rules.html', 'rules.html'],
     ['Музика', 'https://naumqq.github.io/', 'music']
   ];
   const rankFiles = [
@@ -18,8 +19,14 @@
     '06-suzirya.html','07-suputnyk.html','08-planeta.html','09-sonce.html','10-kosmos.html'
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function normalizeHref(value) {
+    const raw = String(value || '').replace(/^\.\//, '');
+    if (raw === '#home' || raw === 'index.html') return 'index.html#home';
+    if (raw === '#ranks') return 'index.html#ranks';
+    return raw;
+  }
   function addLink(nav, label, href, key) {
-    if ([...nav.querySelectorAll('a')].some(a => a.getAttribute('href') === href || a.dataset.novaKey === key || (key === 'index.html' && (a.getAttribute('href') || '').split('#')[0] === href))) return;
+    if ([...nav.querySelectorAll('a')].some(a => normalizeHref(a.getAttribute('href')) === normalizeHref(href) || a.dataset.novaKey === key)) return;
     const a = document.createElement('a');
     a.href = href; a.textContent = label; a.dataset.novaKey = key;
     if (key === 'music') { a.className = 'nova-music-link'; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
@@ -85,7 +92,7 @@
     const target = footer || document.body;
     const box = document.createElement('nav');
     box.className = 'nova-related-links'; box.setAttribute('aria-label','Інші розділи NOVA');
-    box.innerHTML = links.slice(0,7).map(([label,href]) => '<a href="' + href + '">' + esc(label) + '</a>').join('');
+    box.innerHTML = links.map(([label,href]) => '<a href="' + href + '">' + esc(label) + '</a>').join('');
     target.appendChild(box);
   }
   function wireToggle() {
