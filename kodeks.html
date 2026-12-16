@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <meta name="description" content="Кодекс NOVATEAMQQ — десять принципів поваги, єдності, безпеки, справедливості та спільного розвитку.">
+  <link rel="canonical" href="https://novateamqq.github.io/kodeks.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="NOVATEAMQQ">
+  <meta property="og:title" content="Кодекс NOVATEAMQQ — 10 законів спільноти">
+  <meta property="og:description" content="Десять законів взаємності, поваги, безпеки та розвитку. Люди — це головне.">
+  <meta property="og:url" content="https://novateamqq.github.io/kodeks.html">
+  <title>Кодекс NOVATEAMQQ — 10 законів спільноти</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .code-hero{position:relative;isolation:isolate;padding:clamp(76px,10vw,130px) clamp(22px,8vw,120px) 76px;overflow:hidden;text-align:center;border-bottom:1px solid rgba(104,201,243,.14);background:radial-gradient(ellipse at 50% 0%,rgba(38,91,126,.25),transparent 58%),linear-gradient(180deg,rgba(8,18,32,.72),rgba(5,9,20,.92))}
+    .code-hero:before,.code-hero:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(216,179,107,.16);border-radius:50%;width:min(70vw,760px);height:min(70vw,760px);left:50%;top:48%;transform:translate(-50%,-50%) rotate(-24deg);pointer-events:none}
+    .code-hero:after{width:min(88vw,960px);height:min(32vw,340px);border-color:rgba(104,201,243,.13);transform:translate(-50%,-50%) rotate(18deg)}
+    .code-hero .section-kicker{justify-content:center}
+    .code-hero h1{font:700 clamp(48px,8vw,88px)/.98 'Rajdhani',sans-serif;letter-spacing:.055em;margin:25px 0 16px;color:var(--white)}
+    .code-hero h1 span{display:block;color:var(--gold2);text-shadow:0 0 28px rgba(104,201,243,.12)}
+    .code-lead{max-width:760px;margin:0 auto;color:#b7c5d5;font-size:clamp(15px,2vw,18px);line-height:1.85}
+    .code-motto{display:flex;justify-content:center;gap:clamp(14px,3vw,34px);flex-wrap:wrap;margin-top:32px;font:600 12px 'Rajdhani',sans-serif;letter-spacing:.2em;color:var(--blue)}
+    .code-motto span+span:before{content:"✦";color:var(--gold);margin-right:clamp(14px,3vw,34px)}
+    .code-wrap{max-width:1240px;margin:auto;padding:76px clamp(18px,5vw,64px) 100px}
+    .code-intro{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:28px}
+    .code-intro h2{font:700 clamp(30px,4vw,44px)/1 'Rajdhani',sans-serif;letter-spacing:.06em;margin:12px 0;color:var(--white)}
+    .code-intro p{max-width:430px;color:var(--muted);font-size:13px;line-height:1.8;margin:0}
+    .law-list{display:grid;gap:16px}
+    .law{position:relative;overflow:hidden;border:1px solid rgba(104,201,243,.15);background:linear-gradient(120deg,rgba(13,25,40,.94),rgba(6,12,23,.96));box-shadow:0 14px 40px rgba(0,0,0,.13)}
+    .law:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--blue),var(--gold));opacity:.8}
+    .law-head{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;padding:22px 26px 18px}
+    .law-number{font:700 30px/1 'Rajdhani',sans-serif;color:var(--gold2);letter-spacing:.04em}
+    .law-title{font:600 clamp(19px,2.5vw,25px)/1.15 'Rajdhani',sans-serif;letter-spacing:.07em;color:#f1f5fb;margin:0}
+    .law-tag{font:600 9px 'Rajdhani',sans-serif;letter-spacing:.16em;color:var(--blue);border:1px solid rgba(104,201,243,.2);padding:7px 9px;white-space:nowrap}
+    .law-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(104,201,243,.12);border-top:1px solid rgba(104,201,243,.12)}
+    .law-side{padding:22px 26px 24px;background:rgba(5,10,19,.72)}
+    .law-side.good{background:linear-gradient(145deg,rgba(16,36,49,.76),rgba(7,15,25,.88))}
+    .law-side h3{display:flex;align-items:center;gap:10px;font:700 12px 'Rajdhani',sans-serif;letter-spacing:.17em;margin:0 0 14px}
+    .law-side h3:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+    .law-side.good h3{color:var(--blue)}
+    .law-side.good h3:before{background:var(--blue);box-shadow:0 0 12px rgba(104,201,243,.55)}
+    .law-side ul{margin:0;padding-left:18px;color:#b4c0ce;font-size:13px;line-height:1.8}
+    .law-side li{padding-left:3px;margin:5px 0}
+    .law-side li::marker{color:var(--gold)}
+    .law-side.good li::marker{color:var(--blue)}
+    .law-principle{display:flex;gap:14px;align-items:flex-start;padding:17px 26px 20px;border-top:1px solid rgba(255,255,255,.055);color:#d7c69f;font-size:13px;line-height:1.7}
+    .law-principle strong{flex:none;color:var(--gold);font:700 10px 'Rajdhani',sans-serif;letter-spacing:.16em;padding-top:3px}
+    .code-final{margin-top:38px;padding:clamp(26px,5vw,48px);border:1px solid rgba(216,179,107,.28);background:radial-gradient(ellipse at 85% 20%,rgba(35,83,111,.2),transparent 45%),linear-gradient(120deg,rgba(15,27,42,.95),rgba(6,11,21,.96));text-align:center}
+    .code-final .section-kicker{justify-content:center}
+    .code-final h2{font:700 clamp(28px,4.5vw,46px)/1.05 'Rajdhani',sans-serif;letter-spacing:.07em;margin:18px 0;color:var(--gold2)}
+    .code-final p{max-width:800px;margin:12px auto;color:#b7c4d2;font-size:14px;line-height:1.9}
+    .code-final .closing{margin-top:24px;color:#fff;font:600 clamp(13px,2vw,16px) 'Rajdhani',sans-serif;letter-spacing:.16em}
+    .code-contact{display:inline-flex;margin-top:22px;padding:11px 17px;border:1px solid rgba(104,201,243,.28);color:var(--blue);font:600 12px 'Rajdhani',sans-serif;letter-spacing:.1em}
+    .code-contact:hover{border-color:var(--gold);color:var(--gold2)}
+    @media(max-width:700px){.code-hero{padding-top:74px;padding-bottom:60px}.code-intro{display:block}.code-intro p{margin-top:14px}.law-head{grid-template-columns:42px 1fr;gap:12px;padding:19px 18px 16px}.law-number{font-size:25px}.law-tag{grid-column:2;justify-self:start}.law-grid{grid-template-columns:1fr}.law-side{padding:19px 20px}.law-principle{padding:16px 20px;display:block}.law-principle strong{display:block;margin-bottom:5px}.code-wrap{padding-top:56px;padding-bottom:70px}}
+    @media(prefers-reduced-motion:reduce){.law,.law *{scroll-behavior:auto;transition:none!important}}
+
+    /* Align the Code page with the current NOVA main identity. */
+    .code-hero{
+      border-bottom-color:rgba(255,205,98,.24);
+      background:
+        linear-gradient(180deg,rgba(5,10,18,.58),rgba(8,20,38,.94)),
+        radial-gradient(ellipse at 18% 12%,rgba(255,188,62,.2),transparent 38%),
+        radial-gradient(ellipse at 84% 26%,rgba(67,194,255,.13),transparent 36%),
+        url('assets/nova-sunrise-world.webp') center 48%/cover no-repeat;
+    }
+    .code-hero:before{border-color:rgba(255,218,128,.25)}
+    .code-hero:after{border-color:rgba(99,213,255,.22)}
+    .code-hero h1 span{color:#ffe5a0;text-shadow:0 0 30px rgba(255,196,65,.24)}
+    .code-lead{color:#e1eaf0}
+    .code-motto{color:#ffe08a}
+    .code-motto span+span:before{color:#ffd36d}
+    .code-intro h2{color:var(--white)}
+    .law{
+      border-color:rgba(255,204,104,.28);
+      background:linear-gradient(145deg,rgba(24,52,75,.94),rgba(9,24,42,.96));
+      box-shadow:0 18px 45px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06);
+      transition:border-color .3s,transform .3s,box-shadow .3s;
+    }
+    .law:hover{border-color:rgba(255,218,135,.62);transform:translateY(-2px);box-shadow:0 20px 50px rgba(255,184,48,.08)}
+    .law:before{background:linear-gradient(180deg,#63d5ff,#f5b943)}
+    .law-number{color:#ffe08a}
+    .law-title{color:#fff8e9}
+    .law-tag{color:#ffe5a0;border-color:rgba(255,205,98,.32);background:rgba(255,205,98,.055)}
+    .law-grid{background:rgba(255,205,98,.2);border-top-color:rgba(255,205,98,.2)}
+    .law-side{background:rgba(5,18,32,.82)}
+    .law-side.good{background:linear-gradient(145deg,rgba(20,54,73,.9),rgba(9,29,46,.94))}
+    .law-side h3:before{background:#ffd36d}
+    .law-side.good h3{color:#73dfff}
+    .law-side.good h3:before{background:#63d5ff;box-shadow:0 0 12px rgba(99,213,255,.35)}
+    .law-side ul{color:#d1dce5}
+    .law-side li::marker{color:#ffd36d}
+    .law-side.good li::marker{color:#63d5ff}
+    .law-principle{border-top-color:rgba(255,255,255,.09);color:#ffe6a4}
+    .law-principle strong{color:#ffd36d}
+    .code-final{
+      border-color:rgba(255,205,98,.36);
+      background:
+        radial-gradient(ellipse at 85% 20%,rgba(67,194,255,.18),transparent 45%),
+        linear-gradient(120deg,rgba(24,52,75,.96),rgba(9,24,42,.98));
+      box-shadow:0 18px 45px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06);
+    }
+    .code-final h2{color:#ffe5a0}
+    .code-final p{color:#d1dce5}
+    .code-final .closing{color:#fff8e9}
+    .code-contact{border-color:rgba(255,205,98,.34);color:#ffe5a0;background:rgba(255,205,98,.045)}
+    .code-contact:hover{border-color:#ffd36d;color:#ffe5a0}
+    @media(max-width:700px){
+      .law:hover{transform:none}
+      .code-hero{background:
+        radial-gradient(ellipse at 18% 12%,rgba(255,188,62,.14),transparent 38%),
+        radial-gradient(ellipse at 84% 26%,rgba(67,194,255,.15),transparent 36%),
+        linear-gradient(180deg,rgba(10,31,50,.9),rgba(8,20,38,.98))}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html#home" aria-label="NOVA — на головну">
+      <img class="brand-logo" src="assets/favicon.png" width="36" height="36" alt="NOVA" style="border-radius:8px;object-fit:cover;box-shadow:none">
+      <span class="brand-name">NOVA<small>TEAMQQ</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false">☰</button>
+    <nav class="nav" aria-label="Основна навігація">
+      <a href="index.html#about">Про NOVA</a>
+      <a href="index.html#ranks">Ранги</a>
+      <a href="galaxy-map.html">Галактика</a>
+      <a href="budget.html">Бюджет NOVA</a>
+      <a href="hall-of-fame.html">Алея слави</a>
+      <a href="https://novateamqq.wordpress.com/" target="_blank" rel="noopener">Блог</a>
+      <a href="https://novateamqq.wordpress.com/connect/" target="_blank" rel="noopener">Бортжурнал</a>
+      <a href="https://naumqq.github.io/" target="_blank" rel="noopener noreferrer">Музика</a>
+      <a href="https://novateamqq.wordpress.com/rules/" target="_blank" rel="noopener">Правила</a>
+      <a href="kodeks.html" aria-current="page">Кодекс</a>
+      <a href="index.html#contact" class="nav-cta">На зв'язок ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="code-hero">
+      <div class="section-kicker">NOVATEAMQQ · СПІЛЬНИЙ КОДЕКС</div>
+      <h1>10 ЗАКОНІВ <span>СПІЛЬНОТИ</span></h1>
+      <p class="code-lead">Кодекс NOVATEAMQQ — це взаємна домовленість про повагу, безпеку, справедливість і можливість створювати та розвивати спільноту разом.</p>
+      <div class="code-motto"><span>ЄДНІСТЬ</span><span>ПОВАГА</span><span>ВІДПОВІДАЛЬНІСТЬ</span></div>
+    </section>
+    <div class="code-wrap">
+      <div class="code-intro">
+        <div><div class="section-kicker">01—10 / ПРИНЦИПИ NOVATEAMQQ</div><h2>ДВІ СТОРОНИ ОДНІЄЇ ОБІЦЯНКИ</h2></div>
+        <p>У кожному законі є взаємність: що очікується від учасника і що NOVA створює у відповідь.</p>
+      </div>
+      <div class="law-list">
+      <section class="code-final" style="margin:0 0 28px">
+        <div class="section-kicker">ГОЛОВНИЙ ЗАКОН NOVATEAMQQ</div>
+        <h2>ЛЮДИ — ЦЕ ГОЛОВНЕ.</h2>
+        <p>Усе, що ми створюємо разом, — ранги, досягнення, проєкти, традиції, перемоги та пригоди — має значення лише тоді, коли за цим стоять люди.</p>
+        <p>Ми не будуємо спільноту заради статусів. Ми створюємо її заради людей.</p>
+        <p>Ми підтримуємо, а не принижуємо. Допомагаємо, а не використовуємо. Об'єднуємо, а не розділяємо.</p>
+        <p>Кожен учасник має однакову людську гідність. Жоден ранг, досвід, досягнення чи статус не робить одну людину важливішою за іншу.</p>
+        <p>Жодна перемога не варта втрати людської гідності. Жодна мета не виправдовує небезпеку, приниження чи несправедливість.</p>
+        <p class="closing">NOVATEAMQQ — ЦЕ ПЕРЕДУСІМ ЛЮДИ.</p>
+      </section>
+        <article class="law">
+          <header class="law-head"><span class="law-number">01</span><h2 class="law-title">ГІДНІСТЬ І ПОВАГА</h2><span class="law-tag">ОСНОВА ВЗАЄМОДІЇ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Поважати кожного учасника, його особистість, думку та особисті межі.</li><li>Не допускати цькування, приниження, образ, погроз і навмисного психологічного тиску.</li><li>Не використовувати слабкості, довіру чи особисту інформацію інших проти них.</li><li>Навіть під час суперечок зберігати гідність і не переходити до особистих нападів.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Забезпечувати атмосферу взаємної поваги.</li><li>Не допускати приниження учасників незалежно від їхнього становища в спільноті.</li><li>Реагувати на цькування та приниження. Такі дії несумісні з перебуванням у NOVA.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Повага не залежить від статусу, а гідність кожної людини однаково важлива.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">02</span><h2 class="law-title">ЄДНІСТЬ І ВЗАЄМОДОПОМОГА</h2><span class="law-tag">СПІЛЬНА МЕТА</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Поважати інших учасників та спільну мету NOVA.</li><li>Підтримувати командну взаємодію та доброзичливу атмосферу.</li><li>Не створювати конфліктів навмисно й не намагатися роз'єднувати спільноту.</li><li>Бути готовим допомогти, коли це можливо, не перетворюючи допомогу на обов'язок.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Створювати можливості для спілкування, співпраці та спільних досягнень.</li><li>Підтримувати ініціативи, що об'єднують учасників.</li><li>Давати кожному можливість бути почутим і долучатися до спільного розвитку.</li><li>Будувати середовище, у якому цінують внесок кожного.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Ми різні, але нас об'єднує спільне бажання створювати, розвивати та досягати разом.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">03</span><h2 class="law-title">ЧЕСНІСТЬ І ВІДПОВІДАЛЬНІСТЬ</h2><span class="law-tag">ДОВІРА</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Бути чесним у спілкуванні та взаємодії.</li><li>Дотримуватися домовленостей і відповідати за власні слова та вчинки.</li><li>Не вдаватися до обману, шахрайства, підробки результатів чи навмисного введення інших в оману.</li><li>Визнавати помилки та бути готовим виправляти їх.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Заохочувати чесність і відповідальну поведінку.</li><li>Однаково серйозно ставитися до порушень незалежно від статусу учасника.</li><li>Розглядати ситуації об'єктивно, спираючись на перевірені факти.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Довіра створюється вчинками, а не словами.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">04</span><h2 class="law-title">РАНГИ, ДОСЯГНЕННЯ ТА РОЗВИТОК</h2><span class="law-tag">ШЛЯХ УЧАСНИКА</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Поважати систему рангів і встановлені принципи їх отримання.</li><li>Досягати результатів чесним шляхом.</li><li>Не вимагати особливого ставлення через ранг чи досягнення.</li><li>Використовувати свої можливості для позитивного розвитку спільноти.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Забезпечувати зрозумілі принципи розвитку та отримання рангів.</li><li>Визнавати досягнення й активність учасників.</li><li>Поважати особистий шлях кожного.</li><li>Не допускати використання рангів як інструменту тиску чи приниження.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Ранг — це визнання та відповідальність, а не перевага над людьми.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">05</span><h2 class="law-title">ІГРОВІ ВНЕСКИ ТА СПІЛЬНИЙ РОЗВИТОК</h2><span class="law-tag">ДОБРОВІЛЬНІСТЬ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Розуміти, що всі внески в NOVA є виключно ігровими та добровільними.</li><li>Самостійно вирішувати, чи долучатися до ігрових внесків.</li><li>Поважати рішення інших учасників незалежно від їхньої участі.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Не вимагати ігрових внесків і не примушувати до них.</li><li>Не застосовувати покарання, тиск, приниження чи обмеження через відмову.</li><li>Не пов'язувати членство, повагу, ранги або ставлення до учасника з його ігровими внесками.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Відмова від внеску не може бути причиною тиску, покарання, приниження, зневаги чи виключення зі спільноти.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">06</span><h2 class="law-title">ІВЕНТИ, КВЕСТИ ТА ЗМАГАННЯ</h2><span class="law-tag">СПІЛЬНІ АКТИВНОСТІ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Дотримуватися правил проведення заходів.</li><li>Поважати суперників, партнерів по команді та організаторів.</li><li>Змагатися чесно, не використовувати заборонені способи отримання переваги.</li><li>Поважати результати та рішення, ухвалені за встановленими правилами.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Створювати цікаві можливості для спільної гри та активностей.</li><li>Забезпечувати зрозумілі правила заходів.</li><li>Підтримувати чесне суперництво й командну взаємодію.</li><li>Визнавати старання, участь і досягнення.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Перемога має об'єднувати, а не ставати приводом для приниження інших.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">07</span><h2 class="law-title">ПОДАРУНКИ ТА ВИНАГОРОДИ</h2><span class="law-tag">ВДЯЧНІСТЬ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Ставитися до подарунків як до добровільного прояву уваги та вдячності.</li><li>Не вимагати подарунків і не створювати тиску через їх відсутність.</li><li>Не використовувати подарунки для отримання особливого ставлення.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Підтримувати культуру вдячності та добровільного обміну подарунками.</li><li>Справедливо ставитися до всіх учасників.</li><li>Не надавати привілеїв за подарунки й не оцінювати значущість людини за ними.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Подарунок — це знак уваги, а не спосіб заслужити повагу.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">08</span><h2 class="law-title">БЕЗПЕКА ТА ЗАХИСТ СПІЛЬНОТИ</h2><span class="law-tag">ПРИВАТНІСТЬ І МЕЖІ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Поважати приватність і особисті межі інших.</li><li>Не вимагати та не поширювати чужі особисті дані, паролі, приватні фото чи відео.</li><li>Не допускати шантажу, маніпуляцій, погроз, переслідування чи небезпечних пропозицій.</li><li>Не поширювати матеріали сексуального, відвертого або іншого неприйнятного характеру.</li><li>Не спонукати інших до небезпечних дій чи приховування небезпечних ситуацій.</li><li>Повідомляти про загрози безпеці керівництву NOVA.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Захищати приватність та особисті межі учасників.</li><li>Серйозно реагувати на повідомлення про небезпеку.</li><li>Не допускати шантажу, переслідування та інших форм небезпечної поведінки.</li><li>Забезпечувати конфіденційний розгляд звернень і захист від помсти за повідомлення про порушення.</li><li>У небезпечній ситуації заохочувати звертатися до батьків, опікунів або іншої довіреної людини.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Безпека та гідність кожного учасника — спільна відповідальність. Звернення до керівництва: @naum_700.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">09</span><h2 class="law-title">ІНІЦІАТИВА ТА ТВОРЧІСТЬ</h2><span class="law-tag">РОЗВИТОК NOVA</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Ділитися ідеями та пропозиціями.</li><li>Поважати чужу творчість і результати роботи.</li><li>Не привласнювати чужі ідеї чи досягнення.</li><li>Підтримувати корисні ініціативи та конструктивні зміни.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Заохочувати творчість, нові ідеї та власні проєкти.</li><li>Давати можливість учасникам пропонувати зміни й долучатися до розвитку.</li><li>Розглядати конструктивні пропозиції.</li><li>Поважати авторство та індивідуальний внесок.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Ініціатива вітається, але не є обов'язком. Кожна ідея має право бути почутою.</span></div>
+        </article>
+        <article class="law">
+          <header class="law-head"><span class="law-number">10</span><h2 class="law-title">СПРАВЕДЛИВІСТЬ І ВЗАЄМНІСТЬ</h2><span class="law-tag">СПІЛЬНА ВІДПОВІДАЛЬНІСТЬ</span></header>
+          <div class="law-grid">
+            <section class="law-side"><h3>ВІД УЧАСНИКА ОЧІКУЄТЬСЯ</h3><ul><li>Дотримуватися Кодексу та поважати спільні рішення.</li><li>Не приховувати серйозних порушень і не виправдовувати їх через дружбу, статус чи особисту вигоду.</li><li>Повідомляти про проблеми відповідальним представникам NOVA.</li><li>Не поширювати неперевірені звинувачення та не влаштовувати самосуд.</li></ul></section>
+            <section class="law-side good"><h3>NOVA ЗІ СВОГО БОКУ ЗАБЕЗПЕЧУЄ</h3><ul><li>Застосовувати єдині принципи до всіх учасників, включно з керівництвом.</li><li>Розглядати серйозні ситуації на підставі перевірених фактів, надаючи сторонам можливість бути почутими.</li><li>Не допускати помсти, упередженості та використання повноважень в особистих інтересах.</li><li>Забезпечувати відповідальність за порушення незалежно від рангу чи становища.</li></ul></section>
+          </div><div class="law-principle"><strong>ПРИНЦИП</strong><span>Цькування та приниження призводять до виключення зі спільноти. Шахрайство й серйозні насильницькі злочини, зокрема вбивство, несумісні з членством у NOVA. Жоден ранг чи посада не звільняють від відповідальності.</span></div>
+        </article>
+      </div>
+      <section class="code-final">
+        <div class="section-kicker">ЗАКЛЮЧНЕ СЛОВО</div>
+        <h2>NOVA — МИ СТВОРЮЄМО РАЗОМ.</h2>
+        <p>NOVA — це спільнота, яку ми створюємо разом. Її сила — у взаємній повазі, чесності, спільних прагненнях і відповідальності кожного.</p>
+        <p>Кодекс однаковий для всіх. Його принципи поширюються на кожного учасника та представника керівництва.</p>
+        <p>Ми не вимагаємо від людей бути однаковими. Ми очікуємо, що кожен поважатиме інших і спільні принципи, які нас об'єднують.</p>
+        <p class="closing">ЄДНІСТЬ · ПОВАГА · ВІДПОВІДАЛЬНІСТЬ</p>
+        <a class="code-contact" href="https://t.me/naum_700" target="_blank" rel="noopener noreferrer">ЗВЕРНЕННЯ ДО КЕРІВНИЦТВА · @naum_700 ↗</a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <a class="footer-brand" href="index.html#home" style="display:inline-flex;align-items:center;gap:10px" aria-label="NOVA — на головну">
+      <img src="assets/favicon.png" width="28" height="28" alt="NOVA" style="border-radius:8px;object-fit:cover;box-shadow:none">NOVA
+    </a>
+    <p>ЄДНІСТЬ · ПОВАГА · ВІДПОВІДАЛЬНІСТЬ</p>
+    <small>© 2026 NOVATEAMQQ · BUILT TOGETHER</small>
+  </footer>
+
+  <script>
+    (() => {
+      const toggle = document.querySelector('.menu-toggle');
+      const nav = document.querySelector('.nav');
+      if (!toggle || !nav) return;
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+      });
+      nav.addEventListener('click', event => {
+        if (event.target.closest('a')) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Відкрити меню');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
