@@ -340,6 +340,7 @@
         <span class="member-star ms-8">✦</span>
         <div class="galaxy-caption"><span>СУЗІР’Я NOVA</span><span>UNITY / RESPECT / PROGRESS</span></div>
       </div>
+      <button type="button" data-memory-fragment="home" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:10px 0 0;border:1px solid rgba(216,179,107,.24);border-radius:50%;background:rgba(8,14,24,.55);color:#d8b36b;font-size:15px;opacity:.62;cursor:pointer" aria-label="Невідомий слід" title="Слабкий сигнал">✧</button>
     </section>
 
     <section class="section crew" id="crew">
@@ -406,5 +407,6 @@
   
   <script src="expedition-signal.js"></script>
   <script src="script.js"></script>
+  <script>(function(){var b=document.querySelector('[data-memory-fragment="home"]');if(!b)return;b.addEventListener('click',function(){try{localStorage.setItem('nova_memory_fragment_home','ПАМ’ЯТЬ');}catch(e){}b.textContent='ПАМ’ЯТЬ';b.style.width='auto';b.style.padding='4px 9px';b.style.borderRadius='3px';b.style.opacity='1';b.setAttribute('aria-label','Фрагмент пам’яті знайдено: ПАМ’ЯТЬ');b.title='Фрагмент пам’яті знайдено';});})();</script>
 </body>
 </html>
