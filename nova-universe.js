@@ -20,7 +20,7 @@
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function addLink(nav, label, href, key) {
-    if ([...nav.querySelectorAll('a')].some(a => a.getAttribute('href') === href || a.dataset.novaKey === key)) return;
+    if ([...nav.querySelectorAll('a')].some(a => a.getAttribute('href') === href || a.dataset.novaKey === key || (key === 'index.html' && (a.getAttribute('href') || '').split('#')[0] === href))) return;
     const a = document.createElement('a');
     a.href = href; a.textContent = label; a.dataset.novaKey = key;
     if (key === 'music') { a.className = 'nova-music-link'; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
