@@ -248,6 +248,9 @@
         <p>Ми не вимагаємо від людей бути однаковими. Ми очікуємо, що кожен поважатиме інших і спільні принципи, які нас об'єднують.</p>
         <p class="closing">ЄДНІСТЬ · ПОВАГА · ВІДПОВІДАЛЬНІСТЬ</p>
         <a class="code-contact" href="https://t.me/naum_700" target="_blank" rel="noopener noreferrer">ЗВЕРНЕННЯ ДО КЕРІВНИЦТВА · @naum_700 ↗</a>
+        <button type="button" id="memory-check" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:10px 0 0;border:1px solid rgba(216,179,107,.24);border-radius:50%;background:rgba(8,14,24,.55);color:#d8b36b;font-size:15px;opacity:.62;cursor:pointer" aria-label="Перевірити зібрані фрагменти" title="Тихий сигнал">✧</button>
+        <p id="memory-message" hidden style="max-width:650px;margin:12px auto;color:#d7c69f;font-size:13px;line-height:1.8"></p>
+        <a id="memory-entry" href="expedition-002.html" hidden style="display:inline-flex;margin-top:12px;padding:11px 17px;border:1px solid rgba(216,179,107,.35);color:#ffe0a0;text-decoration:none;font:600 12px 'Rajdhani',sans-serif;letter-spacing:.12em">ПРОДОВЖИТИ СИГНАЛ ↗</a>
       </section>
     </div>
   </main>
@@ -278,6 +281,20 @@
         }
       });
     })();
+  </script>
+  <script>
+  (function(){
+    var b=document.getElementById('memory-check'),m=document.getElementById('memory-message'),a=document.getElementById('memory-entry');
+    if(!b||!m||!a)return;
+    b.addEventListener('click',function(){
+      var ok=false,done=false;
+      try{ok=['home','map','spark'].every(function(k){return !!localStorage.getItem('nova_memory_fragment_'+k);});done=localStorage.getItem('nova_expedition_001_complete')==='true';}catch(e){}
+      m.hidden=false;
+      if(!ok){m.textContent='Три сліди залишилися поза цим Кодексом. Шукай там, де починається шлях, де зорі утворюють мапу і де запалюється перша Іскра.';a.hidden=true;}
+      else if(!done){m.textContent='Три фрагменти зібрано. Але пам’ять повертається після завершення першого сигналу.';a.hidden=true;}
+      else{m.textContent='Три фрагменти зібрано. Тепер перевір, чи перетворив ти слова Кодексу на власне розуміння.';a.hidden=false;}
+    });
+  })();
   </script>
 </body>
 </html>
