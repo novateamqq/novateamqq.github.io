@@ -7,7 +7,7 @@ const CONTRIBUTIONS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndB
 const ROSTER_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv";
 const RANK_NAMES = {1:"Іскра",2:"Зірочка",3:"Комета",4:"Зірка",5:"Метеор",6:"Сузір’я",7:"Супутник",8:"Планета",9:"Сонце",10:"Космос"};
 const RANK_STORIES = {
-  1:"Перший крок у сім’ю: сама присутність уже є початком спільної історії.",
+  1:"Перший крок у команду: сама присутність уже є початком спільної історії.",
   2:"Світити — означає допомагати: цей ранг нагадує про підтримку тих, хто поруч.",
   3:"Рух до великих цілей: важливіше не йти самому, а рухатися разом.",
   4:"Сила у єдності: чути одне одного й зберігати команду навіть у суперечках.",
@@ -15,8 +15,8 @@ const RANK_STORIES = {
   6:"Разом ми — сила: помічати інших і підтримувати зв’язок між учасниками.",
   7:"Підтримка та розвиток: ділитися досвідом і допомагати новачкам зростати.",
   8:"Стабільність і розвиток: бути надійною опорою для спільноти.",
-  9:"Лідерство і вдячність. Це особливий ранг, який присвоює сім’я, а не сума внесків.",
-  10:"Без меж. Особливий ранг визнання сім’ї, який не можна придбати внесками."
+  9:"Лідерство і вдячність. Це особливий ранг, який визнає команда, а не визначає сума внесків.",
+  10:"Без меж. Особливий ранг визнання команди, яке не можна придбати внесками."
 };
 let contributionRows=[],roster=new Map(),players=[],activePlayer=null;
 const money=n=>Math.round(n||0).toLocaleString("uk-UA");
@@ -28,7 +28,7 @@ function parseContributionCSV(text){return parseCSV(text).slice(1).map(c=>({nick
 function parseRosterCSV(text){return parseCSV(text).slice(1).map(c=>({nick:(c[0]||"").trim(),rank:rankNumber(c[1])})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);}
 function classify(p){
  const count=p.count,span=p.first&&p.last?Math.round((new Date(Math.floor(p.last/10000),Math.floor(p.last/100)%100-1,p.last%100)-new Date(Math.floor(p.first/10000),Math.floor(p.first/100)%100-1,p.first%100))/86400000):0;
- const activeDays=new Set(p.rows.map(r=>r.dateKey).filter(Boolean)).size,uniqueRanks=p.rankPath.length,badges=[];
+ const activeDays=new Set(p.rows.map(r=>r.dateKey).filter(Boolean)).size,uniqueRanks=new Set(p.rankPath.map(x=>x.rank)).size,badges=[];
  if(count>=20&&activeDays>=8)badges.push({icon:"💫",name:"Серце орбіти",why:"Багаторазова підтримка у різні дні — помітна сталість участі."});
  if(p.max>=1000000)badges.push({icon:"☄️",name:"Наднова",why:"В історії є окремий внесок від 1 000 000."});
  if(p.total>=1000000)badges.push({icon:"🪐",name:"Гравітація NOVA",why:"Сумарна підтримка перетнула позначку 1 000 000."});
@@ -38,7 +38,7 @@ function classify(p){
  if(count>=8&&activeDays>=5&&count<20)badges.push({icon:"🔆",name:"Пульсар підтримки",why:"Регулярні внески у кілька різних днів."});
  if(count>0&&count<8)badges.push({icon:"✨",name:"Перший імпульс",why:"Перші зафіксовані кроки підтримки NOVA."});
  if(!count)badges.push({icon:"🌠",name:"Світло NOVA",why:"Учасник присутній у складі команди. Історія внесків поки не зафіксована."});
- if(!badges.length)badges.push({icon:"🔹",name:"Частина сузір’я",why:"Власний шлях учасника NOVA — кожен внесок у спільну справу має значення."});
+ if(!badges.length)badges.push({icon:"🔹",name:"Власний шлях",why:"Особиста історія участі в NOVA. Відзнака не визначає цінність людини й не залежить від рангу."});
  let primary=badges[0];
  if(!count)primary=badges.find(b=>b.name==="Світло NOVA");
  else if(count>=20&&activeDays>=8)primary=badges.find(b=>b.name==="Серце орбіти");
@@ -48,7 +48,7 @@ function classify(p){
  else if(p.total>=1000000)primary=badges.find(b=>b.name==="Гравітація NOVA");
  else if(count>=8&&activeDays>=5)primary=badges.find(b=>b.name==="Пульсар підтримки")||badges[0];
  else if(uniqueRanks>=3)primary=badges.find(b=>b.name==="Зоряний маршрут")||badges[0];
- return {badges,primary,span,activeDays};
+ return {badges,primary,span,activeDays,uniqueRanks};
 }
 function buildPlayers(){
  const map=new Map(),ensure=nick=>{if(!map.has(nick))map.set(nick,{nick:nick,rows:[],total:0,count:0,max:0,rankPath:[],first:0,last:0});return map.get(nick);};
@@ -67,11 +67,54 @@ function makeCard(p,index,leader){
 }
 function renderTop(){const root=$("topGrid");root.innerHTML="";players.slice(0,10).forEach((p,i)=>root.appendChild(makeCard(p,i,true)));}
 function renderGallery(){const q=$("search").value.trim().toLowerCase(),filter=$("awardFilter").value;const filtered=players.filter(p=>(!q||p.nick.toLowerCase().includes(q)||p.primary.name.toLowerCase().includes(q))&&(!filter||p.badges.some(b=>b.name===filter)));const root=$("playersGrid");root.innerHTML="";if(!filtered.length)root.innerHTML='<div class="empty">За цим запитом нікого не знайдено.</div>';else filtered.forEach(p=>root.appendChild(makeCard(p,players.indexOf(p),false)));$("galleryCount").textContent="Показано "+filtered.length+" із "+players.length;}
+
+function achievementDetails(p,b){
+ const rows=p.rows.filter(r=>r.dateKey),dates=[...new Set(rows.map(r=>r.dateKey))].sort((a,b)=>a-b),evidence=[];
+ let rule="";
+ switch(b.name){
+ case "Серце орбіти":rule="Щонайменше 20 записів про внески у 8 або більше різних календарних днів.";evidence.push("Записів у таблиці: "+p.count+" / 20 необхідних.","Різних днів із записами: "+p.activeDays+" / 8 необхідних.");break;
+ case "Наднова":{rule="Хоча б один окремий запис про внесок на суму від 1 000 000.";const top=p.rows.filter(r=>r.amount>=1000000);evidence.push("Найбільший окремий запис: "+money(p.max)+".",...top.slice(0,4).map(r=>dateText(r.dateKey)+" · "+money(r.amount)));break;}
+ case "Гравітація NOVA":rule="Сума всіх записів учасника досягла 1 000 000 або більше.";evidence.push("Підсумок усіх записів: "+money(p.total)+".","Кількість врахованих записів: "+p.count+".");break;
+ case "Мандрівник галактики":rule="У послідовності записів зафіксовано щонайменше п’ять різних рангів.";evidence.push("Різних рангів у записах: "+p.uniqueRanks+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
+ case "Зоряний маршрут":rule="У послідовності записів зафіксовано щонайменше три різні ранги.";evidence.push("Різних рангів у записах: "+p.uniqueRanks+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
+ case "Незгасна зірка":rule="Між першою та останньою датою зафіксованих внесків минуло не менше 45 календарних днів.";evidence.push("Проміжок між першим і останнім записом: "+p.span+" днів.","Перший запис: "+dateText(p.first)+".","Останній запис: "+dateText(p.last)+".");break;
+ case "Пульсар підтримки":rule="Від 8 до 19 записів про внески, розподілених щонайменше на 5 різних днів.";evidence.push("Записів: "+p.count+".","Різних днів: "+p.activeDays+".");break;
+ case "Перший імпульс":rule="Від 1 до 7 записів про внески — перші зафіксовані кроки підтримки.";evidence.push("Знайдено записів: "+p.count+".",dates.length?"Дати: "+dates.map(dateText).join(", ")+".":"Дати в записах відсутні.");break;
+ case "Світло NOVA":rule="Учасник присутній у списку складу, але в доступній історії внесків його записів поки немає.";evidence.push("Учасника знайдено в даних складу NOVA.","Записів про внески: 0.");break;
+ default:rule="Спеціальна відзнака за участь у NOVA; вона не є оцінкою людської цінності.";evidence.push("У поточних записах не виявлено умов для інших автоматичних відзнак.");
+ }
+ return {rule,meaning:b.why||"Це відзнака за особистий внесок у спільну історію NOVA.",evidence};
+}
+function renderAchievementButtons(p){
+ const root=$("badgeList");root.replaceChildren();
+ p.badges.forEach((b,index)=>{const button=document.createElement("button");button.type="button";button.className="badge badge-button";button.dataset.badgeIndex=String(index);button.textContent=b.icon+" "+b.name;button.setAttribute("aria-expanded","false");root.appendChild(button);});
+}
+$("badgeList").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-badge-index]");if(!button||!activePlayer)return;
+ const b=activePlayer.badges[Number(button.dataset.badgeIndex)];if(!b)return;
+ const root=$("badgeDetails");
+ if(root.dataset.active===button.dataset.badgeIndex&&!root.hidden){root.hidden=true;root.replaceChildren();root.dataset.active="";button.setAttribute("aria-expanded","false");return;}
+ $("badgeList").querySelectorAll("button").forEach(x=>x.setAttribute("aria-expanded",String(x===button)));
+ const details=achievementDetails(activePlayer,b);root.replaceChildren();root.dataset.active=button.dataset.badgeIndex;root.hidden=false;
+ const title=document.createElement("strong");title.className="badge-detail-title";title.textContent=b.icon+" "+b.name;
+ const meaning=document.createElement("p");meaning.textContent=details.meaning;
+ const ruleLabel=document.createElement("h4");ruleLabel.textContent="За яким правилом отримано";
+ const rule=document.createElement("p");rule.textContent=details.rule;
+ const proofLabel=document.createElement("h4");proofLabel.textContent="Що підтверджує відзнаку";
+ const list=document.createElement("ul");details.evidence.forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li);});
+ root.append(title,meaning,ruleLabel,rule,proofLabel,list);
+});
+function renderArtifactLore(artifact){
+ $("loreTitle").textContent=artifact.name;
+ $("loreOrigin").textContent=artifact.type+" · "+artifact.origin;
+ $("loreStory").textContent=artifact.story;
+}
+
 function openModal(p){
- activePlayer=p;$("modal").hidden=false;$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;
+ activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const artifactResult=window.NOVA_ARTIFACT?window.NOVA_ARTIFACT.render("modalArtifact",p.nick):null;if(artifactResult)renderArtifactLore(artifactResult.artifact);activateDossierTab("dossierOverview");$("closeModal").focus();
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
- $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Рангів у записах"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
- $("rankStory").textContent=p.rankStory;$("badgeList").innerHTML=p.badges.map(b=>'<span class="badge">'+b.icon+" "+b.name+'</span>').join("");
+ $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.uniqueRanks,"Різних рангів"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
+ $("rankStory").textContent=p.rankStory;renderAchievementButtons(p);$("badgeDetails").hidden=true;$("badgeDetails").replaceChildren();
  $("rankTimeline").innerHTML=p.rankPath.length?p.rankPath.map(x=>'<span class="rank-chip">'+RANK_NAMES[x.rank]+' · '+dateText(x.dateKey)+'</span>').join(""):'<span class="rank-chip">Історія рангів у внесках поки відсутня</span>';
  const historyRoot=$("history");
  historyRoot.replaceChildren();
@@ -89,8 +132,8 @@ function openModal(p){
  }
  $("modal").setAttribute("aria-hidden","false");
 }
-function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");activePlayer=null;}
-$("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",closeModal);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+let lastModalTrigger=null;function activateDossierTab(panelId){document.querySelectorAll(".dossier-tab").forEach(tab=>{const active=tab.getAttribute("aria-controls")===panelId;tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".dossier-panel").forEach(panel=>panel.classList.toggle("active",panel.id===panelId));}const dossierTabButtons=[...document.querySelectorAll(".dossier-tab")];dossierTabButtons.forEach((tab,index)=>{tab.addEventListener("click",()=>activateDossierTab(tab.getAttribute("aria-controls")));tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const nextIndex=event.key==="Home"?0:event.key==="End"?dossierTabButtons.length-1:(index+(event.key==="ArrowRight"?1:-1)+dossierTabButtons.length)%dossierTabButtons.length;dossierTabButtons[nextIndex].focus();activateDossierTab(dossierTabButtons[nextIndex].getAttribute("aria-controls"));});});function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");activePlayer=null;if(lastModalTrigger&&typeof lastModalTrigger.focus==="function")lastModalTrigger.focus();}
+$("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",closeModal);document.addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape"){closeModal();return;}if(e.key==="Tab"){const items=[...$("modal").querySelectorAll("button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $("search").addEventListener("input",renderGallery);$("awardFilter").addEventListener("change",renderGallery);
 function fillAwardFilter(){const names=[...new Set(players.flatMap(p=>p.badges.map(b=>b.name)))].sort((a,b)=>a.localeCompare(b,"uk"));$("awardFilter").innerHTML='<option value="">Усі відзнаки</option>'+names.map(n=>'<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>').join("");}
 async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
