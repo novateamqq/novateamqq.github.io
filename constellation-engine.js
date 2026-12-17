@@ -16,12 +16,21 @@ function buildSvg(constellation,memberId){
  const unique=[...new Map(raw.map(p=>[p[0].toFixed(4)+","+p[1].toFixed(4),p])).values()];
  let pts=unique;
  if(!pts.length)pts=[[0,0],[1,0.7],[0.4,1]];
- const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
- const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- const spanX=Math.max(.0001,maxX-minX),spanY=Math.max(.0001,maxY-minY);
+ const ys=pts.map(p=>p[1]),minY=Math.min(...ys),maxY=Math.max(...ys);
+ // Choose the largest empty longitude gap as the projection seam. This keeps
+ // figures crossing -180°/+180° compact instead of stretching them across the SVG.
+ const longitudes=[...new Set(pts.map(p=>((p[0]%360)+360)%360))].sort((a,b)=>a-b);
+ let seam=longitudes[0]||0,largestGap=-1;
+ for(let i=0;i<longitudes.length;i++){
+  const current=longitudes[i],next=i===longitudes.length-1?longitudes[0]+360:longitudes[i+1];
+  const gap=next-current;
+  if(gap>largestGap){largestGap=gap;seam=next%360;}
+ }
+ const circularX=lon=>((((lon%360)+360)%360)-seam+360)%360;
+ const spanX=Math.max(.0001,360-Math.max(0,largestGap)),spanY=Math.max(.0001,maxY-minY);
  const scale=Math.min(500/spanX,190/spanY);
  const ox=(560-spanX*scale)/2,oy=(230-spanY*scale)/2;
- const pos=p=>[30+ox+(p[0]-minX)*scale,24+oy+(maxY-p[1])*scale];
+ const pos=p=>[30+ox+circularX(p[0])*scale,24+oy+(maxY-p[1])*scale];
  const key=p=>p[0].toFixed(4)+","+p[1].toFixed(4);
  const degrees=new Map();const segments=[];
  for(const line of constellation.lines){
