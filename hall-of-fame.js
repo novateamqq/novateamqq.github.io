@@ -38,7 +38,7 @@ function classify(p){
  if(count>=8&&activeDays>=5&&count<20)badges.push({icon:"🔆",name:"Пульсар підтримки",why:"Регулярні внески у кілька різних днів."});
  if(count>0&&count<8)badges.push({icon:"✨",name:"Перший імпульс",why:"Перші зафіксовані кроки підтримки NOVA."});
  if(!count)badges.push({icon:"🌠",name:"Світло NOVA",why:"Учасник присутній у складі команди. Історія внесків поки не зафіксована."});
- if(!badges.length)badges.push({icon:"🔹",name:"Частина сузір’я",why:"Власний шлях учасника NOVA — кожен внесок у спільну справу має значення."});
+ if(!badges.length)badges.push({icon:"🔹",name:"Власний шлях",why:"Особиста історія участі в NOVA. Відзнака не визначає цінність людини й не залежить від рангу."});
  let primary=badges[0];
  if(!count)primary=badges.find(b=>b.name==="Світло NOVA");
  else if(count>=20&&activeDays>=8)primary=badges.find(b=>b.name==="Серце орбіти");
