@@ -104,15 +104,14 @@ $("badgeList").addEventListener("click",event=>{
  const list=document.createElement("ul");details.evidence.forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li);});
  root.append(title,meaning,ruleLabel,rule,proofLabel,list);
 });
-function renderConstellationLore(constellation){
- const lore=(window.NOVA_CONSTELLATION_LORE||{})[constellation.id];
- $("loreTitle").textContent=constellation.uk+" · "+constellation.latin;
- $("loreOrigin").textContent=lore?lore.origin:"Історична довідка для цього сузір’я ще готується.";
- $("loreStory").textContent=lore?lore.story:"Ми не додаємо неперевірені легенди. Для цього сузір’я потрібно окремо уточнити джерела.";
+function renderArtifactLore(artifact){
+ $("loreTitle").textContent=artifact.name;
+ $("loreOrigin").textContent=artifact.type+" · "+artifact.origin;
+ $("loreStory").textContent=artifact.story;
 }
 
 function openModal(p){
- activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const constellationResult=window.NOVA_CONSTELLATION?window.NOVA_CONSTELLATION.render("modalConstellation",p.nick):null;if(constellationResult)renderConstellationLore(constellationResult.constellation);activateDossierTab("dossierOverview");$("closeModal").focus();
+ activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const artifactResult=window.NOVA_ARTIFACT?window.NOVA_ARTIFACT.render("modalArtifact",p.nick):null;if(artifactResult)renderArtifactLore(artifactResult.artifact);activateDossierTab("dossierOverview");$("closeModal").focus();
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
  $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.uniqueRanks,"Різних рангів"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
  $("rankStory").textContent=p.rankStory;renderAchievementButtons(p);$("badgeDetails").hidden=true;$("badgeDetails").replaceChildren();
