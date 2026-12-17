@@ -79,6 +79,13 @@ body.list .nl{display:block}
 @media(max-width:640px){
   #mp{right:10px;left:10px;width:auto;bottom:104px}
 }
+/* Вбудоване досьє: Галактика залишається під ним відкритою */
+#dossierLayer{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(2,5,12,.88)}
+#dossierLayer[hidden]{display:none}
+#dossierFrame{display:block;width:min(900px,100%);height:min(820px,calc(100vh - 36px));border:1px solid rgba(242,166,59,.35);background:#081426;box-shadow:0 18px 70px rgba(0,0,0,.55)}
+#dossierClose{position:fixed;z-index:1002;top:26px;right:calc(max(18px,(100vw - 900px)/2 + 14px));width:38px;height:38px;border:1px solid rgba(255,255,255,.2);background:rgba(8,11,19,.94);color:#fff;font:24px/1 Jost,Arial,sans-serif;cursor:pointer}
+#dossierClose:hover{border-color:var(--gold);color:var(--gl)}
+@media(max-width:640px){#dossierLayer{padding:0}#dossierFrame{width:100%;height:100%;border:0}#dossierClose{top:10px;right:10px}}
 </style>
 </head>
 <body>
@@ -103,6 +110,10 @@ body.list .nl{display:block}
 </div>
 <div id="card"></div>
 <div id="msg" hidden></div>
+<div id="dossierLayer" hidden role="dialog" aria-modal="true" aria-label="Досьє учасника NOVA">
+  <button id="dossierClose" type="button" aria-label="Закрити досьє">×</button>
+  <iframe id="dossierFrame" title="Персональне досьє учасника NOVA" loading="eager"></iframe>
+</div>
 
 <div id="mp" hidden role="group" aria-label="Музика">
   <div id="mt">Космічний ембієнт</div>
@@ -457,10 +468,26 @@ cv.addEventListener('click', e => {
     return;
   }
   const p = pick(e.clientX, e.clientY);
-  if (p){ selP = p; sel = p.rank; }
+  if (p){ selP = p; sel = p.rank; sync(); openDossier(p.nick); return; }
   else { const r = orbitAt(e.clientX, e.clientY); sel = r ? (sel === r ? null : r) : null; selP = null; }
   sync();
 });
+// Досьє відкривається поверх мапи; сама Галактика не перезавантажується.
+const dossierLayer = $('dossierLayer'), dossierFrame = $('dossierFrame');
+function openDossier(nick){
+  dossierFrame.src = 'hall-of-fame.html?dossier=' + encodeURIComponent(nick);
+  dossierLayer.hidden = false;
+  $('dossierClose').focus();
+}
+function closeDossier(){
+  dossierLayer.hidden = true;
+  dossierFrame.src = 'about:blank';
+  cv.focus();
+}
+$('dossierClose').addEventListener('click', closeDossier);
+dossierLayer.addEventListener('click', e => { if(e.target === dossierLayer) closeDossier(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !dossierLayer.hidden) closeDossier(); });
+
 // Масштаб коліщатком лише з Ctrl, щоб не перехоплювати прокручування сторінки сайту
 cv.addEventListener('wheel', e => { if (e.ctrlKey){ e.preventDefault(); setZoom(e.deltaY < 0 ? 1.1 : .9); } }, { passive: false });
 $('zi').addEventListener('click', () => setZoom(1.25));
