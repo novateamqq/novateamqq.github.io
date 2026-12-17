@@ -21,7 +21,7 @@
   const seed=hash("NOVA|"+key);
   const base=list[seed%list.length];
   const identity=Array.from(key,ch=>ch.codePointAt(0).toString(16)).join("-");
-  return {...base,id:base.id+"-P-"+identity,name:base.name+" · "+seed.toString(36).toUpperCase(),memberKey:key};
+  return {...base,id:base.id+"-P-"+identity,name:base.name+" · "+key,memberKey:key};
  }
  function render(targetId,memberId){
   const root=document.getElementById(targetId),item=get(memberId);if(!root||!item)return null;
