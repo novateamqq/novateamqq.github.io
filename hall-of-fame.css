@@ -21,3 +21,27 @@ a{color:inherit;text-decoration:none}.shell{width:min(1180px,calc(100% - 36px));
 @media(max-width:900px){.top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.players-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav{gap:11px;font-size:12px}}
 @media(max-width:640px){.shell{width:min(100% - 24px,1180px)}.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto;padding:8px 0 2px;white-space:nowrap}.logout{font-size:11px}.hero{padding:36px 0 20px}.stats{gap:7px}.stat{padding:12px 6px}.stat b{font-size:22px}.stat span{font-size:10px}.top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.leader{min-height:148px;padding:12px}.players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-card{padding:12px}.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.controls select{flex:1}.section-head h2{font-size:24px}.modal-stats{grid-template-columns:repeat(2,1fr)}.dialog{padding:17px}.footer{display:block;line-height:1.8}}
 @media(max-width:380px){.players-grid{grid-template-columns:1fr}.top-grid{grid-template-columns:1fr 1fr}.leader .amount{font-size:17px}}
+
+/* Integrated NOVA participant dossier */
+body.modal-open{overflow:hidden}
+.dossier-dialog{width:min(760px,100%);max-height:min(92vh,900px);padding:clamp(16px,3vw,26px)}
+.dossier-identity{display:grid;grid-template-columns:minmax(180px,230px) 1fr;gap:18px;align-items:center;margin:18px 0;padding:14px;border:1px solid rgba(99,217,232,.2);border-radius:14px;background:linear-gradient(130deg,rgba(17,43,68,.8),rgba(5,17,31,.72))}
+.dossier-constellation{min-width:0}
+.dossier-constellation .nova-constellation{padding:8px;background:radial-gradient(ellipse at 50% 45%,rgba(30,72,105,.42),rgba(6,17,30,.98) 72%)}
+.dossier-constellation .nova-constellation-svg{max-height:150px}
+.dossier-identity-copy{min-width:0}
+.dossier-kicker{display:block;color:var(--cyan);font:600 10px Rajdhani;letter-spacing:.2em}
+.dossier-identity-copy strong{display:block;margin:7px 0;color:#e8f2ff;font:600 19px Rajdhani}
+.dossier-identity-copy p,.dossier-footnote{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.dossier-tabs{display:flex;gap:5px;overflow-x:auto;padding:5px;margin:14px 0 18px;border:1px solid var(--line);border-radius:11px;background:rgba(3,12,23,.55)}
+.dossier-tab{flex:1;min-width:max-content;border:0;border-radius:7px;padding:10px 13px;background:transparent;color:var(--muted);font:600 12px 'Exo 2';cursor:pointer}
+.dossier-tab[aria-selected=true]{background:rgba(99,217,232,.12);color:var(--cyan)}
+.dossier-panel{display:none;min-height:180px}
+.dossier-panel.active{display:block}
+.dossier-story{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.dossier-footnote{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.dossier-panel .modal-section:first-child{margin-top:4px}
+.dossier-panel .timeline:empty:after{content:"Підтверджені події поки відсутні.";color:var(--muted);font-size:12px}
+.dossier-panel .badges:empty:after{content:"Відзнаки ще не сформовані.";color:var(--muted);font-size:12px}
+@media(max-width:560px){.dossier-dialog{max-height:94vh;padding:15px}.dossier-identity{grid-template-columns:1fr;gap:10px;padding:11px}.dossier-constellation{width:min(100%,240px);margin:auto}.dossier-constellation .nova-constellation-svg{max-height:175px}.dossier-identity-copy{text-align:center}.dossier-tabs{gap:3px}.dossier-tab{padding:9px 10px;font-size:11px}.modal-head h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.leader,.player-card{transition:none}}
