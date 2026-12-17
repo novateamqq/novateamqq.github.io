@@ -1,12 +1,12 @@
 # NOVA — NOVATEAMQQ
 
-Офіційний сайт спільноти NOVA FAMILY: https://novateamqq.github.io/
+Офіційний сайт команди NOVA: https://novateamqq.github.io/
 
 Статичний сайт на HTML, CSS і JavaScript. Працює через GitHub Pages, без збірки та фреймворків.
 
 ## Основні сторінки
 
-- `index.html` — головна сторінка NOVA FAMILY.
+- `index.html` — головна сторінка NOVA.
 - `galaxy-map.html` — галактична мапа та склад команди.
 - `budget.html` — фінансовий калькулятор NOVA.
 - `ranks/` — десять окремих сторінок рангів від «Іскри» до «Космосу».
