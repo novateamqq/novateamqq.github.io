@@ -22,3 +22,13 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);ou
 .footer{padding:18px 0 28px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.footer a{color:var(--blue);text-decoration:none}
 @media(max-width:560px){.topbar,.footer{align-items:flex-start;flex-direction:column}.cover{min-height:460px}.footer span{font-size:9px}.mission-top{align-items:flex-start;flex-direction:column}.actions{flex-direction:column}.next{margin-left:0;width:100%}.secondary{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.decision-echo{margin:18px 0;padding:15px 18px;border:1px solid rgba(243,210,143,.38);background:rgba(112,82,34,.13);color:var(--gold);font-size:13px;line-height:1.6}
+.final-consequence{margin:24px 0;padding:22px;border:1px solid rgba(139,216,245,.35);background:rgba(19,48,66,.3)}
+.final-consequence h3{color:var(--blue);font-size:12px;letter-spacing:.16em;margin:18px 0 10px}
+.final-consequence h3:first-child{margin-top:0}
+.impact-list,.choice-history{padding-left:22px;color:#d5dfeb}
+.impact-list li,.choice-history li{margin:9px 0}
+.impact-list strong,.choice-history strong{color:var(--gold)}
+.final-lead{padding:13px 15px;border-left:2px solid var(--gold);background:rgba(255,255,255,.035);color:#f0f4fb!important}
+.history-effect{font-size:13px;color:var(--muted)!important;margin-top:3px}
