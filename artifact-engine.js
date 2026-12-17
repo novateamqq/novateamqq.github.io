@@ -10,9 +10,18 @@
   return pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
  }
  function get(memberId){
-  const id=(window.NOVA_ARTIFACT_ASSIGNMENTS||{})[memberId];
+  const key=String(memberId||"").trim();
+  const assignments=window.NOVA_ARTIFACT_ASSIGNMENTS||{};
   const list=window.NOVA_ARTIFACTS||[];
-  return list.find(x=>x.id===id)||list[hash(memberId)%list.length]||null;
+  if(!key||!list.length)return null;
+  const assignedId=assignments[key];
+  const assigned=list.find(x=>x.id===assignedId);
+  if(assigned)return assigned;
+  // New members receive a stable, uniquely keyed procedural variant; issued assignments never change.
+  const seed=hash("NOVA|"+key);
+  const base=list[seed%list.length];
+  const identity=Array.from(key,ch=>ch.codePointAt(0).toString(16)).join("-");
+  return {...base,id:base.id+"-P-"+identity,name:base.name+" · "+seed.toString(36).toUpperCase(),memberKey:key};
  }
  function render(targetId,memberId){
   const root=document.getElementById(targetId),item=get(memberId);if(!root||!item)return null;
