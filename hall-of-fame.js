@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id);
 const PASSWORD_HASH = "6fd0e51e79492b64934b1c8ddd50059a9910c51d1e3746138faffeb2a7def3fa";
 const SESSION_KEY = "nova_contributions_demo_authenticated";
+const EMBED_NICK = new URLSearchParams(location.search).get("dossier");
 const CONTRIBUTIONS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=0&single=true&output=csv";
 const ROSTER_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv";
 const RANK_NAMES = {1:"Іскра",2:"Зірочка",3:"Комета",4:"Зірка",5:"Метеор",6:"Сузір’я",7:"Супутник",8:"Планета",9:"Сонце",10:"Космос"};
@@ -162,6 +163,11 @@ async function boot(){
   let rosterLoaded=false;if(results[1].status==="fulfilled"){const rows=parseRosterCSV(results[1].value);if(rows.length){roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}}
   buildPlayers();fillAwardFilter();$("dataStatus").textContent=(results[0].status==="fulfilled"?"Онлайн-дані внесків":"Знімок внесків")+(rosterLoaded?" · склад оновлено":" · склад із доступних записів");
  }else $("dataStatus").textContent="Локальний знімок — онлайн-оновлення доступне на GitHub Pages";
+ if(EMBED_NICK){
+  const target=players.find(p=>p.nick===EMBED_NICK);
+  if(target) openModal(target);
+  else $("dataStatus").textContent="Не вдалося знайти досьє учасника: "+EMBED_NICK;
+ }
 }
 if(sessionStorage.getItem(SESSION_KEY)==="1")showApp();
 })();
