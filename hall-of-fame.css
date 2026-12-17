@@ -60,3 +60,22 @@ body.modal-open{overflow:hidden}
 .nova-constellation-meta{display:flex;justify-content:space-between;gap:8px;padding:9px 4px 0;color:#91a7bd;font-size:9px;letter-spacing:.14em}
 .nova-constellation-meta span{color:#79d8e8;font-variant-numeric:tabular-nums}
 .nova-constellation-note{margin:8px 4px 0;color:#91a7bd;font-size:10px}
+
+/* Achievement explanations and constellation mythology */
+.badge-button{font-family:'Exo 2',sans-serif;cursor:pointer;background:rgba(255,255,255,.035);transition:border-color .16s,background .16s}
+.badge-button:hover,.badge-button[aria-expanded=true]{border-color:rgba(99,217,232,.65);background:rgba(99,217,232,.12);color:#e8f2ff}
+.badge-details{margin-top:12px;padding:15px;border:1px solid rgba(243,189,99,.28);border-radius:12px;background:linear-gradient(145deg,rgba(53,43,29,.28),rgba(6,20,36,.8));color:#cbd9e8;font-size:12px;line-height:1.6}
+.badge-details[hidden]{display:none!important}
+.badge-detail-title{display:block;color:var(--gold);font:600 19px Rajdhani;margin-bottom:8px}
+.badge-details p{margin:6px 0}
+.badge-details h4{margin:12px 0 4px;color:var(--cyan);font:600 13px Rajdhani}
+.badge-details ul{margin:4px 0 0;padding-left:19px}
+.badge-details li{margin:3px 0}
+.lore-heading{padding:15px;border:1px solid rgba(99,217,232,.22);border-radius:12px;background:linear-gradient(135deg,rgba(25,58,83,.52),rgba(6,19,34,.65))}
+.lore-title{margin:6px 0;color:var(--gold);font:600 25px Rajdhani}
+.lore-origin{margin:0;color:#b8d2e2;font-size:12px;line-height:1.6}
+.lore-note{margin-top:15px;padding:11px 13px;border-left:2px solid var(--cyan);background:rgba(99,217,232,.055);color:var(--muted);font-size:11px;line-height:1.6}
+.lore-sources{display:grid;gap:8px;margin-top:14px}
+.lore-sources a{color:#8edce8;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.lore-sources a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){.badge-button{transition:none}}
