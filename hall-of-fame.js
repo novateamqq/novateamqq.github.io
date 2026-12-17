@@ -28,7 +28,7 @@ function parseContributionCSV(text){return parseCSV(text).slice(1).map(c=>({nick
 function parseRosterCSV(text){return parseCSV(text).slice(1).map(c=>({nick:(c[0]||"").trim(),rank:rankNumber(c[1])})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);}
 function classify(p){
  const count=p.count,span=p.first&&p.last?Math.round((new Date(Math.floor(p.last/10000),Math.floor(p.last/100)%100-1,p.last%100)-new Date(Math.floor(p.first/10000),Math.floor(p.first/100)%100-1,p.first%100))/86400000):0;
- const activeDays=new Set(p.rows.map(r=>r.dateKey).filter(Boolean)).size,uniqueRanks=p.rankPath.length,badges=[];
+ const activeDays=new Set(p.rows.map(r=>r.dateKey).filter(Boolean)).size,uniqueRanks=new Set(p.rankPath.map(x=>x.rank)).size,badges=[];
  if(count>=20&&activeDays>=8)badges.push({icon:"💫",name:"Серце орбіти",why:"Багаторазова підтримка у різні дні — помітна сталість участі."});
  if(p.max>=1000000)badges.push({icon:"☄️",name:"Наднова",why:"В історії є окремий внесок від 1 000 000."});
  if(p.total>=1000000)badges.push({icon:"🪐",name:"Гравітація NOVA",why:"Сумарна підтримка перетнула позначку 1 000 000."});
@@ -48,7 +48,7 @@ function classify(p){
  else if(p.total>=1000000)primary=badges.find(b=>b.name==="Гравітація NOVA");
  else if(count>=8&&activeDays>=5)primary=badges.find(b=>b.name==="Пульсар підтримки")||badges[0];
  else if(uniqueRanks>=3)primary=badges.find(b=>b.name==="Зоряний маршрут")||badges[0];
- return {badges,primary,span,activeDays};
+ return {badges,primary,span,activeDays,uniqueRanks};
 }
 function buildPlayers(){
  const map=new Map(),ensure=nick=>{if(!map.has(nick))map.set(nick,{nick:nick,rows:[],total:0,count:0,max:0,rankPath:[],first:0,last:0});return map.get(nick);};
@@ -75,7 +75,7 @@ function achievementDetails(p,b){
  case "Серце орбіти":rule="Щонайменше 20 записів про внески у 8 або більше різних календарних днів.";evidence.push("Записів у таблиці: "+p.count+" / 20 необхідних.","Різних днів із записами: "+p.activeDays+" / 8 необхідних.");break;
  case "Наднова":{rule="Хоча б один окремий запис про внесок на суму від 1 000 000.";const top=p.rows.filter(r=>r.amount>=1000000);evidence.push("Найбільший окремий запис: "+money(p.max)+".",...top.slice(0,4).map(r=>dateText(r.dateKey)+" · "+money(r.amount)));break;}
  case "Гравітація NOVA":rule="Сума всіх записів учасника досягла 1 000 000 або більше.";evidence.push("Підсумок усіх записів: "+money(p.total)+".","Кількість врахованих записів: "+p.count+".");break;
- case "Мандрівник галактики":rule="У послідовності записів зафіксовано щонайменше п’ять різних рангів.";evidence.push("Різних рангів у записах: "+p.rankPath.length+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
+ case "Мандрівник галактики":rule="У послідовності записів зафіксовано щонайменше п’ять різних рангів.";evidence.push("Різних рангів у записах: "+p.uniqueRanks+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
  case "Зоряний маршрут":rule="У послідовності записів зафіксовано щонайменше три різні ранги.";evidence.push("Різних рангів у записах: "+p.rankPath.length+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
  case "Незгасна зірка":rule="Між першою та останньою датою зафіксованих внесків минуло не менше 45 календарних днів.";evidence.push("Проміжок між першим і останнім записом: "+p.span+" днів.","Перший запис: "+dateText(p.first)+".","Останній запис: "+dateText(p.last)+".");break;
  case "Пульсар підтримки":rule="Від 8 до 19 записів про внески, розподілених щонайменше на 5 різних днів.";evidence.push("Записів: "+p.count+".","Різних днів: "+p.activeDays+".");break;
@@ -114,7 +114,7 @@ function renderConstellationLore(constellation){
 function openModal(p){
  activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const constellationResult=window.NOVA_CONSTELLATION?window.NOVA_CONSTELLATION.render("modalConstellation",p.nick):null;if(constellationResult)renderConstellationLore(constellationResult.constellation);activateDossierTab("dossierOverview");$("closeModal").focus();
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
- $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Рангів у записах"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
+ $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.uniqueRanks,"Різних рангів"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
  $("rankStory").textContent=p.rankStory;renderAchievementButtons(p);$("badgeDetails").hidden=true;$("badgeDetails").replaceChildren();
  $("rankTimeline").innerHTML=p.rankPath.length?p.rankPath.map(x=>'<span class="rank-chip">'+RANK_NAMES[x.rank]+' · '+dateText(x.dateKey)+'</span>').join(""):'<span class="rank-chip">Історія рангів у внесках поки відсутня</span>';
  const historyRoot=$("history");
