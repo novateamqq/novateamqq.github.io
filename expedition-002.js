@@ -79,13 +79,14 @@ var close=document.createElement('p');close.className='final-lead';close.textCon
 }
 var form=document.getElementById('key-form'),input=document.getElementById('key-answer'),feedback=document.getElementById('key-feedback');
 var gate=document.getElementById('key-gate'),opening=document.getElementById('story-opening'),panel=document.getElementById('mission-panel'),finalPanel=document.getElementById('final-panel');
-var index=0,selected=null,lastImpact=null;
+var index=0,selected=null,lastImpact=null,impactRecords=[];
 function normalize(value){return String(value||'').normalize('NFC').toLocaleLowerCase('uk').replace(/[’‘ʼʻ\x60]/g,"'").replace(/[.!?,:;«»"“”]/g,'').replace(/\s+/g,'').trim()}
 function show(el){el.hidden=false;el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 form.addEventListener('submit',function(event){event.preventDefault();if(normalize(input.value)==='людицеголовне'){gate.hidden=true;show(opening)}else{feedback.textContent='Це ще не той ключ. Пригадай головне відкриття.';input.focus()}});
 document.getElementById('begin-missions').addEventListener('click',function(){opening.hidden=true;show(panel);renderMission()});
 function renderMission(){
-var m=missions[index];selected=null;\nvar echo=document.getElementById('decision-echo');if(index>0&&lastImpact){echo.hidden=false;echo.textContent='ВІДЛУННЯ ПОПЕРЕДНЬОГО РІШЕННЯ · '+consequenceText(lastImpact.dimension,lastImpact.amount)+' Це вже частина ситуації, у якій ти робиш наступний вибір.';}else{echo.hidden=true;}
+var m=missions[index];selected=null;
+var echo=document.getElementById('decision-echo');if(index>0&&lastImpact){echo.hidden=false;echo.textContent='ВІДЛУННЯ ПОПЕРЕДНЬОГО РІШЕННЯ · '+consequenceText(lastImpact.dimension,lastImpact.amount)+' Це вже частина ситуації, у якій ти робиш наступний вибір.';}else{echo.hidden=true;}
 document.getElementById('mission-counter').textContent='ВИПРОБУВАННЯ '+String(index+1).padStart(2,'0')+' / 10';
 document.getElementById('progress-fill').style.width=(index/10*100)+'%';
 document.getElementById('mission-number').textContent=String(index+1).padStart(2,'0')+' — ПРИНЦИП NOVA';
@@ -98,7 +99,9 @@ document.getElementById('mission-response').hidden=true;
 document.getElementById('next-mission').textContent=index===9?'ЗАВЕРШИТИ ЕКСПЕДИЦІЮ →':'НАСТУПНИЙ ПРИНЦИП →';
 }
 function choose(i){
-selected=i;var m=missions[index],choice=m.choices[i],impact=impactMap[index][i];\nimpact.forEach(function(v,d){totals[d]+=v});history.push({title:m.title,answer:choice.label,effect:choice.feedback});\nvar largest=impact.map(function(v,d){return {v:v,d:d}}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)})[0];lastImpact={dimension:largest.d,amount:largest.v};
+selected=i;var m=missions[index],choice=m.choices[i],impact=impactMap[index][i];
+impactRecords.push({previous:lastImpact});impact.forEach(function(v,d){totals[d]+=v});history.push({title:m.title,answer:choice.label,effect:choice.feedback});
+var largest=impact.map(function(v,d){return {v:v,d:d}}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)})[0];lastImpact={dimension:largest.d,amount:largest.v};
 document.getElementById('response-heading').textContent='НАСЛІДОК ТВОГО РІШЕННЯ';
 document.getElementById('response-text').textContent=choice.feedback+' Наслідок не зникає після цього випробування: він додається до загальної картини твоїх рішень і відгукнеться далі.';
 document.getElementById('law-reveal').textContent='ВІДКРИТИЙ ПРИНЦИП: '+m.law;
@@ -106,6 +109,6 @@ document.querySelectorAll('.choice').forEach(function(b,n){b.disabled=true;b.set
 document.getElementById('mission-response').hidden=false;
 document.getElementById('mission-response').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
 }
-document.getElementById('try-again').addEventListener('click',function(){document.getElementById('mission-response').hidden=true;document.querySelectorAll('.choice').forEach(function(b){b.disabled=false;b.removeAttribute('aria-pressed')})});
+document.getElementById('try-again').addEventListener('click',function(){if(selected!==null){impactMap[index][selected].forEach(function(v,d){totals[d]-=v});history.pop();var prior=impactRecords.pop();lastImpact=prior?prior.previous:null;}selected=null;document.getElementById('mission-response').hidden=true;document.querySelectorAll('.choice').forEach(function(b){b.disabled=false;b.removeAttribute('aria-pressed')})});
 document.getElementById('next-mission').addEventListener('click',function(){if(selected===null)return;index++;if(index<missions.length){renderMission()}else{panel.hidden=true;document.getElementById('progress-fill').style.width='100%';renderFinal();show(finalPanel)}});
 })();
