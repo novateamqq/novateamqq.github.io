@@ -19,7 +19,8 @@
   if(assigned)return assigned;
   // New members receive a stable, uniquely keyed procedural variant; issued assignments never change.
   const seed=hash("NOVA|"+key);
-  const base=list[seed%list.length];
+  const stableBaseId="AR-"+String(seed%36+1).padStart(2,"0");
+  const base=list.find(x=>x.id===stableBaseId)||list[seed%list.length];
   const identity=Array.from(key,ch=>ch.codePointAt(0).toString(16)).join("-");
   return {...base,id:base.id+"-P-"+identity,name:base.name+" · "+key,memberKey:key};
  }
