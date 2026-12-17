@@ -45,3 +45,18 @@ body.modal-open{overflow:hidden}
 .dossier-panel .badges:empty:after{content:"Відзнаки ще не сформовані.";color:var(--muted);font-size:12px}
 @media(max-width:560px){.dossier-dialog{max-height:94vh;padding:15px}.dossier-identity{grid-template-columns:1fr;gap:10px;padding:11px}.dossier-constellation{width:min(100%,240px);margin:auto}.dossier-constellation .nova-constellation-svg{max-height:175px}.dossier-identity-copy{text-align:center}.dossier-tabs{gap:3px}.dossier-tab{padding:9px 10px;font-size:11px}.modal-head h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.leader,.player-card{transition:none}}
+
+/* SVG constellation renderer */
+.nova-constellation{min-width:0;position:relative;border:1px solid rgba(121,216,232,.2);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(30,72,105,.42),rgba(6,17,30,.98) 72%);padding:10px 12px 12px}
+.nova-constellation-svg{display:block;width:100%;height:auto;max-height:210px}
+.nova-lines polyline{fill:none;stroke:rgba(121,216,232,.62);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.nova-star{fill:#d9eaff;filter:drop-shadow(0 0 3px rgba(170,222,255,.85))}
+.nova-star-own{fill:#f0c77e;filter:drop-shadow(0 0 5px rgba(240,199,126,.95))}
+.nova-star-halo{fill:none;stroke:rgba(240,199,126,.8);stroke-width:1;stroke-dasharray:2 2}
+.nova-dust{fill:rgba(176,204,230,.45)}
+.nova-constellation-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 0}
+.nova-constellation-name{font-size:16px;font-weight:750;letter-spacing:.04em;color:#e8c17b}
+.nova-constellation-latin{font-size:10px;color:#91a7bd}
+.nova-constellation-meta{display:flex;justify-content:space-between;gap:8px;padding:9px 4px 0;color:#91a7bd;font-size:9px;letter-spacing:.14em}
+.nova-constellation-meta span{color:#79d8e8;font-variant-numeric:tabular-nums}
+.nova-constellation-note{margin:8px 4px 0;color:#91a7bd;font-size:10px}
