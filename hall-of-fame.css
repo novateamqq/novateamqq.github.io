@@ -59,6 +59,34 @@ body.modal-open{overflow:hidden}
 .nova-constellation-latin{font-size:10px;color:#91a7bd}
 .nova-constellation-meta{display:flex;justify-content:space-between;gap:8px;padding:9px 4px 0;color:#91a7bd;font-size:9px;letter-spacing:.14em}
 .nova-constellation-meta span{color:#79d8e8;font-variant-numeric:tabular-nums}
+/* Ultra-light constellation motion: opacity only, scoped to the open dossier. */
+@media (prefers-reduced-motion:no-preference){
+  .modal:not([hidden]) .nova-stars .nova-star:nth-child(4n+1){
+    animation:nova-star-twinkle 5.8s ease-in-out infinite alternate;
+  }
+  .modal:not([hidden]) .nova-stars .nova-star:nth-child(8n+5){
+    animation-delay:-2.1s;
+  }
+  .modal:not([hidden]) .nova-stars .nova-star-own{
+    animation:nova-own-star-pulse 3.8s ease-in-out infinite;
+  }
+  .modal:not([hidden]) .nova-star-halo{
+    animation:nova-own-halo 3.8s ease-in-out infinite;
+  }
+}
+@keyframes nova-star-twinkle{
+  from{opacity:.72}
+  to{opacity:1}
+}
+@keyframes nova-own-star-pulse{
+  0%,100%{opacity:.82}
+  50%{opacity:1}
+}
+@keyframes nova-own-halo{
+  0%,100%{opacity:.48}
+  50%{opacity:.95}
+}
+
 .nova-constellation-note{margin:8px 4px 0;color:#91a7bd;font-size:10px}
 
 /* Achievement explanations and constellation mythology */
