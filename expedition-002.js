@@ -42,15 +42,50 @@ var missions=[
 {label:'Розглянути факти неупереджено, вислухати сторони й діяти за спільними правилами.',feedback:'Це справедливий підхід: ні статус, ні дружба не визначають результату. Важливі факти та однакові принципи.'},
 {label:'Покарати одразу, не вислуховуючи пояснень.',feedback:'Справедливість — це не поспішна кара. Потрібно перевірити факти, дати сторонам можливість бути почутими й ухвалити обґрунтоване рішення.'}]}
 ];
+var dimensions=[
+{name:'Довіра',good:'Ти допомагав будувати довіру',bad:'Довіра зазнавала ударів'},
+{name:'Єдність',good:'Ти зміцнював взаємодопомогу',bad:'Твої рішення віддаляли учасників одне від одного'},
+{name:'Чесність',good:'Ти підтримував чесність',bad:'Твої рішення створювали ризик несправедливості'},
+{name:'Справедливість',good:'Ти підтримував однакові правила для всіх',bad:'Твої рішення послаблювали відчуття справедливості'},
+{name:'Безпека',good:'Ти допомагав захищати людей',bad:'Твої рішення могли залишити когось без захисту'},
+{name:'Ініціатива',good:'Ти відкривав простір для розвитку',bad:'Твої рішення стримували нові можливості'},
+{name:'Відповідальність',good:'Ти брав відповідальність за спільний результат',bad:'Твої рішення перекладали або уникали відповідальності'}
+];
+var impactMap=[
+[[-2,-1,0,-1,-1,0,-1],[2,1,0,1,1,0,1],[-1,-1,0,0,-1,0,0]],
+[[-1,-2,0,-1,0,0,-1],[1,2,0,1,0,0,2],[0,-1,0,-1,0,0,-1]],
+[[0,0,-2,-2,0,0,-2],[1,0,2,2,0,0,2],[0,0,-1,-1,0,0,-1]],
+[[-1,-1,0,-2,0,0,-1],[1,1,1,2,0,0,2],[0,-1,0,-1,0,0,0]],
+[[-2,-1,-1,-2,0,0,-2],[1,1,1,2,0,0,2],[-2,-1,-1,-2,0,0,-2]],
+[[-1,-1,-2,-2,0,0,-2],[1,1,2,2,0,0,2],[-1,-1,-1,-1,0,0,-1]],
+[[-1,-1,0,-2,0,0,-1],[1,1,1,2,0,0,2],[0,-1,0,-1,0,0,-1]],
+[[-2,-1,0,-1,-2,0,-2],[-2,-1,0,-2,-2,0,-2],[2,1,1,1,2,0,2]],
+[[-1,-1,0,-1,0,-2,-1],[1,2,0,1,0,2,1],[0,-2,0,-1,0,-1,-1]],
+[[-2,-1,-2,-2,0,0,-2],[2,2,2,2,0,0,2],[0,-1,-1,-2,0,0,-1]]
+];
+var totals=[0,0,0,0,0,0,0],history=[];
+function consequenceText(d,amount){return amount>0?dimensions[d].good+'.':amount<0?dimensions[d].bad+'.':'Тут ти не змінив цей напрям.'}
+function renderFinal(){
+var host=document.getElementById('final-consequence');host.replaceChildren();
+var heading=document.createElement('h3');heading.textContent='СЛІД ТВОЇХ РІШЕНЬ';host.appendChild(heading);
+var intro=document.createElement('p');intro.textContent='Це не оцінка тебе як людини. Це відображення тих наслідків, які створили саме твої відповіді в цій експедиції.';host.appendChild(intro);
+var list=document.createElement('ul');list.className='impact-list';
+dimensions.forEach(function(d,i){var li=document.createElement('li');var strong=document.createElement('strong');strong.textContent=d.name+': ';li.appendChild(strong);var value=document.createElement('span');value.textContent=totals[i]>0?d.good+'.':totals[i]<0?d.bad+'.':'У цьому напрямі твої рішення були змішаними або нейтральними.';li.appendChild(value);list.appendChild(li)});host.appendChild(list);
+var strongest=totals.map(function(v,i){return {v:v,i:i}}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
+var lead=document.createElement('p');lead.className='final-lead';var top=strongest[0];lead.textContent=top.v>0?'Найбільше ти допоміг зміцнити: '+dimensions[top.i].name.toLocaleLowerCase('uk')+'.':top.v<0?'Найбільше уваги після цієї експедиції потребує: '+dimensions[top.i].name.toLocaleLowerCase('uk')+'.':'Твої рішення дали змішану картину. Саме тому важливо дивитися не на одну відповідь, а на весь шлях.';host.appendChild(lead);
+var sub=document.createElement('h3');sub.textContent='ТВОЇ ДЕСЯТЬ РІШЕНЬ';host.appendChild(sub);
+var choices=document.createElement('ol');choices.className='choice-history';history.forEach(function(item){var li=document.createElement('li');var title=document.createElement('strong');title.textContent=item.title;li.appendChild(title);var answer=document.createElement('p');answer.textContent=item.answer;li.appendChild(answer);var effect=document.createElement('p');effect.className='history-effect';effect.textContent=item.effect;li.appendChild(effect);choices.appendChild(li)});host.appendChild(choices);
+var close=document.createElement('p');close.className='final-lead';close.textContent='Тепер ти бачиш: кожне рішення щось змінює. Кодекс живе не на сторінці — він проявляється у вчинках людей.';host.appendChild(close);
+}
 var form=document.getElementById('key-form'),input=document.getElementById('key-answer'),feedback=document.getElementById('key-feedback');
 var gate=document.getElementById('key-gate'),opening=document.getElementById('story-opening'),panel=document.getElementById('mission-panel'),finalPanel=document.getElementById('final-panel');
-var index=0,selected=null;
+var index=0,selected=null,lastImpact=null;
 function normalize(value){return String(value||'').normalize('NFC').toLocaleLowerCase('uk').replace(/[’‘ʼʻ\x60]/g,"'").replace(/[.!?,:;«»"“”]/g,'').replace(/\s+/g,'').trim()}
 function show(el){el.hidden=false;el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 form.addEventListener('submit',function(event){event.preventDefault();if(normalize(input.value)==='людицеголовне'){gate.hidden=true;show(opening)}else{feedback.textContent='Це ще не той ключ. Пригадай головне відкриття.';input.focus()}});
 document.getElementById('begin-missions').addEventListener('click',function(){opening.hidden=true;show(panel);renderMission()});
 function renderMission(){
-var m=missions[index];selected=null;
+var m=missions[index];selected=null;\nvar echo=document.getElementById('decision-echo');if(index>0&&lastImpact){echo.hidden=false;echo.textContent='ВІДЛУННЯ ПОПЕРЕДНЬОГО РІШЕННЯ · '+consequenceText(lastImpact.dimension,lastImpact.amount)+' Це вже частина ситуації, у якій ти робиш наступний вибір.';}else{echo.hidden=true;}
 document.getElementById('mission-counter').textContent='ВИПРОБУВАННЯ '+String(index+1).padStart(2,'0')+' / 10';
 document.getElementById('progress-fill').style.width=(index/10*100)+'%';
 document.getElementById('mission-number').textContent=String(index+1).padStart(2,'0')+' — ПРИНЦИП NOVA';
@@ -63,14 +98,14 @@ document.getElementById('mission-response').hidden=true;
 document.getElementById('next-mission').textContent=index===9?'ЗАВЕРШИТИ ЕКСПЕДИЦІЮ →':'НАСТУПНИЙ ПРИНЦИП →';
 }
 function choose(i){
-selected=i;var m=missions[index],choice=m.choices[i];
+selected=i;var m=missions[index],choice=m.choices[i],impact=impactMap[index][i];\nimpact.forEach(function(v,d){totals[d]+=v});history.push({title:m.title,answer:choice.label,effect:choice.feedback});\nvar largest=impact.map(function(v,d){return {v:v,d:d}}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)})[0];lastImpact={dimension:largest.d,amount:largest.v};
 document.getElementById('response-heading').textContent='НАСЛІДОК ТВОГО РІШЕННЯ';
-document.getElementById('response-text').textContent=choice.feedback;
+document.getElementById('response-text').textContent=choice.feedback+' Наслідок не зникає після цього випробування: він додається до загальної картини твоїх рішень і відгукнеться далі.';
 document.getElementById('law-reveal').textContent='ВІДКРИТИЙ ПРИНЦИП: '+m.law;
 document.querySelectorAll('.choice').forEach(function(b,n){b.disabled=true;b.setAttribute('aria-pressed',String(n===i))});
 document.getElementById('mission-response').hidden=false;
 document.getElementById('mission-response').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
 }
 document.getElementById('try-again').addEventListener('click',function(){document.getElementById('mission-response').hidden=true;document.querySelectorAll('.choice').forEach(function(b){b.disabled=false;b.removeAttribute('aria-pressed')})});
-document.getElementById('next-mission').addEventListener('click',function(){if(selected===null)return;index++;if(index<missions.length){renderMission()}else{panel.hidden=true;document.getElementById('progress-fill').style.width='100%';show(finalPanel)}});
+document.getElementById('next-mission').addEventListener('click',function(){if(selected===null)return;index++;if(index<missions.length){renderMission()}else{panel.hidden=true;document.getElementById('progress-fill').style.width='100%';renderFinal();show(finalPanel)}});
 })();
