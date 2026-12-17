@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081426"><meta name="description" content="ТОП-10 внесків і персональні відзнаки кожного учасника NOVA."><link rel="icon" type="image/png" href="assets/favicon.png"><title>Алея слави · NOVA</title><link rel="stylesheet" href="hall-of-fame.css"><script src="constellation-data.js" defer></script><script src="constellation-assignments.js" defer></script><script src="constellation-engine.js" defer></script><script src="hall-of-fame.js" defer></script></head>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081426"><meta name="description" content="ТОП-10 внесків і персональні відзнаки кожного учасника NOVA."><link rel="icon" type="image/png" href="assets/favicon.png"><title>Алея слави · NOVA</title><link rel="stylesheet" href="hall-of-fame.css"><script src="constellation-data.js" defer></script><script src="constellation-assignments.js" defer></script><script src="constellation-engine.js" defer></script><script src="constellation-lore.js" defer></script><script src="hall-of-fame.js" defer></script></head>
 <body>
 <section id="loginView" class="login-view"><div class="login-card"><img src="assets/favicon.png" alt="NOVA" class="hall-logo"><div class="eyebrow">NOVA COMMUNITY</div><h1>Алея <span style="color:var(--gold)">слави</span></h1><p>Історії, досягнення та персональні відзнаки кожного учасника NOVA.</p><form id="loginForm"><label for="passwordInput">Пароль доступу</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Введіть пароль" required><button id="loginSubmit" type="submit">Увійти</button><p id="loginError" class="error" role="alert"></p></form><a class="back" href="index.html">← На головну NOVA</a></div></section>
 <div id="appView" class="app-view" hidden><header class="topbar shell"><a class="brand" href="index.html"><img src="assets/favicon.png" alt="" class="hall-logo"><span>NOVA<small>TEAMQQ</small></span></a><nav class="nav"><a href="index.html">Головна</a><a href="galaxy-map.html">Галактика</a><a href="budget.html">Бюджет NOVA</a><a class="active" href="hall-of-fame.html">Алея слави</a></nav><button class="logout" id="logoutButton" type="button">Вийти</button></header>
@@ -20,7 +20,7 @@
   <button class="dossier-tab" type="button" role="tab" id="dossierTabOverview" aria-controls="dossierOverview" aria-selected="true">Огляд</button>
   <button class="dossier-tab" type="button" role="tab" id="dossierTabJourney" aria-controls="dossierJourney" aria-selected="false">Мій шлях</button>
   <button class="dossier-tab" type="button" role="tab" id="dossierTabAwards" aria-controls="dossierAwards" aria-selected="false">Відзнаки</button>
-  <button class="dossier-tab" type="button" role="tab" id="dossierTabActivity" aria-controls="dossierActivity" aria-selected="false">Участь</button>
+  <button class="dossier-tab" type="button" role="tab" id="dossierTabActivity" aria-controls="dossierActivity" aria-selected="false">Участь</button><button class="dossier-tab" type="button" role="tab" id="dossierTabLore" aria-controls="dossierLore" aria-selected="false">Легенда сузір’я</button>
  </nav>
  <section class="dossier-panel active" id="dossierOverview" role="tabpanel" aria-labelledby="dossierTabOverview">
   <div id="mainAward" class="modal-award"></div><div id="modalStats" class="modal-stats"></div>
@@ -31,12 +31,18 @@
   <p class="dossier-footnote">Тут відображаються лише події, підтверджені наявними записами.</p>
  </section>
  <section class="dossier-panel" id="dossierAwards" role="tabpanel" aria-labelledby="dossierTabAwards">
-  <h3 class="modal-section">Усі персональні відзнаки</h3><div id="badgeList" class="badges"></div>
+  <h3 class="modal-section">Усі персональні відзнаки</h3><p class="dossier-footnote">Натисни на будь-яку відзнаку, щоб побачити умову отримання та підтвердження з історії.</p><div id="badgeList" class="badges"></div><div id="badgeDetails" class="badge-details" hidden></div>
   <p class="dossier-footnote">Відзнаки описують зафіксовані досягнення й не визначають цінність людини.</p>
  </section>
  <section class="dossier-panel" id="dossierActivity" role="tabpanel" aria-labelledby="dossierTabActivity">
   <h3 class="modal-section">Останні записи внесків</h3><div id="history" class="history"></div>
   <p class="dossier-footnote">Історія внесків — лише один із розділів участі в NOVA.</p>
+ </section>
+ <section class="dossier-panel" id="dossierLore" role="tabpanel" aria-labelledby="dossierTabLore">
+  <div class="lore-heading"><span class="dossier-kicker">ІСТОРІЯ ЗОРЯНОГО ІМЕНІ</span><h3 id="loreTitle" class="lore-title">—</h3><p id="loreOrigin" class="lore-origin"></p></div>
+  <h3 class="modal-section">Легенда та переказ</h3><p id="loreStory" class="dossier-story"></p>
+  <div class="lore-note">Міфи мають різні версії. Тут подано відомий переказ, а для сузір’їв, створених у Новий час, — історію назви та картографії.</div>
+  <div class="lore-sources"><a href="https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx" target="_blank" rel="noopener">Міжнародний астрономічний союз · історія сузір’їв</a><a href="https://www.mos.org/article/mapping-stars-brief-history-constellations" target="_blank" rel="noopener">Museum of Science · історія зоряних карт</a></div>
  </section>
 </section></div>
 </body></html>
