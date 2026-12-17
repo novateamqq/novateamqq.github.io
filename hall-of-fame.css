@@ -61,10 +61,10 @@ body.modal-open{overflow:hidden}
 .nova-constellation-meta span{color:#79d8e8;font-variant-numeric:tabular-nums}
 /* Ultra-light constellation motion: opacity only, scoped to the open dossier. */
 @media (prefers-reduced-motion:no-preference){
-  .modal:not([hidden]) .nova-stars .nova-star:nth-child(4n+1){
+  .modal:not([hidden]) .nova-stars .nova-star:nth-child(4n+1):not(.nova-star-own){
     animation:nova-star-twinkle 5.8s ease-in-out infinite alternate;
   }
-  .modal:not([hidden]) .nova-stars .nova-star:nth-child(8n+5){
+  .modal:not([hidden]) .nova-stars .nova-star:nth-child(8n+5):not(.nova-star-own){
     animation-delay:-2.1s;
   }
   .modal:not([hidden]) .nova-stars .nova-star-own{
