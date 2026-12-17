@@ -107,3 +107,17 @@ body.modal-open{overflow:hidden}
 .lore-sources a{color:#8edce8;font-size:11px;text-decoration:underline;text-underline-offset:3px}
 .lore-sources a:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){.badge-button{transition:none}}
+
+/* NOVA personal artefacts — lightweight generated SVG, no image assets. */
+.dossier-artifact{min-width:0;width:min(100%,250px);margin:auto}
+.nova-artifact{overflow:hidden;border:1px solid rgba(121,216,232,.22);border-radius:15px;background:radial-gradient(ellipse at 50% 43%,rgba(31,75,105,.5),rgba(6,17,30,.98) 73%);padding:9px 12px 12px}
+.nova-artifact-visual{width:100%;max-width:230px;margin:auto}
+.nova-artifact-svg{display:block;width:100%;height:auto;overflow:visible}
+.artifact-orbit{fill:none;stroke:#83d9e8;stroke-opacity:.5;stroke-width:1;stroke-dasharray:3 6;transform-origin:160px 100px;animation:artifact-orbit 36s linear infinite}
+.artifact-orbit-inner{stroke-opacity:.28;stroke-dasharray:1 5;animation-direction:reverse;animation-duration:48s}
+.nova-artifact-caption{display:grid;gap:3px;text-align:center;padding:0 3px}
+.nova-artifact-kicker{font-size:8px;letter-spacing:.2em;color:#79d8e8}
+.nova-artifact-caption strong{font-size:16px;color:#e8c17b;letter-spacing:.025em}
+.nova-artifact-caption small{font-size:10px;color:#91a7bd}
+@keyframes artifact-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.artifact-orbit{animation:none}}
