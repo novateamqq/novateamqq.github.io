@@ -17,7 +17,7 @@ header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:
 main{padding:38px 0 64px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.04em;margin:8px 0 10px}h1 span{color:var(--gold)}.intro{color:var(--muted);max-width:660px;margin:0}
 .identity{margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(16,34,56,.96),rgba(9,23,38,.92));display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.18)}
-.constellation-slot{width:148px;min-width:0}
+.artifact-slot{width:148px;min-width:0}
 .identity h2{margin:0;font-size:22px;letter-spacing:.01em}.identity p{margin:4px 0 0;color:var(--muted);font-size:13px}.rank{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--gold);font-size:12px}.rank:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 .status{text-align:right;color:var(--muted);font-size:11px}.status strong{display:block;color:var(--green);font-size:12px;font-weight:650}
 .tabs{display:flex;gap:6px;overflow:auto;padding:5px;margin:22px 0 16px;border:1px solid var(--line);border-radius:12px;background:rgba(7,17,29,.7)}
@@ -33,11 +33,11 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.04em;margin:
 .admin{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:15px 17px;border:1px solid rgba(232,193,123,.2);border-radius:13px;background:rgba(232,193,123,.045)}.admin strong{font-size:12px}.admin p{margin:3px 0 0;color:var(--muted);font-size:11px}.lock{border:1px solid rgba(232,193,123,.3);border-radius:8px;padding:8px 11px;color:var(--gold);font-size:11px;white-space:nowrap}
 .notice{margin-top:24px;padding:12px 14px;border-left:2px solid var(--gold);background:rgba(232,193,123,.06);color:#b8c7d6;font-size:11px}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-@media(max-width:700px){.identity{grid-template-columns:auto 1fr;gap:13px;padding:16px}.constellation-slot{width:100%;max-width:180px}.status{grid-column:2;text-align:left}.grid{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:11px}.metric b{font-size:19px}.card{padding:16px}}
+@media(max-width:700px){.identity{grid-template-columns:auto 1fr;gap:13px;padding:16px}.artifact-slot{width:100%;max-width:180px}.status{grid-column:2;text-align:left}.grid{grid-template-columns:1fr}.metrics{gap:7px}.metric{padding:11px}.metric b{font-size:19px}.card{padding:16px}}
 @media(max-width:420px){.wrap{width:calc(100% - 22px)}header{height:62px}.pill{font-size:9px;padding:5px 8px}.identity h2{font-size:18px}.tabs button{padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-<style>.nova-constellation{min-width:0;position:relative;border:1px solid rgba(121,216,232,.2);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(30,72,105,.42),rgba(6,17,30,.98) 72%);padding:10px 12px 12px}.nova-constellation-svg{display:block;width:100%;height:auto;max-height:210px}.nova-lines polyline{fill:none;stroke:rgba(121,216,232,.62);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}.nova-star{fill:#d9eaff;filter:drop-shadow(0 0 3px rgba(170,222,255,.85))}.nova-star-own{fill:#f0c77e;filter:drop-shadow(0 0 5px rgba(240,199,126,.95))}.nova-star-halo{fill:none;stroke:rgba(240,199,126,.8);stroke-width:1;stroke-dasharray:2 2}.nova-dust{fill:rgba(176,204,230,.45)}.nova-constellation-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 0}.nova-constellation-name{font-size:16px;font-weight:750;letter-spacing:.04em;color:#e8c17b}.nova-constellation-latin{font-size:10px;color:#91a7bd}.nova-constellation-meta{display:flex;justify-content:space-between;gap:8px;padding:9px 4px 0;color:#91a7bd;font-size:9px;letter-spacing:.14em}.nova-constellation-meta span{color:#79d8e8;font-variant-numeric:tabular-nums}.nova-constellation-note{margin:8px 4px 0;color:#91a7bd;font-size:10px}</style></head>
+</head>
 <body>
 <div class="wrap">
 <header><a class="brand" href="index.html"><span class="brand-mark">N</span><span>NOVA<small>УЧАСНИКИ · ДОСЬЄ</small></span></a><span class="pill">UI prototype · test branch</span></header>
@@ -46,7 +46,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
 <h1>Досьє <span>учасника</span></h1>
 <p class="intro">Історія людини в NOVA: не лише ранг чи цифри, а шлях, відзнаки, участь і внесок у спільну справу.</p>
 <section class="identity" aria-label="Картка учасника">
-<div class="constellation-slot" id="profileConstellation" aria-label="Особисте сузір’я"></div>
+<div class="artifact-slot" id="profileArtifact" aria-label="Персональний артефакт"></div>
 <div><h2>Профіль учасника</h2><p>Персональні дані з’являться після підключення захищеного джерела.</p><div class="rank">Поточний ранг · буде підставлено з реєстру NOVA</div></div>
 <div class="status"><strong>● Учасник NOVA</strong>Статус підтверджується системою доступу</div>
 </section>
@@ -75,14 +75,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--muted);f
 </div>
 </section>
 <div class="admin"><div><strong>Керування досьє</strong><p>Зміни профілю та відзнак — лише після серверної перевірки ролі адміністратора.</p></div><span class="lock">⌑ Адмін-доступ</span></div>
-<div class="notice"><strong>Важливо:</strong> це ізольований макет. Сузір’я будується з астрономічних схем у коді; демонстраційне призначення не є повним підключенням актуального реєстру учасників. Прототип не є захищеним кабінетом.</div>
+<div class="notice"><strong>Важливо:</strong> це ізольований макет. Персональний артефакт генерується кодом; призначення в цьому макеті демонстраційне. Прототип не є захищеним кабінетом.</div>
 </main>
 <footer><span>© NOVA · тестовий інтерфейс</span><span>Легкий адаптивний макет · без зовнішніх бібліотек</span></footer>
 </div>
-<script src="constellation-data.js"></script><script src="constellation-assignments.js"></script><script src="constellation-engine.js"></script><script>
+<script src="artifact-data.js"></script><script src="artifact-assignments.js"></script><script src="artifact-engine.js"></script><script>
 (() => {
  const profile={id:"Adelina_Ellis"};
- window.NOVA_CONSTELLATION.render("profileConstellation",profile.id);
+ window.NOVA_ARTIFACT.render("profileArtifact",profile.id);
 })();
 (() => {
  const tabs=[...document.querySelectorAll('[role="tab"]')];
