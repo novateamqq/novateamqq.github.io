@@ -121,6 +121,11 @@
         linear-gradient(180deg,rgba(10,31,50,.9),rgba(8,20,38,.98))}
     }
 
+    .code-secret-entry{display:flex;justify-content:center;margin:30px auto 0;position:relative;z-index:2}
+    .code-secret-entry a{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,218,128,.09);border-radius:50%;color:rgba(255,224,138,.24);font:500 17px/1 'Rajdhani',sans-serif;text-decoration:none;transition:color .25s,border-color .25s,box-shadow .25s,transform .25s}
+    .code-secret-entry a:hover{color:rgba(255,224,138,.9);border-color:rgba(255,218,128,.5);box-shadow:0 0 18px rgba(255,196,65,.16);transform:rotate(18deg)}
+    .code-secret-entry a:focus-visible{outline:2px solid #63d5ff;outline-offset:4px;color:#ffe5a0}
+    @media(prefers-reduced-motion:reduce){.code-secret-entry a{transition:none}}
   </style>
 </head>
 <body>
@@ -249,6 +254,9 @@
         <p class="closing">ЄДНІСТЬ · ПОВАГА · ВІДПОВІДАЛЬНІСТЬ</p>
         <a class="code-contact" href="https://t.me/naum_700" target="_blank" rel="noopener noreferrer">ЗВЕРНЕННЯ ДО КЕРІВНИЦТВА · @naum_700 ↗</a>
       </section>
+      <div class="code-secret-entry">
+        <a href="expedition-002.html" aria-label="Прихований знак NOVA" title="✦"><span aria-hidden="true">✦</span></a>
+      </div>
     </div>
   </main>
 
