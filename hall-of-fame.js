@@ -67,11 +67,55 @@ function makeCard(p,index,leader){
 }
 function renderTop(){const root=$("topGrid");root.innerHTML="";players.slice(0,10).forEach((p,i)=>root.appendChild(makeCard(p,i,true)));}
 function renderGallery(){const q=$("search").value.trim().toLowerCase(),filter=$("awardFilter").value;const filtered=players.filter(p=>(!q||p.nick.toLowerCase().includes(q)||p.primary.name.toLowerCase().includes(q))&&(!filter||p.badges.some(b=>b.name===filter)));const root=$("playersGrid");root.innerHTML="";if(!filtered.length)root.innerHTML='<div class="empty">За цим запитом нікого не знайдено.</div>';else filtered.forEach(p=>root.appendChild(makeCard(p,players.indexOf(p),false)));$("galleryCount").textContent="Показано "+filtered.length+" із "+players.length;}
+
+function achievementDetails(p,b){
+ const rows=p.rows.filter(r=>r.dateKey),dates=[...new Set(rows.map(r=>r.dateKey))].sort((a,b)=>a-b),evidence=[];
+ let rule="";
+ switch(b.name){
+ case "Серце орбіти":rule="Щонайменше 20 записів про внески у 8 або більше різних календарних днів.";evidence.push("Записів у таблиці: "+p.count+" / 20 необхідних.","Різних днів із записами: "+p.activeDays+" / 8 необхідних.");break;
+ case "Наднова":{rule="Хоча б один окремий запис про внесок на суму від 1 000 000.";const top=p.rows.filter(r=>r.amount>=1000000);evidence.push("Найбільший окремий запис: "+money(p.max)+".",...top.slice(0,4).map(r=>dateText(r.dateKey)+" · "+money(r.amount)));break;}
+ case "Гравітація NOVA":rule="Сума всіх записів учасника досягла 1 000 000 або більше.";evidence.push("Підсумок усіх записів: "+money(p.total)+".","Кількість врахованих записів: "+p.count+".");break;
+ case "Мандрівник галактики":rule="У послідовності записів зафіксовано щонайменше п’ять різних рангів.";evidence.push("Різних рангів у записах: "+p.rankPath.length+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
+ case "Зоряний маршрут":rule="У послідовності записів зафіксовано щонайменше три різні ранги.";evidence.push("Різних рангів у записах: "+p.rankPath.length+".","Зафіксовані ранги: "+[...new Set(p.rankPath.map(x=>RANK_NAMES[x.rank]))].join(", ")+".");break;
+ case "Незгасна зірка":rule="Між першою та останньою датою зафіксованих внесків минуло не менше 45 календарних днів.";evidence.push("Проміжок між першим і останнім записом: "+p.span+" днів.","Перший запис: "+dateText(p.first)+".","Останній запис: "+dateText(p.last)+".");break;
+ case "Пульсар підтримки":rule="Від 8 до 19 записів про внески, розподілених щонайменше на 5 різних днів.";evidence.push("Записів: "+p.count+".","Різних днів: "+p.activeDays+".");break;
+ case "Перший імпульс":rule="Від 1 до 7 записів про внески — перші зафіксовані кроки підтримки.";evidence.push("Знайдено записів: "+p.count+".",dates.length?"Дати: "+dates.map(dateText).join(", ")+".":"Дати в записах відсутні.");break;
+ case "Світло NOVA":rule="Учасник присутній у списку складу, але в доступній історії внесків його записів поки немає.";evidence.push("Учасника знайдено в даних складу NOVA.","Записів про внески: 0.");break;
+ default:rule="Спеціальна відзнака за участь у NOVA; вона не є оцінкою людської цінності.";evidence.push("У поточних записах не виявлено умов для інших автоматичних відзнак.");
+ }
+ return {rule,meaning:b.why||"Це відзнака за особистий внесок у спільну історію NOVA.",evidence};
+}
+function renderAchievementButtons(p){
+ const root=$("badgeList");root.replaceChildren();
+ p.badges.forEach((b,index)=>{const button=document.createElement("button");button.type="button";button.className="badge badge-button";button.dataset.badgeIndex=String(index);button.textContent=b.icon+" "+b.name;button.setAttribute("aria-expanded","false");root.appendChild(button);});
+}
+$("badgeList").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-badge-index]");if(!button||!activePlayer)return;
+ const b=activePlayer.badges[Number(button.dataset.badgeIndex)];if(!b)return;
+ const root=$("badgeDetails");
+ if(root.dataset.active===button.dataset.badgeIndex&&!root.hidden){root.hidden=true;root.replaceChildren();root.dataset.active="";button.setAttribute("aria-expanded","false");return;}
+ $("badgeList").querySelectorAll("button").forEach(x=>x.setAttribute("aria-expanded",String(x===button)));
+ const details=achievementDetails(activePlayer,b);root.replaceChildren();root.dataset.active=button.dataset.badgeIndex;root.hidden=false;
+ const title=document.createElement("strong");title.className="badge-detail-title";title.textContent=b.icon+" "+b.name;
+ const meaning=document.createElement("p");meaning.textContent=details.meaning;
+ const ruleLabel=document.createElement("h4");ruleLabel.textContent="За яким правилом отримано";
+ const rule=document.createElement("p");rule.textContent=details.rule;
+ const proofLabel=document.createElement("h4");proofLabel.textContent="Що підтверджує відзнаку";
+ const list=document.createElement("ul");details.evidence.forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li);});
+ root.append(title,meaning,ruleLabel,rule,proofLabel,list);
+});
+function renderConstellationLore(constellation){
+ const lore=(window.NOVA_CONSTELLATION_LORE||{})[constellation.id];
+ $("loreTitle").textContent=constellation.uk+" · "+constellation.latin;
+ $("loreOrigin").textContent=lore?lore.origin:"Історична довідка для цього сузір’я ще готується.";
+ $("loreStory").textContent=lore?lore.story:"Ми не додаємо неперевірені легенди. Для цього сузір’я потрібно окремо уточнити джерела.";
+}
+
 function openModal(p){
- activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;if(window.NOVA_CONSTELLATION)window.NOVA_CONSTELLATION.render("modalConstellation",p.nick);activateDossierTab("dossierOverview");$("closeModal").focus();
+ activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const constellationResult=window.NOVA_CONSTELLATION?window.NOVA_CONSTELLATION.render("modalConstellation",p.nick):null;if(constellationResult)renderConstellationLore(constellationResult.constellation);activateDossierTab("dossierOverview");$("closeModal").focus();
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
  $("modalStats").innerHTML=[[money(p.total),"Сума внесків"],[p.count,"Записів"],[p.rankPath.length,"Рангів у записах"],[p.activeDays,"Активних днів"]].map(x=>'<div class="modal-stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
- $("rankStory").textContent=p.rankStory;$("badgeList").innerHTML=p.badges.map(b=>'<span class="badge">'+b.icon+" "+b.name+'</span>').join("");
+ $("rankStory").textContent=p.rankStory;renderAchievementButtons(p);$("badgeDetails").hidden=true;$("badgeDetails").replaceChildren();
  $("rankTimeline").innerHTML=p.rankPath.length?p.rankPath.map(x=>'<span class="rank-chip">'+RANK_NAMES[x.rank]+' · '+dateText(x.dateKey)+'</span>').join(""):'<span class="rank-chip">Історія рангів у внесках поки відсутня</span>';
  const historyRoot=$("history");
  historyRoot.replaceChildren();
