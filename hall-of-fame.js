@@ -142,7 +142,7 @@ function startDossierTerminal(p,artifact){
  root.classList.remove("is-running");output.textContent="";root.classList.add("is-running");
  const lines=["АРХІВНИЙ КАНАЛ ВІДКРИТО","ІДЕНТИФІКАТОР: "+p.nick,"ПОТОЧНИЙ РАНГ: "+p.currentRankName,"АРТЕФАКТ: "+(artifact?artifact.id+" / "+artifact.name:"НЕ ПРИЗНАЧЕНО"),"ЗАПИСИ: "+p.count+"  ·  ВІДЗНАКИ: "+p.badges.length,"ЗОРЯНЕ ДОСЬЄ: СФОРМОВАНО"];
  let line=0,char=0;
- const type=()=>{if(line>=lines.length){root.classList.remove("is-running");return;}const current=lines[line];if(char<current.length){output.textContent+=current.charAt(char++);dossierTypingTimer=setTimeout(type,13);}else{output.textContent+="\\n";line++;char=0;dossierTypingTimer=setTimeout(type,150);}};
+ const type=()=>{if(line>=lines.length){root.classList.remove("is-running");return;}const current=lines[line];if(char<current.length){output.textContent+=current.charAt(char++);dossierTypingTimer=setTimeout(type,13);}else{output.textContent+="\n";line++;char=0;dossierTypingTimer=setTimeout(type,150);}};
  type();
 }
 let lastModalTrigger=null;function activateDossierTab(panelId){
