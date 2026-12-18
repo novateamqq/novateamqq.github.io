@@ -27,7 +27,6 @@ window.NOVA_ARTIFACT_ASSIGNMENTS = {
   "Slava_Belarusso": "AR-25",
   "Sofia_Pavlishyn": "AR-26",
   "Subscribe_Baki": "AR-27",
-  "Taya_Kabasa": "AR-28",
   "Tetiana_Lol": "AR-29",
   "Tetiana_Loll": "AR-30",
   "Vika_Basiuk": "AR-31",
