@@ -109,7 +109,20 @@ function renderArtifactLore(artifact){
  $("loreTitle").textContent=artifact.name;
  $("loreOrigin").textContent=artifact.type+" · "+artifact.origin;
  $("loreStory").textContent=artifact.story;
+ const toggle=$("loreLegendToggle"),legend=$("loreLegend");
+ legend.textContent=artifact.legend||"";
+ legend.hidden=true;
+ toggle.hidden=!artifact.legend;
+ toggle.setAttribute("aria-expanded","false");
+ toggle.textContent="Читати повну легенду";
 }
+$("loreLegendToggle").addEventListener("click",()=>{
+ const toggle=$("loreLegendToggle"),legend=$("loreLegend");
+ const expanded=toggle.getAttribute("aria-expanded")==="true";
+ toggle.setAttribute("aria-expanded",String(!expanded));
+ legend.hidden=expanded;
+ toggle.textContent=expanded?"Читати повну легенду":"Згорнути легенду";
+});
 
 function openModal(p){
  activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const artifactResult=window.NOVA_ARTIFACT?window.NOVA_ARTIFACT.render("modalArtifact",p.nick):null;if(artifactResult)renderArtifactLore(artifactResult.artifact);activateDossierTab("dossierOverview");$("closeModal").focus();
