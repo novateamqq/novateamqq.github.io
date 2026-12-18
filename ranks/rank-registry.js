@@ -52,7 +52,7 @@
       const response=await fetch(ROSTER_CSV,{cache:"no-store",credentials:"omit"});
       if(!response.ok)throw new Error("HTTP "+response.status);
       const rows=csvRows(await response.text()).slice(1);
-      const members=rows.map(c=>({nick:(c[0]||"").trim(),rank:Number(String(c[1]||"").match(/^\\s*(\\d{1,2})/)?.[1]||0)})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);
+      const members=rows.map(c=>({nick:(c[0]||"").trim(),rank:Number(String(c[1]||"").match(/^\s*(\d{1,2})/)?.[1]||0)})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);
       if(!members.length)throw new Error("CSV не містить коректного складу.");
       renderMembers(members,"LIVE");
     }catch(error){useSnapshot();}
