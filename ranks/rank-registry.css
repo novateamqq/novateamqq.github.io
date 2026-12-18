@@ -28,3 +28,24 @@
 .rank-registry .registry-error{font:12px/1.7 'Jost',Arial,sans-serif;color:#c4a6a6}
 @media(max-width:560px){.rank-registry{margin-bottom:54px;padding:23px 17px 26px}.rank-registry .registry-list{grid-template-columns:1fr;gap:5px}.rank-registry .registry-member{grid-template-columns:22px minmax(0,1fr) 48px}.rank-registry .registry-symbol{width:48px;height:40px}.rank-registry .registry-symbol .nova-artifact-visual{width:48px;height:40px}.rank-registry .registry-heading{font-size:10px;letter-spacing:.09em}.rank-registry::before,.rank-registry::after{width:40px;height:27px}}
 @media(prefers-reduced-motion:reduce){.rank-registry .registry-member{opacity:1;transform:none;transition:none}.rank-registry .nova-artifact *{animation:none!important;transition:none!important}}
+
+/* Reuse the existing NOVA animated personal-symbol language without its card background. */
+.rank-registry .artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:rank-artifact-orbit 42s linear infinite}
+.rank-registry .orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:rank-artifact-reverse 58s linear infinite}
+.rank-registry .orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:rank-artifact-orbit 31s linear infinite reverse}
+.rank-registry .artifact-link{stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:rank-artifact-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-node{transform-box:fill-box;transform-origin:center;animation:rank-artifact-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
+.rank-registry .artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
+.rank-registry .artifact-dot.is-bright{fill:#fff;filter:drop-shadow(0 0 5px #8cecff)}
+.rank-registry .artifact-rim-dot{fill:#a7eaff;opacity:.62;animation:rank-artifact-twinkle 5.5s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-core{transform-box:fill-box;transform-origin:center;animation:rank-artifact-breathe 4.2s ease-in-out infinite}
+.rank-registry .artifact-scan{fill:none;stroke-width:1;stroke-dasharray:8 180;stroke-linecap:round;opacity:.5;transform-origin:160px 110px;animation:rank-artifact-orbit 8s linear infinite}
+@keyframes rank-artifact-orbit{to{transform:rotate(360deg)}}
+@keyframes rank-artifact-reverse{to{transform:rotate(-360deg)}}
+@keyframes rank-artifact-glow{0%,100%{stroke-opacity:.16}50%{stroke-opacity:.8}}
+@keyframes rank-artifact-pulse{0%,100%{opacity:.62;transform:scale(.78)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes rank-artifact-twinkle{0%,100%{opacity:.24}45%{opacity:.95}}
+@keyframes rank-artifact-breathe{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+html.nova-page-hidden .rank-registry .nova-artifact *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.rank-registry .nova-artifact *{animation:none!important;transition:none!important}}
