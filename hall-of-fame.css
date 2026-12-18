@@ -213,3 +213,10 @@ html,*{
  .artifact-orbit.orbit-dashed,
  .artifact-orbit.orbit-inner{animation:none!important}
 }
+
+/* Expandable artifact legend: text stays collapsed until requested. */
+.lore-legend-toggle{display:inline-flex;align-items:center;margin-top:12px;padding:9px 13px;border:1px solid rgba(99,217,232,.32);border-radius:8px;background:rgba(99,217,232,.07);color:#8edce8;font:600 12px 'Exo 2',sans-serif;cursor:pointer}
+.lore-legend-toggle:hover,.lore-legend-toggle:focus-visible{border-color:rgba(99,217,232,.72);background:rgba(99,217,232,.13);color:#e8f2ff}
+.lore-legend{margin-top:12px;padding:13px 14px;border-left:2px solid var(--gold);border-radius:0 8px 8px 0;background:rgba(243,189,99,.055);color:#cbd9e8;white-space:pre-line}
+.lore-legend[hidden],.lore-legend-toggle[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.lore-legend-toggle{transition:none}}
