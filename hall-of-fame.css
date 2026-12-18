@@ -179,39 +179,13 @@ html,*{
  *::-webkit-scrollbar-thumb{scroll-behavior:auto}
 }
 
-/* Mobile performance: preserve each relic's geometry, animate only its core. */
-@media (max-width:760px){
- .artifact-orbit-group,
- .artifact-rim,
- .artifact-scan{display:none!important}
- .artifact-link{animation:none!important;stroke-opacity:.22}
- .artifact-node{animation:none!important;opacity:1;transform:none}
- .artifact-dot-halo{filter:none!important;opacity:.07}
- .artifact-dot,
- .artifact-dot.is-bright{filter:none!important}
- .artifact-core{animation-duration:7.5s;filter:none!important}
- .nova-artifact.is-awakening .nova-artifact-svg{
-  animation:none!important;opacity:1;transform:none;filter:none!important
- }
- .nova-artifact.is-awakening .artifact-core{animation:artifact-core-breathe 7.5s ease-in-out infinite}
+/* Mobile performance: keep non-artifact dossier effects lightweight. */
+@media(max-width:760px){
  .dossier-terminal{box-shadow:none}
  .terminal-cursor{animation:none!important}
  .report-line{opacity:1!important;animation:none!important;filter:none!important;transform:none!important}
  .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
  .dialog{box-shadow:0 12px 32px rgba(0,0,0,.35)}
-}
-@media(max-width:760px){
- .nova-artifact.is-awakening .artifact-core{animation-play-state:running!important}
-}
-/* Mobile: restore one slow orbital ring alongside the breathing core. */
-@media(max-width:760px){
- .artifact-orbit-group{display:initial!important}
- .artifact-orbit{
-  animation:artifact-orbit 72s linear infinite!important;
-  animation-play-state:running!important
- }
- .artifact-orbit.orbit-dashed,
- .artifact-orbit.orbit-inner{animation:none!important}
 }
 
 /* Expandable artifact legend in the personal dossier. */
