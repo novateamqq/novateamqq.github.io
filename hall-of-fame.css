@@ -203,3 +203,13 @@ html,*{
 @media(max-width:760px){
  .nova-artifact.is-awakening .artifact-core{animation-play-state:running!important}
 }
+/* Mobile: restore one slow orbital ring alongside the breathing core. */
+@media(max-width:760px){
+ .artifact-orbit-group{display:initial!important}
+ .artifact-orbit{
+  animation:artifact-orbit 72s linear infinite!important;
+  animation-play-state:running!important
+ }
+ .artifact-orbit.orbit-dashed,
+ .artifact-orbit.orbit-inner{animation:none!important}
+}
