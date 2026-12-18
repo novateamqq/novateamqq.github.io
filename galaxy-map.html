@@ -661,19 +661,73 @@ function render(rows){
   buildLegend(by); sync();
 }
 function toRows(rows){
-  return rows.slice(1).map(r => ({ nick: (r[0] || '').trim(), rank: parseInt(r[1], 10) })).filter(p => p.nick && p.rank >= 1 && p.rank <= 10);
+  if (!Array.isArray(rows) || !rows.length) throw new Error('CSV порожній або не містить заголовка.');
+  const header = rows[0].map((v, i) => String(v == null ? '' : v).replace(/^\uFEFF/, '').trim());
+  if (header.length !== 2 || !header[0] || !header[1]){
+    throw new Error('Неправильний заголовок CSV: очікуються рівно дві колонки — нік і ранг.');
+  }
+  const clean = [];
+  rows.slice(1).forEach((r, index) => {
+    const line = index + 2;
+    if (r.every(v => String(v == null ? '' : v).trim() === '')) return;
+    if (r.length !== 2) throw new Error('Рядок ' + line + ': очікуються рівно дві колонки.');
+    const nick = String(r[0] == null ? '' : r[0]).trim();
+    const rankText = String(r[1] == null ? '' : r[1]).trim();
+    if (!nick) throw new Error('Рядок ' + line + ': відсутній нік учасника.');
+    if (!/^\d+$/.test(rankText)) throw new Error('Рядок ' + line + ': ранг має бути цілим числом від 1 до 10.');
+    const rank = Number(rankText);
+    if (!Number.isInteger(rank) || rank < 1 || rank > 10){
+      throw new Error('Рядок ' + line + ': ранг має бути від 1 до 10.');
+    }
+    clean.push({ nick, rank });
+  });
+  if (!clean.length) throw new Error('CSV не містить жодного учасника.');
+  return clean;
 }
 function parseCSV(text){
-  const rows = []; let row = [], cur = '', inQ = false;
+  if (typeof text !== 'string' || !text.trim()) throw new Error('CSV-файл порожній.');
+  const rows = [];
+  let row = [], field = '', inQuotes = false, afterQuote = false, atFieldStart = true;
+  let line = 1, column = 1;
+  const pushField = () => { row.push(field); field = ''; atFieldStart = true; afterQuote = false; };
+  const pushRow = () => { pushField(); rows.push(row); row = []; };
   for (let i = 0; i < text.length; i++){
     const c = text[i];
-    if (inQ){ if (c === '"' && text[i + 1] === '"'){ cur += '"'; i++; } else if (c === '"'){ inQ = false; } else { cur += c; } }
-    else if (c === '"'){ inQ = true; }
-    else if (c === ','){ row.push(cur); cur = ''; }
-    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
-    else { cur += c; }
+    if (inQuotes){
+      if (c === '"'){
+        if (text[i + 1] === '"'){ field += '"'; i++; column++; }
+        else { inQuotes = false; afterQuote = true; }
+      } else {
+        field += c;
+        if (c === '\n'){ line++; column = 0; }
+        else if (c === '\r' && text[i + 1] !== '\n'){ line++; column = 0; }
+      }
+      column++;
+      continue;
+    }
+    if (afterQuote){
+      if (c === ','){ pushField(); column++; continue; }
+      if (c === '\n' || c === '\r'){
+        pushRow();
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        line++; column = 1; continue;
+      }
+      throw new Error('CSV: зайвий символ після закривальних лапок (рядок ' + line + ', колонка ' + column + ').');
+    }
+    if (c === '"'){
+      if (!atFieldStart) throw new Error('CSV: лапка всередині неекранованого поля (рядок ' + line + ', колонка ' + column + ').');
+      inQuotes = true; atFieldStart = false; column++; continue;
+    }
+    if (c === ','){ pushField(); column++; continue; }
+    if (c === '\n' || c === '\r'){
+      pushRow();
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      line++; column = 1; continue;
+    }
+    field += c; atFieldStart = false; column++;
   }
-  if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  if (inQuotes) throw new Error('CSV: незакриті лапки (поле почалося до кінця файлу, рядок ' + line + ').');
+  if (afterQuote || field !== '' || row.length) { pushField(); rows.push(row); }
   return rows;
 }
 function showMsg(t){ const m = $('msg'); m.hidden = false; m.textContent = t; }
