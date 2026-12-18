@@ -13,13 +13,18 @@
 .nova-logout{flex:none;padding:9px 13px;border:1px solid rgba(215,168,78,.3);background:transparent;color:#f4d58b;font:600 11px 'Exo 2',Arial,sans-serif;cursor:pointer}
 .nova-header-note{margin-left:auto;color:#9aa8b8;font:600 10px 'Exo 2',Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap}
 
-/* Desktop and laptop: keep the named navigation visible; wrap it into a second row if needed. */
+/* Desktop and laptop: keep the complete navigation on one line beside the brand. */
 @media(max-width:1650px) and (min-width:801px){
- .nova-site-header{min-height:78px;padding:10px clamp(16px,3vw,36px);gap:10px 18px;flex-wrap:wrap}
- .nova-site-nav{order:3;flex:1 0 100%;width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap;gap:2px clamp(12px,1.5vw,22px)}
- .nova-site-nav a{min-height:34px;font-size:10px}
+ .nova-site-header{min-height:70px;padding:8px clamp(12px,2vw,28px);gap:clamp(8px,1vw,14px);flex-wrap:nowrap}
+ .nova-site-brand{gap:8px}
+ .nova-site-brand img{width:32px;height:32px}
+ .nova-site-brand-name{font-size:12px;letter-spacing:2.2px}
+ .nova-site-brand-name small{font-size:8px;letter-spacing:1.5px}
+ .nova-site-nav{order:initial;flex:1 1 auto;width:auto;margin-left:auto;min-width:0;justify-content:space-between;flex-wrap:nowrap;gap:clamp(4px,.55vw,9px)}
+ .nova-site-nav a{min-height:34px;font-size:clamp(8px,.62vw,10px);letter-spacing:.2px}
+ .nova-site-nav .nova-nav-cta{padding:7px 8px}
  .nova-menu-toggle{display:none}
- .nova-logout{margin-left:auto}
+ .nova-logout{margin-left:0}
 }
 
 /* Mobile only: collapse navigation behind the menu button. */
