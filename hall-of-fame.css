@@ -125,31 +125,32 @@ html.nova-page-hidden .nova-artifact *{animation-play-state:paused!important}
 @media(max-width:760px){.dossier-terminal{min-height:68px;margin:8px 0 12px;padding:10px 10px 10px 66px;font-size:10px}.terminal-prefix{left:10px;top:10px}}
 @media(prefers-reduced-motion:reduce){.terminal-cursor{animation:none}.report-line{opacity:1;animation:none}}
 
-/* Dossier navigation controls — consistent NOVA interface */
-.dossier-back{
+/* Dossier navigation controls — explicit native-button reset */
+button.dossier-back{
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
- min-height:38px;padding:9px 14px;
+ min-height:38px;padding:9px 14px;margin:2px 12px 0 0;
  appearance:none;-webkit-appearance:none;
  border:1px solid rgba(129,174,218,.28);border-radius:8px;
  background:linear-gradient(135deg,rgba(99,217,232,.09),rgba(255,255,255,.025));
- color:#dceaff;font:600 12px 'Exo 2',Arial,sans-serif;
- letter-spacing:.035em;line-height:1.2;white-space:nowrap;
+ color:#dceaff;font-family:'Exo 2',Arial,sans-serif;font-size:12px;font-weight:600;
+ font-style:normal;line-height:1.2;letter-spacing:.035em;text-align:center;
+ text-decoration:none;text-shadow:none;white-space:nowrap;
  cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
  transition:background .18s,border-color .18s,color .18s,transform .18s;
 }
-.dossier-back:hover{border-color:rgba(99,217,232,.62);background:rgba(99,217,232,.12);color:var(--cyan)}
-.dossier-back:active{transform:translateY(1px);background:rgba(99,217,232,.16)}
-.dossier-back:focus-visible,.close:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-.close{
+button.dossier-back:hover{border-color:rgba(99,217,232,.62);background:rgba(99,217,232,.12);color:var(--cyan)}
+button.dossier-back:active{transform:translateY(1px);background:rgba(99,217,232,.16)}
+button.dossier-back:focus-visible,button.close:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button.close{
  display:grid;place-items:center;flex:none;
- width:38px;height:38px;padding:0;margin:-2px -2px 0 0;
+ width:38px;min-width:38px;height:38px;min-height:38px;padding:0;margin:-2px -2px 0 0;
  appearance:none;-webkit-appearance:none;
  border:1px solid rgba(129,174,218,.2);border-radius:9px;
  background:rgba(255,255,255,.035);color:#cbd9e8;
- font:300 25px/1 'Exo 2',Arial,sans-serif;
- cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s;
+ font-family:'Exo 2',Arial,sans-serif;font-size:25px;font-weight:300;
+ font-style:normal;line-height:1;text-align:center;text-decoration:none;text-shadow:none;
+ cursor:pointer;box-shadow:none;transition:background .18s,border-color .18s,color .18s,transform .18s;
 }
-.close:hover{border-color:rgba(255,130,130,.45);background:rgba(255,100,120,.1);color:#ffd5dc}
-.close:active{transform:scale(.96)}
-@media(prefers-reduced-motion:reduce){.dossier-back,.close{transition:none}}
-
+button.close:hover{border-color:rgba(255,130,130,.45);background:rgba(255,100,120,.1);color:#ffd5dc}
+button.close:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){button.dossier-back,button.close{transition:none}}
