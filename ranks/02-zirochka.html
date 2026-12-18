@@ -108,6 +108,7 @@ var TB = 3.2, TG = 5.4, GROW = 3.4, TT = TG + GROW;   // TT: мить, коли 
 var W = 1, H = 1, S = 1, RG = 100, LEN = 1;
 var A = { x: 0, y: 0 }, B = { x: 0, y: 0 }, CP = { x: 0, y: 0 };
 var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, wA = 0, wB = 0, visible = true, t0 = 0, last = 0;
+var raf = 0, pausedAt = 0;
 
 // Допоміжні функції: плавний перехід, шум значень, гаусів «сплеск»
 function sm(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
@@ -247,7 +248,19 @@ function loop(now){
   if (!t0) t0 = now;
   var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
   if (visible) draw((now - t0) / 1000, dt);
-  requestAnimationFrame(loop);
+  if(visible && !document.hidden) raf = requestAnimationFrame(loop);
+  else raf = 0;
+}
+function start(){
+  if(reduce || raf || !visible || document.hidden) return;
+  if(pausedAt && t0) t0 += performance.now() - pausedAt;
+  pausedAt = 0; last = 0;
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  if(!pausedAt) pausedAt = performance.now();
+  if(raf) cancelAnimationFrame(raf);
+  raf = 0;
 }
 function onMove(e){
   var r = hero.getBoundingClientRect();
@@ -263,8 +276,9 @@ if (reduce){
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
   document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
-  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if(visible) start(); else stop(); }).observe(hero);
+  start();
 }
 })();
 </script>
