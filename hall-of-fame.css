@@ -78,3 +78,37 @@ body.modal-open{overflow:hidden}
 .nova-artifact-caption small{font-size:10px;color:#91a7bd}
 @keyframes artifact-orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.artifact-orbit{animation:none}}
+
+/* NOVA animated personal dot sigils — deterministic per participant. */
+.nova-artifact{position:relative}
+.nova-artifact-visual{isolation:isolate}
+.nova-artifact-svg{overflow:visible}
+.artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:artifact-orbit 42s linear infinite}
+.orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:artifact-orbit-reverse 58s linear infinite}
+.orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:artifact-orbit 31s linear infinite reverse}
+.artifact-link{stroke:currentColor;stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:artifact-link-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-node{transform-box:fill-box;transform-origin:center;animation:artifact-node-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
+.artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
+.artifact-dot.is-bright{fill:#fff;filter:drop-shadow(0 0 5px #8cecff)}
+.artifact-rim-dot{fill:#a7eaff;opacity:.62;animation:artifact-rim-twinkle 5.5s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-core{transform-box:fill-box;transform-origin:center;animation:artifact-core-breathe 4.2s ease-in-out infinite}
+.artifact-scan{fill:none;stroke-width:1;stroke-dasharray:8 180;stroke-linecap:round;opacity:.5;transform-origin:160px 110px;animation:artifact-scan 8s linear infinite}
+.nova-artifact.is-awakening .artifact-orbit,
+.nova-artifact.is-awakening .artifact-node,
+.nova-artifact.is-awakening .artifact-rim-dot,
+.nova-artifact.is-awakening .artifact-core{animation-play-state:paused}
+.nova-artifact.is-awakening .nova-artifact-svg{animation:artifact-awaken 1.7s cubic-bezier(.2,.75,.2,1) both}
+@keyframes artifact-orbit{to{transform:rotate(360deg)}}
+@keyframes artifact-orbit-reverse{to{transform:rotate(-360deg)}}
+@keyframes artifact-link-glow{0%,100%{stroke-opacity:.16}50%{stroke-opacity:.8}}
+@keyframes artifact-node-pulse{0%,100%{opacity:.62;transform:scale(.78)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes artifact-rim-twinkle{0%,100%{opacity:.24}45%{opacity:.95}}
+@keyframes artifact-core-breathe{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+@keyframes artifact-scan{to{transform:rotate(360deg)}}
+@keyframes artifact-awaken{0%{opacity:0;transform:scale(.76);filter:brightness(.35) blur(4px)}65%{opacity:1;transform:scale(1.035);filter:brightness(1.65) blur(0)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+html.nova-page-hidden .nova-artifact *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ .nova-artifact *{animation:none!important;transition:none!important}
+ .nova-artifact.is-awakening .nova-artifact-svg{opacity:1;transform:none;filter:none}
+}
