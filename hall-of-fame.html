@@ -7,6 +7,7 @@ html.dossier-embed #modal:not([hidden]){position:fixed;inset:0;z-index:9999;disp
 html.dossier-embed #modal .modal-backdrop{position:absolute;inset:0;background:transparent}
 html.dossier-embed #modal .dialog{position:relative;display:grid;grid-template-columns:minmax(190px,245px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:22px;align-content:start;width:100%;max-width:none;height:100%;max-height:100%;margin:0;padding:22px clamp(18px,3vw,34px);overflow:auto;border:0;border-radius:0;background:radial-gradient(ellipse at 18% 20%,rgba(22,65,91,.35),transparent 42%),linear-gradient(145deg,rgba(5,17,31,.98),rgba(3,10,20,.98))}
 html.dossier-embed #modal .modal-head{grid-column:1/-1;grid-row:1}
+html.dossier-embed #dossierBack{display:inline-flex;align-items:center;align-self:flex-start;flex:none;margin:2px 12px 0 0;padding:9px 13px;border:1px solid rgba(129,174,218,.28);border-radius:7px;background:rgba(255,255,255,.045);color:#dceaff;font:500 12px "Exo 2",Arial,sans-serif;cursor:pointer}html.dossier-embed #dossierBack:hover{border-color:rgba(99,217,232,.65);color:#63d9e8}html.dossier-embed #dossierBack[hidden]{display:none!important}
 html.dossier-embed #modal .dossier-terminal{grid-column:1/-1;grid-row:2}
 html.dossier-embed #modal .dossier-identity{grid-column:1;grid-row:3;position:sticky;top:12px;display:flex;flex-direction:column;align-self:start;gap:10px;margin:0;padding:12px;background:linear-gradient(150deg,rgba(14,40,61,.86),rgba(5,17,31,.9))}
 html.dossier-embed #modal .dossier-artifact{width:100%;max-width:220px}
@@ -27,7 +28,7 @@ html.dossier-embed #closeModal{display:none}
 <div id="modal" class="modal" hidden aria-hidden="true">
 <div id="modalBackdrop" class="modal-backdrop"></div>
 <section class="dialog dossier-dialog" role="dialog" aria-modal="true" aria-labelledby="modalNick">
- <div class="modal-head"><div><div class="eyebrow">NOVA · ОСОБИСТИЙ ПРОСТІР</div><h2 id="modalNick">—</h2><div id="modalRank" class="modal-rank">—</div></div><button id="closeModal" class="close" aria-label="Закрити">×</button></div>
+ <div class="modal-head"><button id="dossierBack" class="dossier-back" type="button" aria-label="Повернутися на попередню сторінку">← Назад</button><div><div class="eyebrow">NOVA · ОСОБИСТИЙ ПРОСТІР</div><h2 id="modalNick">—</h2><div id="modalRank" class="modal-rank">—</div></div><button id="closeModal" class="close" aria-label="Закрити">×</button></div>
  <div id="dossierTerminal" class="dossier-terminal" aria-live="polite"><span class="terminal-prefix">NOVA://</span><span id="dossierTerminalText">ОЧІКУВАННЯ ЗАПИТУ...</span><i class="terminal-cursor" aria-hidden="true"></i></div>
  <section class="dossier-identity" aria-label="Персональний артефакт">
   <div id="modalArtifact" class="dossier-artifact"></div>
