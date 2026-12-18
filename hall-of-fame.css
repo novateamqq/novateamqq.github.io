@@ -154,3 +154,27 @@ button.close{
 button.close:hover{border-color:rgba(255,130,130,.45);background:rgba(255,100,120,.1);color:#ffd5dc}
 button.close:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){button.dossier-back,button.close{transition:none}}
+
+/* NOVA custom scrollbars — dossier and page */
+html,*{
+ scrollbar-width:thin;
+ scrollbar-color:rgba(119,145,220,.72) rgba(5,15,28,.72);
+}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{
+ background:rgba(5,15,28,.72);
+ border-radius:20px;
+}
+*::-webkit-scrollbar-thumb{
+ min-height:34px;
+ border:2px solid transparent;
+ border-radius:20px;
+ background:linear-gradient(180deg,rgba(99,217,232,.82),rgba(139,105,210,.82)) padding-box;
+}
+*::-webkit-scrollbar-thumb:hover{
+ background:linear-gradient(180deg,#8cecf3,#b18be9) padding-box;
+}
+*::-webkit-scrollbar-corner{background:rgba(5,15,28,.72)}
+@media(prefers-reduced-motion:reduce){
+ *::-webkit-scrollbar-thumb{scroll-behavior:auto}
+}
