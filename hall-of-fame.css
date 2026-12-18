@@ -213,3 +213,9 @@ html,*{
  .artifact-orbit.orbit-dashed,
  .artifact-orbit.orbit-inner{animation:none!important}
 }
+
+/* Expandable artifact legend in the personal dossier. */
+.lore-legend-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 13px;border:1px solid rgba(99,217,232,.32);border-radius:8px;background:rgba(99,217,232,.07);color:#9cecf3;font:600 12px "Exo 2",Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.lore-legend-toggle:hover{background:rgba(99,217,232,.13);border-color:rgba(99,217,232,.65)}
+.lore-legend{margin-top:12px;padding:14px 15px;border-left:2px solid var(--gold);border-radius:0 9px 9px 0;background:rgba(255,204,112,.055);color:#d8e5ef;font-size:13px;line-height:1.8;white-space:pre-line}
+.lore-legend[hidden],.lore-legend-toggle[hidden]{display:none!important}
