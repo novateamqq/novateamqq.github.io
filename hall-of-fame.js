@@ -186,10 +186,37 @@ async function boot(){
  if(location.protocol==="http:"||location.protocol==="https:"){
   const results=await Promise.allSettled([fetch(CONTRIBUTIONS_CSV,{cache:"no-store",credentials:"omit"}).then(r=>{if(!r.ok)throw Error("Внески: HTTP "+r.status);return r.text();}),fetch(ROSTER_CSV,{cache:"no-store",credentials:"omit"}).then(r=>{if(!r.ok)throw Error("Склад: HTTP "+r.status);return r.text();})]);
   let contributionsLoaded=false,rosterLoaded=false;
-  if(results[0].status==="fulfilled"){try{contributionRows=parseContributionCSV(results[0].value);contributionsLoaded=true;}catch(error){console.warn("NOVA CSV contributions rejected:",error);}}
-  if(results[1].status==="fulfilled"){try{const rows=parseRosterCSV(results[1].value);roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}catch(error){console.warn("NOVA CSV roster rejected:",error);}}
+  let contributionIssue="",rosterIssue="";
+  if(results[0].status==="fulfilled"){
+   try{contributionRows=parseContributionCSV(results[0].value);contributionsLoaded=true;}
+   catch(error){contributionIssue="CSV не пройшов перевірку: "+(error&&error.message?error.message:String(error));console.error("NOVA CSV contributions rejected:",error);}
+  }else{
+   contributionIssue="Не вдалося отримати CSV: "+(results[0].reason&&results[0].reason.message?results[0].reason.message:String(results[0].reason||"невідома мережева помилка"));
+   console.error("NOVA CSV contributions fetch failed:",results[0].reason);
+  }
+  if(results[1].status==="fulfilled"){
+   try{const rows=parseRosterCSV(results[1].value);roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}
+   catch(error){rosterIssue="Склад: "+(error&&error.message?error.message:String(error));console.warn("NOVA CSV roster rejected:",error);}
+  }else{
+   rosterIssue="Склад: не вдалося отримати CSV ("+(results[1].reason&&results[1].reason.message?results[1].reason.message:String(results[1].reason||"мережева помилка"))+")";
+   console.warn("NOVA CSV roster fetch failed:",results[1].reason);
+  }
   buildPlayers();fillAwardFilter();
-  $("dataStatus").textContent=(contributionsLoaded?"Онлайн-дані внесків":"Резервний знімок внесків")+(rosterLoaded?" · склад оновлено":" · резервний склад/доступні записи");
+  const status=$("dataStatus");
+  status.textContent=(contributionsLoaded?"Онлайн-дані внесків":"Резервний знімок внесків")+
+   (rosterLoaded?" · склад оновлено":" · резервний склад/доступні записи");
+  if(!contributionsLoaded){
+   const detail=document.createElement("span");
+   detail.className="data-status-detail";
+   detail.textContent=" · Причина: "+contributionIssue;
+   status.appendChild(detail);
+  }
+  if(rosterIssue){
+   const detail=document.createElement("span");
+   detail.className="data-status-detail";
+   detail.textContent=" · "+rosterIssue;
+   status.appendChild(detail);
+  }
  }else $("dataStatus").textContent="Локальний знімок — онлайн-оновлення доступне на GitHub Pages";
  if(EMBED_NICK){
   const target=players.find(p=>p.nick===EMBED_NICK);
