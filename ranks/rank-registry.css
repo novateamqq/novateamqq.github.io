@@ -1,9 +1,6 @@
 /* NOVA rank registry — transparent space-frame made only of separated corner fragments. */
 .rank-registry{position:relative;max-width:760px;margin:0 auto 76px;padding:26px clamp(18px,4vw,38px) 30px;color:#dbe8f4}
-.rank-registry::before,.rank-registry::after,.rank-registry .registry-corner::before,.rank-registry .registry-corner::after{content:"";position:absolute;pointer-events:none}
-.rank-registry::before,.rank-registry::after{width:54px;height:34px;border-color:rgba(231,239,255,.82);border-style:solid}
-.rank-registry::before{top:0;left:0;border-width:1px 0 0 1px;clip-path:polygon(0 0,100% 0,100% 15%,18% 15%,18% 100%,0 100%)}
-.rank-registry::after{right:0;bottom:0;border-width:0 1px 1px 0;clip-path:polygon(0 85%,82% 85%,82% 0,100% 0,100% 100%,0 100%)}
+.rank-registry .registry-corner::before,.rank-registry .registry-corner::after{content:"";position:absolute;pointer-events:none}
 .registry-corner{position:absolute;width:48px;height:42px;pointer-events:none}
 .registry-corner.tl{top:0;left:0}.registry-corner.tr{top:0;right:0;transform:scaleX(-1)}
 .registry-corner.bl{bottom:0;left:0;transform:scaleY(-1)}.registry-corner.br{bottom:0;right:0;transform:scale(-1)}
@@ -26,7 +23,7 @@
 .rank-registry .registry-symbol .nova-artifact-svg{width:100%;height:100%}
 .rank-registry .registry-symbol .nova-artifact-caption{display:none}
 .rank-registry .registry-error{font:12px/1.7 'Jost',Arial,sans-serif;color:#c4a6a6}
-@media(max-width:560px){.rank-registry{margin-bottom:54px;padding:23px 17px 26px}.rank-registry .registry-list{grid-template-columns:1fr;gap:5px}.rank-registry .registry-member{grid-template-columns:22px minmax(0,1fr) 48px}.rank-registry .registry-symbol{width:48px;height:40px}.rank-registry .registry-symbol .nova-artifact-visual{width:48px;height:40px}.rank-registry .registry-heading{font-size:10px;letter-spacing:.09em}.rank-registry::before,.rank-registry::after{width:40px;height:27px}}
+@media(max-width:560px){.rank-registry{margin-bottom:54px;padding:23px 17px 26px}.rank-registry .registry-list{grid-template-columns:1fr;gap:5px}.rank-registry .registry-member{grid-template-columns:22px minmax(0,1fr) 48px}.rank-registry .registry-symbol{width:48px;height:40px}.rank-registry .registry-symbol .nova-artifact-visual{width:48px;height:40px}.rank-registry .registry-heading{font-size:10px;letter-spacing:.09em}}
 @media(prefers-reduced-motion:reduce){.rank-registry .registry-member{opacity:1;transform:none;transition:none}.rank-registry .nova-artifact *{animation:none!important;transition:none!important}}
 
 /* Reuse the existing NOVA animated personal-symbol language without its card background. */
