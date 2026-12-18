@@ -662,7 +662,7 @@ function render(rows){
 }
 function toRows(rows){
   if (!Array.isArray(rows) || !rows.length) throw new Error('CSV порожній або не містить заголовка.');
-  const header = rows[0].map((v, i) => String(v == null ? '' : v).replace(/^\\uFEFF/, '').trim());
+  const header = rows[0].map((v, i) => String(v == null ? '' : v).replace(/^\uFEFF/, '').trim());
   if (header.length !== 2 || !header[0] || !header[1]){
     throw new Error('Неправильний заголовок CSV: очікуються рівно дві колонки — нік і ранг.');
   }
@@ -674,7 +674,7 @@ function toRows(rows){
     const nick = String(r[0] == null ? '' : r[0]).trim();
     const rankText = String(r[1] == null ? '' : r[1]).trim();
     if (!nick) throw new Error('Рядок ' + line + ': відсутній нік учасника.');
-    if (!/^\\d+$/.test(rankText)) throw new Error('Рядок ' + line + ': ранг має бути цілим числом від 1 до 10.');
+    if (!/^\d+$/.test(rankText)) throw new Error('Рядок ' + line + ': ранг має бути цілим числом від 1 до 10.');
     const rank = Number(rankText);
     if (!Number.isInteger(rank) || rank < 1 || rank > 10){
       throw new Error('Рядок ' + line + ': ранг має бути від 1 до 10.');
