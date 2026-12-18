@@ -8,6 +8,10 @@
   const meta=root.querySelector("[data-registry-meta]");
   const list=root.querySelector("[data-registry-list]");
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Fallback snapshot mirrored from the existing Galaxy map.
+  const SNAPSHOT_DATE="13.12.2026";
+  const SNAPSHOT=[["Adelina_Ellis",1],["Ahmet_Zamachay",3],["Asya_Pomidorova",9],["Bilana_Shevchuk",3],["Bogdan_Kovals",1],["Dany_Rtoetuort",8],["Denis_Kotov",2],["Djdidj_Idjsks",5],["Elsa_Konko",9],["Gektor_Traktorovych",7],["Graf_Pomidorov",9],["Inna_Kolomiets",9],["Ivan_Kelly",3],["Ivar_Kelly",5],["Julka_Szpulka",2],["Karlos_Kastaneda",10],["Kiril_Soroka",3],["Matii_Didenko",8],["Mihail_Zubenko",2],["Naum_Kastaneda",9],["Negr_Bondar",3],["Oleg_Tarsenkoo",9],["Oleg_Tsybulko",9],["Rodion_Polup",8],["Slava_Belarusso",1],["Sofia_Pavlishyn",5],["Subscribe_Baki",1],["Tetiana_Lol",4],["Tetiana_Loll",5],["Vika_Basiuk",4],["Vika_Grac",2],["Vika_Minko",2],["Volodymyr_Shark",1],["Yaroslava_Kotliarenko",4],["Yefrem_Voloshchuk",1]];
+
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function csvRows(text){
     const rows=[];let row=[],value="",quoted=false;
@@ -15,7 +19,24 @@
     for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){value+='"';i++;}else if(ch==='"')quoted=false;else value+=ch;}else if(ch==='"')quoted=true;else if(ch===","){row.push(value);value="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(value);if(row.some(v=>v.trim()))rows.push(row);row=[];value="";}else value+=ch;}
     if(value!==""||row.length){row.push(value);rows.push(row);}return rows;
   }
-  function showError(message){list.innerHTML='<p class="registry-error">'+esc(message)+'</p>';meta.textContent="РЕЄСТР НЕ ЗАВАНТАЖЕНО";}
+  function renderMembers(sourceRows,sourceLabel){
+    const members=sourceRows.map(p=>({nick:String(p.nick||"").trim(),rank:Number(p.rank)})).filter(p=>p.nick&&p.rank===rank);
+    const unique=[...new Map(members.map(p=>[p.nick,p])).values()].sort((x,y)=>x.nick.localeCompare(y.nick,"uk"));
+    if(!unique.length){meta.textContent="УЧАСНИКІВ ПОКИ НЕ ЗНАЙДЕНО";return;}
+    meta.textContent="РАНГ "+String(rank).padStart(2,"0")+" · УЧАСНИКІВ: "+String(unique.length).padStart(2,"0")+" · "+sourceLabel;
+    const fragment=document.createDocumentFragment(),nodes=[];
+    unique.forEach((p,i)=>{
+      const link=document.createElement("a");link.className="registry-member";link.href="../hall-of-fame.html?dossier="+encodeURIComponent(p.nick);link.setAttribute("aria-label","Відкрити досьє "+p.nick);
+      const num=document.createElement("span");num.className="registry-index";num.textContent=String(i+1).padStart(2,"0");
+      const nick=document.createElement("span");nick.className="registry-nick";nick.textContent=p.nick;
+      const symbol=document.createElement("span");symbol.className="registry-symbol";symbol.id="rankArtifact"+i;symbol.setAttribute("aria-hidden","true");
+      link.append(num,nick,symbol);fragment.appendChild(link);nodes.push(link);
+    });
+    list.replaceChildren(fragment);
+    if(window.NOVA_ARTIFACT&&window.NOVA_ARTIFACT.render)unique.forEach((p,i)=>window.NOVA_ARTIFACT.render("rankArtifact"+i,p.nick));
+    if(reduce)nodes.forEach(n=>n.classList.add("is-visible"));else reveal(nodes,0);
+  }
+  function useSnapshot(){renderMembers(SNAPSHOT.map(([nick,currentRank])=>({nick,rank:currentRank})),"РЕЗЕРВНИЙ ЗНІМОК · "+SNAPSHOT_DATE);}
   function reveal(items,index){
     if(index>=items.length)return;
     if(document.hidden){document.addEventListener("visibilitychange",function resume(){if(!document.hidden){document.removeEventListener("visibilitychange",resume);reveal(items,index);}}, {once:true});return;}
@@ -26,26 +47,15 @@
     if(!rank||!heading||!meta||!list)return;
     heading.textContent="NOVA:// RANK DATABASE";
     meta.textContent="З'ЄДНАННЯ З РЕЄСТРОМ…";
+    if(location.protocol==="file:"){useSnapshot();return;}
     try{
       const response=await fetch(ROSTER_CSV,{cache:"no-store",credentials:"omit"});
       if(!response.ok)throw new Error("HTTP "+response.status);
       const rows=csvRows(await response.text()).slice(1);
-      const members=rows.map(c=>({nick:(c[0]||"").trim(),rank:Number(String(c[1]||"").match(/^\s*(\d{1,2})/)?.[1]||0)})).filter(p=>p.nick&&p.rank===rank);
-      const unique=[...new Map(members.map(p=>[p.nick,p])).values()].sort((a,b)=>a.nick.localeCompare(b.nick,"uk"));
-      if(!unique.length){meta.textContent="УЧАСНИКІВ ПОКИ НЕ ЗНАЙДЕНО";return;}
-      meta.textContent="РАНГ "+String(rank).padStart(2,"0")+" · АКТУАЛЬНИХ УЧАСНИКІВ: "+String(unique.length).padStart(2,"0");
-      const fragment=document.createDocumentFragment(),nodes=[];
-      unique.forEach((p,i)=>{
-        const link=document.createElement("a");link.className="registry-member";link.href="../hall-of-fame.html?dossier="+encodeURIComponent(p.nick);link.setAttribute("aria-label","Відкрити досьє "+p.nick);
-        const num=document.createElement("span");num.className="registry-index";num.textContent=String(i+1).padStart(2,"0");
-        const nick=document.createElement("span");nick.className="registry-nick";nick.textContent=p.nick;
-        const symbol=document.createElement("span");symbol.className="registry-symbol";symbol.id="rankArtifact"+i;symbol.setAttribute("aria-hidden","true");
-        link.append(num,nick,symbol);fragment.appendChild(link);nodes.push(link);
-      });
-      list.replaceChildren(fragment);
-      if(window.NOVA_ARTIFACT&&window.NOVA_ARTIFACT.render){unique.forEach((p,i)=>window.NOVA_ARTIFACT.render("rankArtifact"+i,p.nick));}
-      if(reduce)nodes.forEach(n=>n.classList.add("is-visible"));else reveal(nodes,0);
-    }catch(error){showError("Не вдалося отримати актуальний склад рангу. Перевірте з'єднання та відкрийте сторінку через сайт NOVA.");}
+      const members=rows.map(c=>({nick:(c[0]||"").trim(),rank:Number(String(c[1]||"").match(/^\\s*(\\d{1,2})/)?.[1]||0)})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);
+      if(!members.length)throw new Error("CSV не містить коректного складу.");
+      renderMembers(members,"LIVE");
+    }catch(error){useSnapshot();}
   }
   init();
 })();
