@@ -79,6 +79,10 @@ body.list .nl{display:block}
 @media(max-width:640px){
   #mp{right:10px;left:10px;width:auto;bottom:104px}
 }
+
+.updates-link{pointer-events:auto;align-self:flex-start;margin:4px 0 0 14px;padding:8px 11px;border:1px solid rgba(255,255,255,.16);background:rgba(5,7,13,.72);color:var(--gl);font-size:12px;letter-spacing:.08em;text-decoration:none;white-space:nowrap}
+.updates-link:hover{border-color:var(--gold);color:#fff}
+@media(max-width:620px){.top{left:10px;right:10px;top:10px;align-items:flex-start;gap:8px}h1{font-size:18px;letter-spacing:.2em}.updates-link{font-size:10px;padding:7px 8px;margin:0}.stat{font-size:11px}.stat b{font-size:26px}}
 </style>
 </head>
 <body>
@@ -87,6 +91,7 @@ body.list .nl{display:block}
 <div class="top">
   <h1>NOVA<span>Галактика</span></h1>
   <div class="stat"><b id="count">0</b>гравців</div>
+  <a class="updates-link" href="updates.html">Журнал змін ↗</a>
 </div>
 <nav id="legend" aria-label="Ранги"></nav>
 <div class="bar">
