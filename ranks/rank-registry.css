@@ -16,7 +16,7 @@
 .rank-registry .registry-member.is-visible{opacity:1;transform:none}
 .rank-registry .registry-index{font:10px ui-monospace,monospace;color:#8d78bb}
 .rank-registry .registry-nick{overflow-wrap:anywhere;font:300 14px/1.45 'Jost','Helvetica Neue',Arial,sans-serif;letter-spacing:.035em;color:#e4eaf5}
-.rank-registry .registry-member:hover .registry-nick,.rank-registry .registry-member:focus-visible .registry-nick{color:#fff;text-shadow:0 0 12px rgba(159,128,255,.65)}
+
 .rank-registry .registry-symbol{width:56px;height:44px;overflow:hidden;opacity:.92}
 .rank-registry .registry-symbol .nova-artifact{padding:0;border:0;border-radius:0;background:transparent}
 .rank-registry .registry-symbol .nova-artifact-visual{width:56px;height:44px;max-width:none}
