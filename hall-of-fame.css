@@ -86,7 +86,7 @@ body.modal-open{overflow:hidden}
 .artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:artifact-orbit 42s linear infinite}
 .orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:artifact-orbit-reverse 58s linear infinite}
 .orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:artifact-orbit 31s linear infinite reverse}
-.artifact-link{stroke:currentColor;stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:artifact-link-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-link{stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:artifact-link-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
 .artifact-node{transform-box:fill-box;transform-origin:center;animation:artifact-node-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
 .artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
 .artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
