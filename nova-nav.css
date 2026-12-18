@@ -12,7 +12,7 @@
 .nova-menu-toggle{display:none;flex:none;margin-left:auto;width:42px;height:42px;border:1px solid rgba(215,168,78,.28);background:rgba(255,255,255,.025);color:#f4d58b;font-size:23px;line-height:1;cursor:pointer}
 .nova-logout{flex:none;padding:9px 13px;border:1px solid rgba(215,168,78,.3);background:transparent;color:#f4d58b;font:600 11px 'Exo 2',Arial,sans-serif;cursor:pointer}
 .nova-header-note{margin-left:auto;color:#9aa8b8;font:600 10px 'Exo 2',Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap}
-@media(max-width:1500px){
+@media(max-width:1650px){
  .nova-site-header{min-height:72px;padding-inline:clamp(16px,3vw,36px);gap:14px}
  .nova-menu-toggle{display:block}
  .nova-site-nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:12px clamp(16px,3vw,36px) 20px;max-height:calc(100vh - 72px);overflow:auto;flex-direction:column;align-items:stretch;gap:2px;border-bottom:1px solid rgba(215,168,78,.22);background:rgba(5,10,18,.98);box-shadow:0 18px 32px rgba(0,0,0,.28)}
