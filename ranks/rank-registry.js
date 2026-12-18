@@ -80,7 +80,7 @@
     meta.textContent="РАНГ "+String(rank).padStart(2,"0")+" · УЧАСНИКІВ: "+String(unique.length).padStart(2,"0");
     const fragment=document.createDocumentFragment(),nodes=[];
     unique.forEach((p,i)=>{
-      const link=document.createElement("a");link.className="registry-member";link.href="../hall-of-fame.html?dossier="+encodeURIComponent(p.nick);link.setAttribute("aria-label","Відкрити досьє "+p.nick);
+      const link=document.createElement("div");link.className="registry-member";
       const num=document.createElement("span");num.className="registry-index";num.textContent=String(i+1).padStart(2,"0");
       const nick=document.createElement("span");nick.className="registry-nick";nick.textContent=p.nick;
       const symbol=document.createElement("span");symbol.className="registry-symbol";symbol.id="rankArtifact"+i;symbol.setAttribute("aria-hidden","true");
