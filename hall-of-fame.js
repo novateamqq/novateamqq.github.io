@@ -108,8 +108,14 @@ $("badgeList").addEventListener("click",event=>{
 function renderArtifactLore(artifact){
  $("loreTitle").textContent=artifact.name;
  $("loreOrigin").textContent=artifact.type+" · "+artifact.origin;
- $("loreStory").textContent=artifact.story;
+ $("loreStory").textContent=artifact.story||artifact.origin||"";
+ const legend=String(artifact.legend||"").trim(),toggle=$("loreLegendToggle"),panel=$("loreLegend");
+ panel.textContent=legend;panel.hidden=!legend;toggle.hidden=!legend;toggle.setAttribute("aria-expanded","false");toggle.textContent="Читати повну легенду";
 }
+$("loreLegendToggle").addEventListener("click",()=>{
+ const toggle=$("loreLegendToggle"),panel=$("loreLegend"),expanded=toggle.getAttribute("aria-expanded")==="true";
+ toggle.setAttribute("aria-expanded",String(!expanded));panel.hidden=expanded;toggle.textContent=expanded?"Читати повну легенду":"Згорнути легенду";
+});
 
 function openModal(p){
  activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const artifactResult=window.NOVA_ARTIFACT?window.NOVA_ARTIFACT.render("modalArtifact",p.nick):null;if(artifactResult)renderArtifactLore(artifactResult.artifact);activateDossierTab("dossierOverview");$("closeModal").focus();

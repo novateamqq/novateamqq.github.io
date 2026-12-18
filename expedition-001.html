@@ -11,12 +11,28 @@
   <link rel="stylesheet" href="expedition-001.css">
   <script src="expedition-001.js" defer></script>
   <script src="expedition-music.js" defer></script>
+  <link rel="stylesheet" href="nova-nav.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="wordmark" href="index.html" aria-label="NOVA — на головну"><img src="assets/favicon.png" width="36" height="36" alt="" style="width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:none;vertical-align:middle">NOVA <span>UNIVERSE</span></a>
-    <span class="issue">ІСТОРІЯ №001</span>
-  </header>
+  <header class="nova-site-header">
+  <a class="nova-site-brand" href="index.html#home" aria-label="NOVA — на головну"><img src="assets/favicon.png" width="36" height="36" alt=""><span class="nova-site-brand-name">NOVA<small>TEAMQQ</small></span></a>
+  <span class="nova-header-note">ІСТОРІЯ №001</span>
+  <button class="nova-menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false">☰</button>
+  <nav class="nova-site-nav" aria-label="Основна навігація">
+      <a href="index.html#about">Про NOVA</a>
+      <a href="kodeks.html">Кодекс</a>
+      <a href="index.html#ranks">Ранги</a>
+      <a href="galaxy-map.html">Галактика</a>
+      <a href="hall-of-fame.html">Алея слави NOVA</a>
+      <a href="budget.html">Бюджет NOVA</a>
+      <a href="https://novateamqq.wordpress.com/" target="_blank" rel="noopener noreferrer">Блог</a>
+      <a href="https://novateamqq.wordpress.com/connect/" target="_blank" rel="noopener noreferrer">Бортжурнал</a>
+      <a href="updates.html">Журнал змін</a>
+      <a href="https://naumqq.github.io/" target="_blank" rel="noopener noreferrer">Музика</a>
+      <a href="index.html#contact" class="nova-nav-cta">На зв'язок ↗</a>
+  </nav>
+  
+</header>
 
   <section class="music-control" aria-label="Музика експедиції">
     <div class="music-control__copy">
@@ -125,6 +141,7 @@
     </section>
   </main>
 
-  <footer class="footer"><a href="index.html">← Повернутися на головну NOVA</a><span>ЖОДНИХ ПРОФІЛІВ. ЖОДНИХ РЕЗУЛЬТАТІВ. ЛИШЕ ІСТОРІЯ.</span></footer>
+  <footer class="footer"><a href="index.html">← Повернутися на головну NOVA</a> <a href="updates.html">Журнал змін</a><span>ЖОДНИХ ПРОФІЛІВ. ЖОДНИХ РЕЗУЛЬТАТІВ. ЛИШЕ ІСТОРІЯ.</span></footer>
+  <script src="nova-nav.js"></script>
 </body>
 </html>
