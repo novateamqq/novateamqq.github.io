@@ -113,7 +113,7 @@
     rows.slice(1).forEach((row, index) => {
       const line = index + 2;
       if (isBlankRow(row)) return;
-      if (row.length !== 6) throw new Error("Рядок " + line + ": очікуються рівно шість колонок.");
+      if (row.length < 4 || row.length > 6) throw new Error("Рядок " + line + ": очікуються чотири обов’язкові та до двох необов’язкових колонок.");
       const nick = String(row[0] == null ? "" : row[0]).trim();
       if (!nick) throw new Error("Рядок " + line + ": відсутній нік учасника.");
       const rank = String(row[1] == null ? "" : row[1]).trim();
@@ -121,7 +121,7 @@
       const dateRaw = String(row[2] == null ? "" : row[2]).trim();
       const key = parseDate(dateRaw, line);
       const amount = parseAmount(row[3], line);
-      clean.push({ nick, rank, dateRaw, dateKey: key, amount, note: String(row[5] == null ? "" : row[5]).trim() });
+      clean.push({ nick, rank, dateRaw, dateKey: key, amount, color: String(row[4] == null ? "" : row[4]).trim(), note: String(row[5] == null ? "" : row[5]).trim() });
     });
     if (!clean.length) throw new Error("CSV внесків не містить жодного запису.");
     return clean;
