@@ -120,7 +120,7 @@ function openModal(p){
  const historyRoot=$("history");
  historyRoot.replaceChildren();
  if(p.rows.length){
-  [...p.rows].reverse().slice(0,30).forEach(r=>{
+  [...p.rows].reverse().forEach(r=>{
    const row=document.createElement("div");row.className="history-row";
    const detail=document.createElement("span");detail.textContent=dateText(r.dateKey)+" · "+(r.rank||"Ранг не вказаний");
    const amount=document.createElement("span");amount.textContent=money(r.amount);
@@ -132,8 +132,27 @@ function openModal(p){
   historyRoot.appendChild(row);
  }
  $("modal").setAttribute("aria-hidden","false");
+ startDossierTerminal(p,artifactResult&&artifactResult.artifact);
+ activateDossierTab("dossierOverview");
 }
-let lastModalTrigger=null;function activateDossierTab(panelId){document.querySelectorAll(".dossier-tab").forEach(tab=>{const active=tab.getAttribute("aria-controls")===panelId;tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".dossier-panel").forEach(panel=>panel.classList.toggle("active",panel.id===panelId));}const dossierTabButtons=[...document.querySelectorAll(".dossier-tab")];dossierTabButtons.forEach((tab,index)=>{tab.addEventListener("click",()=>activateDossierTab(tab.getAttribute("aria-controls")));tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const nextIndex=event.key==="Home"?0:event.key==="End"?dossierTabButtons.length-1:(index+(event.key==="ArrowRight"?1:-1)+dossierTabButtons.length)%dossierTabButtons.length;dossierTabButtons[nextIndex].focus();activateDossierTab(dossierTabButtons[nextIndex].getAttribute("aria-controls"));});});function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");activePlayer=null;if(lastModalTrigger&&typeof lastModalTrigger.focus==="function")lastModalTrigger.focus();}
+let dossierTypingTimer=null;
+function startDossierTerminal(p,artifact){
+ const root=$("dossierTerminal"),output=$("dossierTerminalText");if(!root||!output)return;
+ if(dossierTypingTimer)clearTimeout(dossierTypingTimer);
+ root.classList.remove("is-running");output.textContent="";root.classList.add("is-running");
+ const lines=["АРХІВНИЙ КАНАЛ ВІДКРИТО","ІДЕНТИФІКАТОР: "+p.nick,"ПОТОЧНИЙ РАНГ: "+p.currentRankName,"АРТЕФАКТ: "+(artifact?artifact.id+" / "+artifact.name:"НЕ ПРИЗНАЧЕНО"),"ЗАПИСИ: "+p.count+"  ·  ВІДЗНАКИ: "+p.badges.length,"ЗОРЯНЕ ДОСЬЄ: СФОРМОВАНО"];
+ let line=0,char=0;
+ const type=()=>{if(line>=lines.length){root.classList.remove("is-running");return;}const current=lines[line];if(char<current.length){output.textContent+=current.charAt(char++);dossierTypingTimer=setTimeout(type,13);}else{output.textContent+="\\n";line++;char=0;dossierTypingTimer=setTimeout(type,150);}};
+ type();
+}
+let lastModalTrigger=null;function activateDossierTab(panelId){
+ document.querySelectorAll(".dossier-tab").forEach(tab=>{const active=tab.getAttribute("aria-controls")===panelId;tab.setAttribute("aria-selected",String(active));});
+ document.querySelectorAll(".dossier-panel").forEach(panel=>panel.classList.toggle("active",panel.id===panelId));
+ const panel=$(panelId);if(!panel)return;
+ const lines=panel.querySelectorAll(".modal-stat,.rank-chip,.badge-button,.history-row,.badge-details > *, .dossier-story,.modal-award,.lore-heading,.lore-note,.modal-section");
+ lines.forEach((el,index)=>{el.classList.remove("report-line");el.style.setProperty("--line-index",Math.min(index,36));});
+ void panel.offsetWidth;lines.forEach(el=>el.classList.add("report-line"));
+}const dossierTabButtons=[...document.querySelectorAll(".dossier-tab")];dossierTabButtons.forEach((tab,index)=>{tab.addEventListener("click",()=>activateDossierTab(tab.getAttribute("aria-controls")));tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const nextIndex=event.key==="Home"?0:event.key==="End"?dossierTabButtons.length-1:(index+(event.key==="ArrowRight"?1:-1)+dossierTabButtons.length)%dossierTabButtons.length;dossierTabButtons[nextIndex].focus();activateDossierTab(dossierTabButtons[nextIndex].getAttribute("aria-controls"));});});function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");activePlayer=null;if(lastModalTrigger&&typeof lastModalTrigger.focus==="function")lastModalTrigger.focus();}
 $("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",closeModal);document.addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape"){closeModal();return;}if(e.key==="Tab"){const items=[...$("modal").querySelectorAll("button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $("search").addEventListener("input",renderGallery);$("awardFilter").addEventListener("change",renderGallery);
 function fillAwardFilter(){const names=[...new Set(players.flatMap(p=>p.badges.map(b=>b.name)))].sort((a,b)=>a.localeCompare(b,"uk"));$("awardFilter").innerHTML='<option value="">Усі відзнаки</option>'+names.map(n=>'<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>').join("");}
