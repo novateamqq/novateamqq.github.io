@@ -100,6 +100,7 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
 'use strict';
 var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var visible = true, raf = 0, pausedAt = 0;
 var TAU = 6.28318530718;
 
 var T_SUN_FADE = 7.5;
@@ -325,7 +326,19 @@ function loop(now){
   if(!t0) t0 = now;
   var dt = Math.min(0.1, (now-last)/1000 || 0.016); last = now;
   draw((now-t0)/1000, dt, false);
-  requestAnimationFrame(loop);
+  if(visible && !document.hidden) raf = requestAnimationFrame(loop);
+  else raf = 0;
+}
+function start(){
+  if(reduce || raf || !visible || document.hidden) return;
+  if(pausedAt && t0) t0 += performance.now() - pausedAt;
+  pausedAt = 0; last = 0;
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  if(!pausedAt) pausedAt = performance.now();
+  if(raf) cancelAnimationFrame(raf);
+  raf = 0;
 }
 
 function onMove(e){
@@ -353,7 +366,14 @@ if(reduce){
   addEventListener('pointermove', onMove, {passive:true});
   addEventListener('pointerdown', onMove, {passive:true});
   document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
-  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      visible = entries[0].isIntersecting;
+      if(visible) start(); else stop();
+    }).observe(hero);
+  }
+  start();
 }
 })();
 </script>
