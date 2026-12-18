@@ -79,13 +79,6 @@ body.list .nl{display:block}
 @media(max-width:640px){
   #mp{right:10px;left:10px;width:auto;bottom:104px}
 }
-/* Вбудоване досьє: Галактика залишається під ним відкритою */
-#dossierLayer{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;padding:0;background:linear-gradient(90deg,rgba(2,5,12,.04),rgba(2,5,12,.42) 24%,rgba(2,5,12,.9) 100%);backdrop-filter:blur(1px)}
-#dossierLayer[hidden]{display:none}
-#dossierFrame{display:block;width:min(1040px,78vw);height:100%;border:0;border-left:1px solid rgba(99,217,232,.3);background:#06111f;box-shadow:-24px 0 80px rgba(0,0,0,.48)}
-#dossierClose{position:fixed;z-index:1002;top:14px;right:14px;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(8,11,19,.94);color:#fff;font:24px/1 Jost,Arial,sans-serif;cursor:pointer}
-#dossierClose:hover{border-color:var(--gold);color:var(--gl)}
-@media(max-width:640px){#dossierLayer{padding:0;background:rgba(2,5,12,.94);backdrop-filter:none}#dossierFrame{width:100%;height:100%;border:0}#dossierClose{top:9px;right:9px}}
 </style>
 </head>
 <body>
@@ -110,10 +103,6 @@ body.list .nl{display:block}
 </div>
 <div id="card"></div>
 <div id="msg" hidden></div>
-<div id="dossierLayer" hidden role="dialog" aria-modal="true" aria-label="Досьє учасника NOVA">
-  <button id="dossierClose" type="button" aria-label="Закрити досьє">×</button>
-  <iframe id="dossierFrame" title="Персональне досьє учасника NOVA" loading="eager"></iframe>
-</div>
 
 <div id="mp" hidden role="group" aria-label="Музика">
   <div id="mt">Космічний ембієнт</div>
@@ -474,26 +463,10 @@ cv.addEventListener('click', e => {
     return;
   }
   const p = pick(e.clientX, e.clientY);
-  if (p){ selP = p; sel = p.rank; sync(); openDossier(p.nick); return; }
+  if (p){ selP = p; sel = p.rank; sync(); return; }
   else { const r = orbitAt(e.clientX, e.clientY); sel = r ? (sel === r ? null : r) : null; selP = null; }
   sync();
 });
-// Досьє відкривається поверх мапи; сама Галактика не перезавантажується.
-const dossierLayer = $('dossierLayer'), dossierFrame = $('dossierFrame');
-function openDossier(nick){
-  dossierFrame.src = 'hall-of-fame.html?dossier=' + encodeURIComponent(nick) + '&view=20261218-stream2';
-  dossierLayer.hidden = false;
-  $('dossierClose').focus();
-}
-function closeDossier(){
-  dossierLayer.hidden = true;
-  dossierFrame.src = 'about:blank';
-  cv.focus();
-}
-$('dossierClose').addEventListener('click', closeDossier);
-dossierLayer.addEventListener('click', e => { if(e.target === dossierLayer) closeDossier(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && !dossierLayer.hidden) closeDossier(); });
-
 // Масштаб коліщатком лише з Ctrl, щоб не перехоплювати прокручування сторінки сайту
 cv.addEventListener('wheel', e => { if (e.ctrlKey){ e.preventDefault(); setZoom(e.deltaY < 0 ? 1.1 : .9); } }, { passive: false });
 $('zi').addEventListener('click', () => setZoom(1.25));
