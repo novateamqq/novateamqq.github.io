@@ -112,3 +112,15 @@ html.nova-page-hidden .nova-artifact *{animation-play-state:paused!important}
  .nova-artifact *{animation:none!important;transition:none!important}
  .nova-artifact.is-awakening .nova-artifact-svg{opacity:1;transform:none;filter:none}
 }
+
+
+/* Cinematic NOVA dossier stream */
+.dossier-terminal{position:relative;grid-column:1/-1;min-height:76px;margin:12px 0 18px;padding:12px 15px 13px 76px;border:1px solid rgba(99,217,232,.24);border-radius:7px;background:linear-gradient(90deg,rgba(3,14,26,.94),rgba(7,27,43,.76));color:#a9eaf3;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.045em;white-space:pre-line;box-shadow:inset 0 0 28px rgba(29,148,176,.08),0 8px 26px rgba(0,0,0,.18)}
+.terminal-prefix{position:absolute;left:14px;top:12px;color:#f2c879;font-weight:700;letter-spacing:.12em}
+.terminal-cursor{display:inline-block;width:7px;height:13px;margin-left:4px;vertical-align:-2px;background:#79e5ef;animation:terminal-blink .8s steps(2,end) infinite}
+.dossier-terminal.is-running{border-color:rgba(99,217,232,.48);box-shadow:inset 0 0 34px rgba(29,148,176,.13),0 0 22px rgba(29,148,176,.08)}
+@keyframes terminal-blink{50%{opacity:0}}
+.report-line{opacity:0;animation:dossier-report-print .42s ease-out forwards;animation-delay:calc(var(--line-index,0)*42ms)}
+@keyframes dossier-report-print{0%{opacity:0;transform:translateY(7px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:760px){.dossier-terminal{min-height:68px;margin:8px 0 12px;padding:10px 10px 10px 66px;font-size:10px}.terminal-prefix{left:10px;top:10px}}
+@media(prefers-reduced-motion:reduce){.terminal-cursor{animation:none}.report-line{opacity:1;animation:none}}
