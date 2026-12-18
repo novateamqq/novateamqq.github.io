@@ -59,7 +59,7 @@ body.list .nl{display:block}
 #card .lv{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:8px}
 #card .lv i{height:3px;background:rgba(255,255,255,.12)}
 #card .lv i.on{background:var(--c)}
-#msg{position:fixed;left:16px;right:16px;top:96px;text-align:center;color:#ffb36b;font-size:15px;overflow-wrap:anywhere}
+#msg{position:fixed;z-index:60;left:16px;right:16px;top:96px;margin:auto;max-width:760px;padding:10px 14px;border:1px solid rgba(255,179,107,.3);border-radius:4px;background:rgba(8,11,19,.94);text-align:center;color:#ffca91;font-size:14px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(max-width:640px){
   h1{font-size:20px}.stat b{font-size:28px}
   #legend{display:none}
@@ -79,6 +79,13 @@ body.list .nl{display:block}
 @media(max-width:640px){
   #mp{right:10px;left:10px;width:auto;bottom:104px}
 }
+/* Вбудоване досьє: Галактика залишається під ним відкритою */
+#dossierLayer{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;padding:0;background:linear-gradient(90deg,rgba(2,5,12,.04),rgba(2,5,12,.42) 24%,rgba(2,5,12,.9) 100%);backdrop-filter:blur(1px)}
+#dossierLayer[hidden]{display:none}
+#dossierFrame{display:block;width:min(1040px,78vw);height:100%;border:0;border-left:1px solid rgba(99,217,232,.3);background:#06111f;box-shadow:-24px 0 80px rgba(0,0,0,.48)}
+#dossierClose{position:fixed;z-index:1002;top:14px;right:14px;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(8,11,19,.94);color:#fff;font:24px/1 Jost,Arial,sans-serif;cursor:pointer}
+#dossierClose:hover{border-color:var(--gold);color:var(--gl)}
+@media(max-width:640px){#dossierLayer{padding:0;background:rgba(2,5,12,.94);backdrop-filter:none}#dossierFrame{width:100%;height:100%;border:0}#dossierClose{top:9px;right:9px}}
 </style>
 </head>
 <body>
@@ -103,6 +110,10 @@ body.list .nl{display:block}
 </div>
 <div id="card"></div>
 <div id="msg" hidden></div>
+<div id="dossierLayer" hidden role="dialog" aria-modal="true" aria-label="Досьє учасника NOVA">
+  <button id="dossierClose" type="button" aria-label="Закрити досьє">×</button>
+  <iframe id="dossierFrame" title="Персональне досьє учасника NOVA" loading="eager"></iframe>
+</div>
 
 <div id="mp" hidden role="group" aria-label="Музика">
   <div id="mt">Космічний ембієнт</div>
@@ -129,13 +140,43 @@ const DEMO = [
   ['Volodymyr_Shark','1. Іскра'],['Test_Player_A','5. Метеор'],['Test_Player_B','4. Зірка']
 ];
 
-// Збережена копія списку (30.10.2026): показується, якщо живу таблицю завантажити не вдалося
+// Резервний знімок складу з contributions-data.js (оновлено 13.12.2026).
 const SNAPSHOT = [
-  ['Mihail_Zubenko',2],['Oleg_Tsybulko',5],['Matii_Didenko',8],['Mufasa_Fort',8],['Sofia_Pavlishyn',5],
-  ['Karlos_Kastaneda',9],['Ahmet_Zamachay',3],['Graf_Pomidorov',9],['Dinis_Kolbasenko',6],['Asya_Pomidorova',10],
-  ['Dany_Rtoetuort',3],['Denis_Kotov',2],['Gektor_Traktorovych',7],['Slava_Belarusso',1],['Subscribe_Baki',1],
-  ['Vika_Grac',1],['Volodymyr_Shark',1],['Adelina_Ellis',1],['Ivan_Kelly',3],['Rodion_Polup',2],
-  ['Elsa_Konko',3],['Vladreon_Minko',1],['Lovelas_Mariupol',2]
+  ["Adelina_Ellis",1],
+  ["Ahmet_Zamachay",3],
+  ["Asya_Pomidorova",9],
+  ["Bilana_Shevchuk",3],
+  ["Bogdan_Kovals",1],
+  ["Dany_Rtoetuort",8],
+  ["Denis_Kotov",2],
+  ["Djdidj_Idjsks",5],
+  ["Elsa_Konko",9],
+  ["Gektor_Traktorovych",7],
+  ["Graf_Pomidorov",9],
+  ["Inna_Kolomiets",9],
+  ["Ivan_Kelly",3],
+  ["Ivar_Kelly",5],
+  ["Julka_Szpulka",2],
+  ["Karlos_Kastaneda",10],
+  ["Kiril_Soroka",3],
+  ["Matii_Didenko",8],
+  ["Mihail_Zubenko",2],
+  ["Naum_Kastaneda",9],
+  ["Negr_Bondar",3],
+  ["Oleg_Tarsenkoo",9],
+  ["Oleg_Tsybulko",9],
+  ["Rodion_Polup",8],
+  ["Slava_Belarusso",1],
+  ["Sofia_Pavlishyn",5],
+  ["Subscribe_Baki",1],
+  ["Tetiana_Lol",4],
+  ["Tetiana_Loll",5],
+  ["Vika_Basiuk",4],
+  ["Vika_Grac",2],
+  ["Vika_Minko",2],
+  ["Volodymyr_Shark",1],
+  ["Yaroslava_Kotliarenko",4],
+  ["Yefrem_Voloshchuk",1]
 ];
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -264,6 +305,7 @@ function draw(t){
   // Підписи без накладання: спершу вибрані й знайдені, далі найближчі до глядача
   const FS = W < 640 ? 12 : Math.min(19, Math.max(15, W / 90)), placed = [];
   const pri = p => (p === selP || p === hov ? 3 : p.f ? 2 : 1);
+  players.forEach(p => { p.labelBox = null; });
   const cand = order.filter(p => (labels && !q) || p.f || p === selP || p === hov)
     .sort((m, n) => pri(n) - pri(m) || n.dep - m.dep);
   cx.lineWidth = 3; cx.strokeStyle = 'rgba(5,7,13,.85)'; cx.fillStyle = '#e4eaf6';
@@ -285,6 +327,7 @@ function draw(t){
       if (!must) continue;
       const sp = spots[0]; use = [sp, [p.x + 9, p.y - 8 - size, p.x + 9 + w, p.y - 5]];
     }
+    p.labelBox = use[1];
     placed.push(use[1]);
     cx.textAlign = use[0][2] ? 'right' : 'left';
     cx.globalAlpha = must ? 1 : .85 * al;
@@ -384,6 +427,11 @@ function expeditionBeaconAt(mx, my){
   return !!(expeditionMode && expeditionBeaconPoint && Math.hypot(expeditionBeaconPoint.x - mx, expeditionBeaconPoint.y - my) <= 30);
 }
 function pick(mx, my){
+  // Спершу перевіряємо прямокутник підпису, щоб можна було натиснути саме на нік.
+  for (const p of players){
+    const b = p.labelBox;
+    if (b && mx >= b[0] - 4 && mx <= b[2] + 4 && my >= b[1] - 4 && my <= b[3] + 4) return p;
+  }
   let best = null, bd = 18;
   for (const p of players){ const d = Math.hypot(p.x - mx, p.y - my); if (d < bd){ bd = d; best = p; } }
   return best;
@@ -426,10 +474,26 @@ cv.addEventListener('click', e => {
     return;
   }
   const p = pick(e.clientX, e.clientY);
-  if (p){ selP = p; sel = p.rank; }
+  if (p){ selP = p; sel = p.rank; sync(); openDossier(p.nick); return; }
   else { const r = orbitAt(e.clientX, e.clientY); sel = r ? (sel === r ? null : r) : null; selP = null; }
   sync();
 });
+// Досьє відкривається поверх мапи; сама Галактика не перезавантажується.
+const dossierLayer = $('dossierLayer'), dossierFrame = $('dossierFrame');
+function openDossier(nick){
+  dossierFrame.src = 'hall-of-fame.html?dossier=' + encodeURIComponent(nick) + '&view=20261218-stream2';
+  dossierLayer.hidden = false;
+  $('dossierClose').focus();
+}
+function closeDossier(){
+  dossierLayer.hidden = true;
+  dossierFrame.src = 'about:blank';
+  cv.focus();
+}
+$('dossierClose').addEventListener('click', closeDossier);
+dossierLayer.addEventListener('click', e => { if(e.target === dossierLayer) closeDossier(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !dossierLayer.hidden) closeDossier(); });
+
 // Масштаб коліщатком лише з Ctrl, щоб не перехоплювати прокручування сторінки сайту
 cv.addEventListener('wheel', e => { if (e.ctrlKey){ e.preventDefault(); setZoom(e.deltaY < 0 ? 1.1 : .9); } }, { passive: false });
 $('zi').addEventListener('click', () => setZoom(1.25));
@@ -634,25 +698,41 @@ function parseCSV(text){
   return rows;
 }
 function showMsg(t){ const m = $('msg'); m.hidden = false; m.textContent = t; }
+function clearMsg(){ const m = $('msg'); m.hidden = true; m.textContent = ''; }
+function normalizeRows(rows){
+  return (rows || []).map(r => ({
+    nick: String(r.nick == null ? '' : r.nick).trim(),
+    rank: Number.parseInt(r.rank, 10)
+  })).filter(p => p.nick && Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 10);
+}
+function useSnapshot(reason){
+  render(SNAPSHOT.map(r => ({ nick: r[0], rank: r[1] })));
+  showMsg('Показано резервний склад NOVA. Основне джерело даних зараз недоступне або повернуло некоректний список. Резервний знімок оновлено 13.12.2026. ' + reason);
+}
+function useLiveRows(rows){
+  const clean = normalizeRows(rows);
+  if (!clean.length) throw new Error('Джерело не повернуло жодного коректного учасника.');
+  render(clean);
+  clearMsg();
+}
 
 // ---------- Запуск ----------
 layout();
 if (window.google && google.script && google.script.run){
-  // Apps Script: сервер віддає лише нік і номер рангу, масив виду [[нік, номер], ...]
+  // Apps Script: сервер віддає масив виду [[нік, номер рангу], ...].
   google.script.run
-    .withSuccessHandler(rows => render(rows.map(r => ({ nick: r[0], rank: r[1] }))))
-    .withFailureHandler(() => showMsg('Не вдалося завантажити список. Оновіть сторінку трохи пізніше.'))
+    .withSuccessHandler(rows => {
+      try { useLiveRows((rows || []).map(r => ({ nick: r[0], rank: r[1] }))); }
+      catch (e) { useSnapshot('Причина: ' + ((e && e.message) || e)); }
+    })
+    .withFailureHandler(() => useSnapshot('Не вдалося зв’язатися з Apps Script.'))
     .getPlayers();
 } else if (CSV_URL){
-  fetch(CSV_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(t => render(toRows(parseCSV(t))))
-    .catch(e => {
-      render(SNAPSHOT.map(r => ({ nick: r[0], rank: r[1] })));
-      showMsg('Показано збережену копію списку: таблицю завантажити не вдалося (' + ((e && e.message) || e) + ').');
-      setTimeout(() => { $('msg').hidden = true; }, 12000);
-    });
+  fetch(CSV_URL).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => useLiveRows(toRows(parseCSV(t))))
+    .catch(e => useSnapshot('Причина: ' + ((e && e.message) || e)));
 } else {
-  render(toRows([['Нік','Ранг']].concat(DEMO)));
+  useLiveRows(toRows([['Нік','Ранг']].concat(DEMO)));
 }
 if (reduce) draw(0); else if (!document.hidden) animationFrame = requestAnimationFrame(loop);
 </script>

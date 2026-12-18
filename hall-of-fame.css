@@ -78,3 +78,103 @@ body.modal-open{overflow:hidden}
 .nova-artifact-caption small{font-size:10px;color:#91a7bd}
 @keyframes artifact-orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.artifact-orbit{animation:none}}
+
+/* NOVA animated personal dot sigils — deterministic per participant. */
+.nova-artifact{position:relative}
+.nova-artifact-visual{isolation:isolate}
+.nova-artifact-svg{overflow:visible}
+.artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:artifact-orbit 42s linear infinite}
+.orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:artifact-orbit-reverse 58s linear infinite}
+.orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:artifact-orbit 31s linear infinite reverse}
+.artifact-link{stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:artifact-link-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-node{transform-box:fill-box;transform-origin:center;animation:artifact-node-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
+.artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
+.artifact-dot.is-bright{fill:#fff;filter:drop-shadow(0 0 5px #8cecff)}
+.artifact-rim-dot{fill:#a7eaff;opacity:.62;animation:artifact-rim-twinkle 5.5s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-core{transform-box:fill-box;transform-origin:center;animation:artifact-core-breathe 4.2s ease-in-out infinite}
+.artifact-scan{fill:none;stroke-width:1;stroke-dasharray:8 180;stroke-linecap:round;opacity:.5;transform-origin:160px 110px;animation:artifact-scan 8s linear infinite}
+.nova-artifact.is-awakening .artifact-orbit,
+.nova-artifact.is-awakening .artifact-node,
+.nova-artifact.is-awakening .artifact-rim-dot,
+.nova-artifact.is-awakening .artifact-core{animation-play-state:paused}
+.nova-artifact.is-awakening .nova-artifact-svg{animation:artifact-awaken 1.7s cubic-bezier(.2,.75,.2,1) both}
+@keyframes artifact-orbit{to{transform:rotate(360deg)}}
+@keyframes artifact-orbit-reverse{to{transform:rotate(-360deg)}}
+@keyframes artifact-link-glow{0%,100%{stroke-opacity:.16}50%{stroke-opacity:.8}}
+@keyframes artifact-node-pulse{0%,100%{opacity:.62;transform:scale(.78)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes artifact-rim-twinkle{0%,100%{opacity:.24}45%{opacity:.95}}
+@keyframes artifact-core-breathe{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+@keyframes artifact-scan{to{transform:rotate(360deg)}}
+@keyframes artifact-awaken{0%{opacity:0;transform:scale(.76);filter:brightness(.35) blur(4px)}65%{opacity:1;transform:scale(1.035);filter:brightness(1.65) blur(0)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+html.nova-page-hidden .nova-artifact *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ .nova-artifact *{animation:none!important;transition:none!important}
+ .nova-artifact.is-awakening .nova-artifact-svg{opacity:1;transform:none;filter:none}
+}
+
+
+/* Cinematic NOVA dossier stream */
+.dossier-terminal{position:relative;grid-column:1/-1;min-height:76px;margin:12px 0 18px;padding:12px 15px 13px 76px;border:1px solid rgba(99,217,232,.24);border-radius:7px;background:linear-gradient(90deg,rgba(3,14,26,.94),rgba(7,27,43,.76));color:#a9eaf3;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.045em;white-space:pre-line;box-shadow:inset 0 0 28px rgba(29,148,176,.08),0 8px 26px rgba(0,0,0,.18)}
+.terminal-prefix{position:absolute;left:14px;top:12px;color:#f2c879;font-weight:700;letter-spacing:.12em}
+.terminal-cursor{display:inline-block;width:7px;height:13px;margin-left:4px;vertical-align:-2px;background:#79e5ef;animation:terminal-blink .8s steps(2,end) infinite}
+.dossier-terminal.is-running{border-color:rgba(99,217,232,.48);box-shadow:inset 0 0 34px rgba(29,148,176,.13),0 0 22px rgba(29,148,176,.08)}
+@keyframes terminal-blink{50%{opacity:0}}
+.report-line{opacity:0;animation:dossier-report-print .42s ease-out forwards;animation-delay:calc(var(--line-index,0)*42ms)}
+@keyframes dossier-report-print{0%{opacity:0;transform:translateY(7px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:760px){.dossier-terminal{min-height:68px;margin:8px 0 12px;padding:10px 10px 10px 66px;font-size:10px}.terminal-prefix{left:10px;top:10px}}
+@media(prefers-reduced-motion:reduce){.terminal-cursor{animation:none}.report-line{opacity:1;animation:none}}
+
+/* Dossier navigation controls — explicit native-button reset */
+button.dossier-back{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:38px;padding:9px 14px;margin:2px 12px 0 0;
+ appearance:none;-webkit-appearance:none;
+ border:1px solid rgba(129,174,218,.28);border-radius:8px;
+ background:linear-gradient(135deg,rgba(99,217,232,.09),rgba(255,255,255,.025));
+ color:#dceaff;font-family:'Exo 2',Arial,sans-serif;font-size:12px;font-weight:600;
+ font-style:normal;line-height:1.2;letter-spacing:.035em;text-align:center;
+ text-decoration:none;text-shadow:none;white-space:nowrap;
+ cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+ transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+button.dossier-back:hover{border-color:rgba(99,217,232,.62);background:rgba(99,217,232,.12);color:var(--cyan)}
+button.dossier-back:active{transform:translateY(1px);background:rgba(99,217,232,.16)}
+button.dossier-back:focus-visible,button.close:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button.close{
+ display:grid;place-items:center;flex:none;
+ width:38px;min-width:38px;height:38px;min-height:38px;padding:0;margin:-2px -2px 0 0;
+ appearance:none;-webkit-appearance:none;
+ border:1px solid rgba(129,174,218,.2);border-radius:9px;
+ background:rgba(255,255,255,.035);color:#cbd9e8;
+ font-family:'Exo 2',Arial,sans-serif;font-size:25px;font-weight:300;
+ font-style:normal;line-height:1;text-align:center;text-decoration:none;text-shadow:none;
+ cursor:pointer;box-shadow:none;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+button.close:hover{border-color:rgba(255,130,130,.45);background:rgba(255,100,120,.1);color:#ffd5dc}
+button.close:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){button.dossier-back,button.close{transition:none}}
+
+/* NOVA custom scrollbars — dossier and page */
+html,*{
+ scrollbar-width:thin;
+ scrollbar-color:rgba(119,145,220,.72) rgba(5,15,28,.72);
+}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{
+ background:rgba(5,15,28,.72);
+ border-radius:20px;
+}
+*::-webkit-scrollbar-thumb{
+ min-height:34px;
+ border:2px solid transparent;
+ border-radius:20px;
+ background:linear-gradient(180deg,rgba(99,217,232,.82),rgba(139,105,210,.82)) padding-box;
+}
+*::-webkit-scrollbar-thumb:hover{
+ background:linear-gradient(180deg,#8cecf3,#b18be9) padding-box;
+}
+*::-webkit-scrollbar-corner{background:rgba(5,15,28,.72)}
+@media(prefers-reduced-motion:reduce){
+ *::-webkit-scrollbar-thumb{scroll-behavior:auto}
+}

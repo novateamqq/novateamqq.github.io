@@ -1,0 +1,48 @@
+/* NOVA rank registry — transparent space-frame made only of separated corner fragments. */
+.rank-registry{position:relative;max-width:760px;margin:0 auto 76px;padding:26px clamp(18px,4vw,38px) 30px;color:#dbe8f4}
+.rank-registry .registry-corner::before,.rank-registry .registry-corner::after{content:"";position:absolute;pointer-events:none}
+.registry-corner{position:absolute;width:48px;height:42px;pointer-events:none}
+.registry-corner.tl{top:0;left:0}.registry-corner.tr{top:0;right:0;transform:scaleX(-1)}
+.registry-corner.bl{bottom:0;left:0;transform:scaleY(-1)}.registry-corner.br{bottom:0;right:0;transform:scale(-1)}
+.registry-corner::before{left:0;top:0;width:27px;height:1px;background:#f1f5ff;box-shadow:0 0 7px rgba(205,224,255,.45)}
+.registry-corner::after{left:0;top:0;width:1px;height:23px;background:#f1f5ff;box-shadow:0 0 7px rgba(205,224,255,.45)}
+.registry-corner i{position:absolute;left:22px;top:19px;width:5px;height:5px;border:1px solid #c5a0ff;transform:rotate(45deg);box-shadow:0 0 8px rgba(172,117,255,.7)}
+.registry-corner i::after{content:"";position:absolute;width:13px;height:1px;left:5px;top:1px;background:rgba(185,137,255,.8)}
+.rank-registry .registry-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font:500 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;color:#b9d7ee}
+.rank-registry .registry-source{white-space:nowrap;font:600 10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em}.rank-registry .registry-source[data-state="live"]{color:#86e7d3}.rank-registry .registry-source[data-state="snapshot"]{color:#f0bd78}.rank-registry .registry-source[data-state="loading"]{color:#aab8ca}
+.rank-registry .registry-meta{margin:0 0 18px;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;color:#899db5}
+.rank-registry .registry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
+.rank-registry .registry-member{display:grid;grid-template-columns:22px minmax(0,1fr) 56px;align-items:center;gap:8px;min-width:0;padding:5px 0;color:inherit;text-decoration:none;opacity:0;transform:translateY(5px);transition:opacity .35s ease,transform .35s ease}
+.rank-registry .registry-member.is-visible{opacity:1;transform:none}
+.rank-registry .registry-index{font:10px ui-monospace,monospace;color:#8d78bb}
+.rank-registry .registry-nick{overflow-wrap:anywhere;font:300 14px/1.45 'Jost','Helvetica Neue',Arial,sans-serif;letter-spacing:.035em;color:#e4eaf5}
+.rank-registry .registry-member:hover .registry-nick,.rank-registry .registry-member:focus-visible .registry-nick{color:#fff;text-shadow:0 0 12px rgba(159,128,255,.65)}
+.rank-registry .registry-symbol{width:56px;height:44px;overflow:hidden;opacity:.92}
+.rank-registry .registry-symbol .nova-artifact{padding:0;border:0;border-radius:0;background:transparent}
+.rank-registry .registry-symbol .nova-artifact-visual{width:56px;height:44px;max-width:none}
+.rank-registry .registry-symbol .nova-artifact-svg{width:100%;height:100%}
+.rank-registry .registry-symbol .nova-artifact-caption{display:none}
+.rank-registry .registry-error{font:12px/1.7 'Jost',Arial,sans-serif;color:#c4a6a6}
+@media(max-width:560px){.rank-registry{margin-bottom:54px;padding:23px 17px 26px}.rank-registry .registry-list{grid-template-columns:1fr;gap:5px}.rank-registry .registry-member{grid-template-columns:22px minmax(0,1fr) 48px}.rank-registry .registry-symbol{width:48px;height:40px}.rank-registry .registry-symbol .nova-artifact-visual{width:48px;height:40px}.rank-registry .registry-heading{font-size:10px;letter-spacing:.09em}}
+@media(prefers-reduced-motion:reduce){.rank-registry .registry-member{opacity:1;transform:none;transition:none}.rank-registry .nova-artifact *{animation:none!important;transition:none!important}}
+
+/* Reuse the existing NOVA animated personal-symbol language without its card background. */
+.rank-registry .artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:rank-artifact-orbit 42s linear infinite}
+.rank-registry .orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:rank-artifact-reverse 58s linear infinite}
+.rank-registry .orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:rank-artifact-orbit 31s linear infinite reverse}
+.rank-registry .artifact-link{stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:rank-artifact-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-node{transform-box:fill-box;transform-origin:center;animation:rank-artifact-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
+.rank-registry .artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
+.rank-registry .artifact-dot.is-bright{fill:#fff;filter:drop-shadow(0 0 5px #8cecff)}
+.rank-registry .artifact-rim-dot{fill:#a7eaff;opacity:.62;animation:rank-artifact-twinkle 5.5s ease-in-out infinite;animation-delay:var(--delay)}
+.rank-registry .artifact-core{transform-box:fill-box;transform-origin:center;animation:rank-artifact-breathe 4.2s ease-in-out infinite}
+.rank-registry .artifact-scan{fill:none;stroke-width:1;stroke-dasharray:8 180;stroke-linecap:round;opacity:.5;transform-origin:160px 110px;animation:rank-artifact-orbit 8s linear infinite}
+@keyframes rank-artifact-orbit{to{transform:rotate(360deg)}}
+@keyframes rank-artifact-reverse{to{transform:rotate(-360deg)}}
+@keyframes rank-artifact-glow{0%,100%{stroke-opacity:.16}50%{stroke-opacity:.8}}
+@keyframes rank-artifact-pulse{0%,100%{opacity:.62;transform:scale(.78)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes rank-artifact-twinkle{0%,100%{opacity:.24}45%{opacity:.95}}
+@keyframes rank-artifact-breathe{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+html.nova-page-hidden .rank-registry .nova-artifact *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.rank-registry .nova-artifact *{animation:none!important;transition:none!important}}

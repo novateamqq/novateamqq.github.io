@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id);
 const PASSWORD_HASH = "6fd0e51e79492b64934b1c8ddd50059a9910c51d1e3746138faffeb2a7def3fa";
 const SESSION_KEY = "nova_contributions_demo_authenticated";
+const EMBED_NICK = new URLSearchParams(location.search).get("dossier");
 const CONTRIBUTIONS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=0&single=true&output=csv";
 const ROSTER_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv";
 const RANK_NAMES = {1:"Іскра",2:"Зірочка",3:"Комета",4:"Зірка",5:"Метеор",6:"Сузір’я",7:"Супутник",8:"Планета",9:"Сонце",10:"Космос"};
@@ -119,7 +120,7 @@ function openModal(p){
  const historyRoot=$("history");
  historyRoot.replaceChildren();
  if(p.rows.length){
-  [...p.rows].reverse().slice(0,30).forEach(r=>{
+  [...p.rows].reverse().forEach(r=>{
    const row=document.createElement("div");row.className="history-row";
    const detail=document.createElement("span");detail.textContent=dateText(r.dateKey)+" · "+(r.rank||"Ранг не вказаний");
    const amount=document.createElement("span");amount.textContent=money(r.amount);
@@ -131,8 +132,28 @@ function openModal(p){
   historyRoot.appendChild(row);
  }
  $("modal").setAttribute("aria-hidden","false");
+ startDossierTerminal(p,artifactResult&&artifactResult.artifact);
+ activateDossierTab("dossierOverview");
 }
-let lastModalTrigger=null;function activateDossierTab(panelId){document.querySelectorAll(".dossier-tab").forEach(tab=>{const active=tab.getAttribute("aria-controls")===panelId;tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".dossier-panel").forEach(panel=>panel.classList.toggle("active",panel.id===panelId));}const dossierTabButtons=[...document.querySelectorAll(".dossier-tab")];dossierTabButtons.forEach((tab,index)=>{tab.addEventListener("click",()=>activateDossierTab(tab.getAttribute("aria-controls")));tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const nextIndex=event.key==="Home"?0:event.key==="End"?dossierTabButtons.length-1:(index+(event.key==="ArrowRight"?1:-1)+dossierTabButtons.length)%dossierTabButtons.length;dossierTabButtons[nextIndex].focus();activateDossierTab(dossierTabButtons[nextIndex].getAttribute("aria-controls"));});});function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");activePlayer=null;if(lastModalTrigger&&typeof lastModalTrigger.focus==="function")lastModalTrigger.focus();}
+let dossierTypingTimer=null;
+function startDossierTerminal(p,artifact){
+ const root=$("dossierTerminal"),output=$("dossierTerminalText");if(!root||!output)return;
+ if(dossierTypingTimer)clearTimeout(dossierTypingTimer);
+ root.classList.remove("is-running");output.textContent="";root.classList.add("is-running");
+ const lines=["АРХІВНИЙ КАНАЛ ВІДКРИТО","ІДЕНТИФІКАТОР: "+p.nick,"ПОТОЧНИЙ РАНГ: "+p.currentRankName,"АРТЕФАКТ: "+(artifact?artifact.id+" / "+artifact.name:"НЕ ПРИЗНАЧЕНО"),"ЗАПИСИ: "+p.count+"  ·  ВІДЗНАКИ: "+p.badges.length,"ЗОРЯНЕ ДОСЬЄ: СФОРМОВАНО"];
+ let line=0,char=0;
+ const type=()=>{if(line>=lines.length){root.classList.remove("is-running");return;}const current=lines[line];if(char<current.length){output.textContent+=current.charAt(char++);dossierTypingTimer=setTimeout(type,13);}else{output.textContent+="\n";line++;char=0;dossierTypingTimer=setTimeout(type,150);}};
+ type();
+}
+let lastModalTrigger=null;function activateDossierTab(panelId){
+ document.querySelectorAll(".dossier-tab").forEach(tab=>{const active=tab.getAttribute("aria-controls")===panelId;tab.setAttribute("aria-selected",String(active));});
+ document.querySelectorAll(".dossier-panel").forEach(panel=>panel.classList.toggle("active",panel.id===panelId));
+ const panel=$(panelId);if(!panel)return;
+ const lines=panel.querySelectorAll(".modal-stat,.rank-chip,.badge-button,.history-row,.badge-details > *, .dossier-story,.modal-award,.lore-heading,.lore-note,.modal-section");
+ lines.forEach((el,index)=>{el.classList.remove("report-line");el.style.setProperty("--line-index",Math.min(index,36));});
+ void panel.offsetWidth;lines.forEach(el=>el.classList.add("report-line"));
+}const dossierTabButtons=[...document.querySelectorAll(".dossier-tab")];dossierTabButtons.forEach((tab,index)=>{tab.addEventListener("click",()=>activateDossierTab(tab.getAttribute("aria-controls")));tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const nextIndex=event.key==="Home"?0:event.key==="End"?dossierTabButtons.length-1:(index+(event.key==="ArrowRight"?1:-1)+dossierTabButtons.length)%dossierTabButtons.length;dossierTabButtons[nextIndex].focus();activateDossierTab(dossierTabButtons[nextIndex].getAttribute("aria-controls"));});});const dossierBackButton=$("dossierBack");if(dossierBackButton){if(window.self!==window.top)dossierBackButton.hidden=true;dossierBackButton.addEventListener("click",()=>{if(window.history.length>1)window.history.back();else window.location.href="index.html";});}
+function closeModal(){$("modal").hidden=true;$("modal").setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");activePlayer=null;if(lastModalTrigger&&typeof lastModalTrigger.focus==="function")lastModalTrigger.focus();}
 $("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",closeModal);document.addEventListener("keydown",e=>{if($("modal").hidden)return;if(e.key==="Escape"){closeModal();return;}if(e.key==="Tab"){const items=[...$("modal").querySelectorAll("button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])")].filter(el=>el.offsetParent!==null);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $("search").addEventListener("input",renderGallery);$("awardFilter").addEventListener("change",renderGallery);
 function fillAwardFilter(){const names=[...new Set(players.flatMap(p=>p.badges.map(b=>b.name)))].sort((a,b)=>a.localeCompare(b,"uk"));$("awardFilter").innerHTML='<option value="">Усі відзнаки</option>'+names.map(n=>'<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>').join("");}
@@ -162,6 +183,11 @@ async function boot(){
   let rosterLoaded=false;if(results[1].status==="fulfilled"){const rows=parseRosterCSV(results[1].value);if(rows.length){roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}}
   buildPlayers();fillAwardFilter();$("dataStatus").textContent=(results[0].status==="fulfilled"?"Онлайн-дані внесків":"Знімок внесків")+(rosterLoaded?" · склад оновлено":" · склад із доступних записів");
  }else $("dataStatus").textContent="Локальний знімок — онлайн-оновлення доступне на GitHub Pages";
+ if(EMBED_NICK){
+  const target=players.find(p=>p.nick===EMBED_NICK);
+  if(target) openModal(target);
+  else $("dataStatus").textContent="Не вдалося знайти досьє учасника: "+EMBED_NICK;
+ }
 }
 if(sessionStorage.getItem(SESSION_KEY)==="1")showApp();
 })();

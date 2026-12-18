@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="rank-registry.css?v=20261218-2">
+<script src="../artifact-data.js?v=20261218-2" defer></script>
+<script src="../artifact-assignments.js?v=20261218-2" defer></script>
+<script src="../artifact-engine.js?v=20261218-2" defer></script>
+<script src="rank-registry.js?v=20261218-3" defer></script>
 <title>10. Космос · NOVA</title>
 <meta name="description" content="Ранг «Космос» — найвищий рівень системи рангів NOVA, символ досвіду, єдності та спільного шляху.">
 <link rel="canonical" href="https://novateamqq.github.io/ranks/10-kosmos.html">
@@ -88,11 +93,22 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
   <article class="story">
     <h2 class="rise" style="--d:7.4s">Нескінченний фрактал буття</h2>
     <p class="rise" style="--d:7.7s">На десятому щаблі зникають будь-які межі. Тут немає «вищого» чи «нижчого», «першого» чи «останнього». «Космос» — це точка, де коло замикається і знову розгортається в нескінченний фрактал.</p>
-    <p class="rise" style="--d:8s">Це усвідомлення того, що наша спільнота — як сам Всесвіт. У ній є місце для всього: для сили й вразливості, для чоловічого й жіночого, для злетів і помилок, для тиші й гучного сміху. Як Інь та Янь, переплітаючись, створюють цілісність, так і кожен учасник спільноти NOVA — від «Іскри» до «Космосу» — додає свою неповторну грань у цей великий візерунок.</p>
-    <p class="rise" style="--d:8.3s">Наш «Космос» не тримає владу й не доводить правоту. Він просто є тихим прихистком, простором абсолютного прийняття та любові. Людина на цьому щаблі розуміє: кожен кінець — це лише початок нового витка, а кожна маленька дівчинка чи хлопець, що робить свій перший крок у таборі, вже несе в собі цілий Всесвіт.</p>
+    <p class="rise" style="--d:8s">Це усвідомлення того, що наша спільнота — як сам Всесвіт. У ній є місце для всього: для сили й вразливості, різних характерів і поглядів, для злетів і помилок, для тиші й гучного сміху. Як Інь та Янь, переплітаючись, створюють цілісність, так і кожен учасник спільноти NOVA — від «Іскри» до «Космосу» — додає свою неповторну грань у цей великий візерунок.</p>
+    <p class="rise" style="--d:8.3s">Наш «Космос» не тримає владу й не доводить правоту. Він просто є тихим прихистком, простором абсолютного прийняття та любові. Людина на цьому щаблі розуміє: кожен кінець — це лише початок нового витка, а кожен, хто робить свій перший крок у спільноті, вже несе в собі цілий Всесвіт.</p>
     <p class="rise" style="--d:8.6s">Усе, що ми створили, віддали й прожили разом, відбивається в кожному подиху спільноти. Це не просто гра й не просто дім — це нескінченний рух життя.</p>
     <blockquote class="rise" style="--d:9.1s"><p>«Усе починається з тебе й у тобі ж закінчується, щоб відродитися знову. Справжня гармонія — це бачити нескінченність у кожній людині поруч і знати, що ми всі — частина єдиного великого Космосу.»</p></blockquote>
   </article>
+
+
+  <section class="rank-registry" id="novaRankRegistry" data-rank="10" aria-labelledby="rankRegistryTitle">
+    <span class="registry-corner tl" aria-hidden="true"><i></i></span>
+    <span class="registry-corner tr" aria-hidden="true"><i></i></span>
+    <span class="registry-corner bl" aria-hidden="true"><i></i></span>
+    <span class="registry-corner br" aria-hidden="true"><i></i></span>
+    <h2 id="rankRegistryTitle" class="registry-heading"><span data-registry-heading>NOVA:// RANK DATABASE</span><span class="registry-source" data-registry-status data-state="loading" role="status" aria-live="polite">● ПЕРЕВІРКА ДЖЕРЕЛА</span></h2>
+    <p class="registry-meta" data-registry-meta>ПІДКЛЮЧЕННЯ ДО РЕЄСТРУ…</p>
+    <div class="registry-list" data-registry-list aria-live="polite"></div>
+  </section>
 </main>
 
 <script>
@@ -100,6 +116,7 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
 'use strict';
 var cv = document.getElementById('c'), cx = cv.getContext('2d'), hero = document.getElementById('hero');
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var visible = true, raf = 0, pausedAt = 0;
 var TAU = 6.28318530718;
 
 var T_SUN_FADE = 7.5;
@@ -325,7 +342,19 @@ function loop(now){
   if(!t0) t0 = now;
   var dt = Math.min(0.1, (now-last)/1000 || 0.016); last = now;
   draw((now-t0)/1000, dt, false);
-  requestAnimationFrame(loop);
+  if(visible && !document.hidden) raf = requestAnimationFrame(loop);
+  else raf = 0;
+}
+function start(){
+  if(reduce || raf || !visible || document.hidden) return;
+  if(pausedAt && t0) t0 += performance.now() - pausedAt;
+  pausedAt = 0; last = 0;
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  if(!pausedAt) pausedAt = performance.now();
+  if(raf) cancelAnimationFrame(raf);
+  raf = 0;
 }
 
 function onMove(e){
@@ -353,7 +382,14 @@ if(reduce){
   addEventListener('pointermove', onMove, {passive:true});
   addEventListener('pointerdown', onMove, {passive:true});
   document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
-  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      visible = entries[0].isIntersecting;
+      if(visible) start(); else stop();
+    }).observe(hero);
+  }
+  start();
 }
 })();
 </script>

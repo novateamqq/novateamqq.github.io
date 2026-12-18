@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <title>1. Іскра · NOVA</title>
+<link rel="stylesheet" href="rank-registry.css?v=20261218-2">
+<script src="../artifact-data.js?v=20261218-2" defer></script>
+<script src="../artifact-assignments.js?v=20261218-2" defer></script>
+<script src="../artifact-engine.js?v=20261218-2" defer></script>
+<script src="rank-registry.js?v=20261218-3" defer></script>
 <meta name="description" content="Ранг «Іскра» — перший крок у спільноту NOVA. Дізнайтеся про початковий рівень, його символіку та місце в системі рангів.">
 <link rel="canonical" href="https://novateamqq.github.io/ranks/01-iskra.html">
 <meta property="og:type" content="website">
@@ -92,9 +97,19 @@ blockquote p{margin:0;font-size:1.12em;line-height:1.7;color:var(--gl)}
     <p class="rise" style="--d:5.3s">Вхід у чат гри відбувся тихо, з трохи тремтячими руками. Попереду відкривався незрозумілий світ, де всі вже про щось сперечалися, кудись бігли, ділилися секретами та сміялися над власними жартами. Навколо все здавалося чужим.</p>
     <p class="rise" style="--d:5.6s">Одразу ж випало зробити першу помилку: заплутатися в правилах, відправити ігровий звіт не в той канал, розгубитися. У звичайних проектах за таке зазвичай висміюють. Але тут усе сталося інакше.</p>
     <p class="rise" style="--d:5.9s">Хтось із досвідчених гравців написав у приватні повідомлення: «Не переживай, ми всі починали з нуля. Головне — ти з нами». Хтось поділився порадою, а хтось просто підтримав смайликом. Помилку зустріли не зі злістю, а з доброзичливим гумором і підказками.</p>
-    <p class="rise" style="--d:6.2s">І в цей момент прийшло усвідомлення: тут неважливо, скільки тобі років і який у тебе ранг. Це місце вже відчувалося як дім.</p>
+    <p class="rise" style="--d:6.2s">І в цей момент прийшло усвідомлення: тут неважливо, звідки ти прийшов і який у тебе ранг. Тут важливо, що ти поруч і стаєш частиною спільного шляху.</p>
     <blockquote class="rise" style="--d:6.6s"><p>«Найстрашніше — зробити перший крок. Але коли твоя іскра потрапляє у спільне вогнище, вона вже ніколи не згасне самотньо.»</p></blockquote>
   </article>
+
+  <section class="rank-registry" id="novaRankRegistry" data-rank="1" aria-labelledby="rankRegistryTitle">
+    <span class="registry-corner tl" aria-hidden="true"><i></i></span>
+    <span class="registry-corner tr" aria-hidden="true"><i></i></span>
+    <span class="registry-corner bl" aria-hidden="true"><i></i></span>
+    <span class="registry-corner br" aria-hidden="true"><i></i></span>
+    <h2 id="rankRegistryTitle" class="registry-heading"><span data-registry-heading>NOVA:// RANK DATABASE</span><span class="registry-source" data-registry-status data-state="loading" role="status" aria-live="polite">● ПЕРЕВІРКА ДЖЕРЕЛА</span></h2>
+    <p class="registry-meta" data-registry-meta>ПІДКЛЮЧЕННЯ ДО РЕЄСТРУ…</p>
+    <div class="registry-list" data-registry-list aria-live="polite"></div>
+  </section>
 </main>
 
 <script>
@@ -106,6 +121,7 @@ var TAU = 6.2832;
 var T0 = 1.9;                       // скільки секунд триває темрява до першого спалаху
 var W = 1, H = 1, SX = 0, SY = 0, S = 1, RG = 100;
 var mouse = { x: -1e4, y: -1e4, t: 0, touch: false }, warm = 0, visible = true;
+var raf = 0, pausedAt = 0;
 var shT = -99, nextSh = T0 + 9, t0 = 0, last = 0;
 
 // Допоміжні функції: плавний перехід, шум значень, гаусів «сплеск»
@@ -185,7 +201,19 @@ function loop(now){
   if (!t0) t0 = now;
   var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
   if (visible) draw((now - t0) / 1000, dt);
-  requestAnimationFrame(loop);
+  if(visible && !document.hidden) raf = requestAnimationFrame(loop);
+  else raf = 0;
+}
+function start(){
+  if(reduce || raf || !visible || document.hidden) return;
+  if(pausedAt && t0) t0 += performance.now() - pausedAt;
+  pausedAt = 0; last = 0;
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  if(!pausedAt) pausedAt = performance.now();
+  if(raf) cancelAnimationFrame(raf);
+  raf = 0;
 }
 
 function onMove(e){
@@ -204,8 +232,9 @@ if (reduce){
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
   document.documentElement.addEventListener('mouseleave', function(){ mouse.x = mouse.y = -1e4; });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
-  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if(visible) start(); else stop(); }).observe(hero);
+  start();
 }
 })();
 </script>
