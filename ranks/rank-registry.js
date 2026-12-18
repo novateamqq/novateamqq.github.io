@@ -6,6 +6,7 @@
   const ROSTER_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQndBVyhlQLO-jYujvyUBWb7C0FtNri0cls_g2ClFpl9LRzKV-rMCN_KWhN66efpNgVAuyhRFA4MeGb/pub?gid=1208070091&single=true&output=csv";
   const heading=root.querySelector("[data-registry-heading]");
   const meta=root.querySelector("[data-registry-meta]");
+  const status=root.querySelector("[data-registry-status]");
   const list=root.querySelector("[data-registry-list]");
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Fallback snapshot mirrored from the existing Galaxy map.
@@ -19,11 +20,17 @@
     for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){value+='"';i++;}else if(ch==='"')quoted=false;else value+=ch;}else if(ch==='"')quoted=true;else if(ch===","){row.push(value);value="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(value);if(row.some(v=>v.trim()))rows.push(row);row=[];value="";}else value+=ch;}
     if(value!==""||row.length){row.push(value);rows.push(row);}return rows;
   }
-  function renderMembers(sourceRows,sourceLabel){
+  function setSourceState(state,label){
+    if(!status)return;
+    status.dataset.state=state;
+    status.textContent=label;
+    status.setAttribute("aria-label","Джерело даних: "+label);
+  }
+  function renderMembers(sourceRows){
     const members=sourceRows.map(p=>({nick:String(p.nick||"").trim(),rank:Number(p.rank)})).filter(p=>p.nick&&p.rank===rank);
     const unique=[...new Map(members.map(p=>[p.nick,p])).values()].sort((x,y)=>x.nick.localeCompare(y.nick,"uk"));
     if(!unique.length){meta.textContent="УЧАСНИКІВ ПОКИ НЕ ЗНАЙДЕНО";return;}
-    meta.textContent="РАНГ "+String(rank).padStart(2,"0")+" · УЧАСНИКІВ: "+String(unique.length).padStart(2,"0")+" · "+sourceLabel;
+    meta.textContent="РАНГ "+String(rank).padStart(2,"0")+" · УЧАСНИКІВ: "+String(unique.length).padStart(2,"0");
     const fragment=document.createDocumentFragment(),nodes=[];
     unique.forEach((p,i)=>{
       const link=document.createElement("a");link.className="registry-member";link.href="../hall-of-fame.html?dossier="+encodeURIComponent(p.nick);link.setAttribute("aria-label","Відкрити досьє "+p.nick);
@@ -36,7 +43,7 @@
     if(window.NOVA_ARTIFACT&&window.NOVA_ARTIFACT.render)unique.forEach((p,i)=>window.NOVA_ARTIFACT.render("rankArtifact"+i,p.nick));
     if(reduce)nodes.forEach(n=>n.classList.add("is-visible"));else reveal(nodes,0);
   }
-  function useSnapshot(){renderMembers(SNAPSHOT.map(([nick,currentRank])=>({nick,rank:currentRank})),"РЕЗЕРВНИЙ ЗНІМОК · "+SNAPSHOT_DATE);}
+  function useSnapshot(){setSourceState("snapshot","● РЕЗЕРВ · "+SNAPSHOT_DATE);renderMembers(SNAPSHOT.map(([nick,currentRank])=>({nick,rank:currentRank})));}
   function reveal(items,index){
     if(index>=items.length)return;
     if(document.hidden){document.addEventListener("visibilitychange",function resume(){if(!document.hidden){document.removeEventListener("visibilitychange",resume);reveal(items,index);}}, {once:true});return;}
@@ -46,6 +53,7 @@
   async function init(){
     if(!rank||!heading||!meta||!list)return;
     heading.textContent="NOVA:// RANK DATABASE";
+    setSourceState("loading","● ПЕРЕВІРКА ДЖЕРЕЛА");
     meta.textContent="З'ЄДНАННЯ З РЕЄСТРОМ…";
     if(location.protocol==="file:"){useSnapshot();return;}
     try{
@@ -54,7 +62,8 @@
       const rows=csvRows(await response.text()).slice(1);
       const members=rows.map(c=>({nick:(c[0]||"").trim(),rank:Number(String(c[1]||"").match(/^\s*(\d{1,2})/)?.[1]||0)})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);
       if(!members.length)throw new Error("CSV не містить коректного складу.");
-      renderMembers(members,"LIVE");
+      setSourceState("live","● LIVE · ОНЛАЙН CSV");
+      renderMembers(members);
     }catch(error){useSnapshot();}
   }
   init();
