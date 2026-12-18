@@ -4,7 +4,7 @@
 
   function parseCSV(input) {
     if (typeof input !== "string" || !input.trim()) throw new Error("CSV-файл порожній.");
-    const text = input.replace(/^\\uFEFF/, "");
+    const text = input.replace(/^\uFEFF/, "");
     const rows = [];
     let row = [], field = "", quoted = false, afterQuote = false, fieldStart = true;
     let line = 1, column = 1;
@@ -55,7 +55,7 @@
   }
   function parseRank(value, line) {
     const raw = String(value == null ? "" : value).trim();
-    const match = raw.match(/^(10|[1-9])(?:\\.\\s+[^\\r\\n]+)?$/);
+    const match = raw.match(/^(10|[1-9])(?:\.\s+[^\r\n]+)?$/);
     if (!match) throw new Error("Рядок " + line + ": ранг має бути цілим числом від 1 до 10.");
     const rank = Number(match[1]);
     if (rank < 1 || rank > 10) throw new Error("Рядок " + line + ": ранг має бути від 1 до 10.");
@@ -89,7 +89,7 @@
   function parseDate(value, line) {
     const raw = String(value == null ? "" : value).trim();
     if (!raw) return 0;
-    const match = raw.match(/^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/);
+    const match = raw.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
     if (!match) throw new Error("Рядок " + line + ": дата має бути у форматі ДД.ММ.РРРР.");
     const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
     const date = new Date(year, month - 1, day);
@@ -98,9 +98,9 @@
     return year * 10000 + month * 100 + day;
   }
   function parseAmount(value, line) {
-    const raw = String(value == null ? "" : value).replace(/\\s/g, "").replace(",", ".").trim();
+    const raw = String(value == null ? "" : value).replace(/\s/g, "").replace(",", ".").trim();
     if (!raw) return 0;
-    if (!/^(?:\\d+)(?:\\.\\d+)?$/.test(raw)) throw new Error("Рядок " + line + ": сума має бути невід’ємним числом.");
+    if (!/^(?:\d+)(?:\.\d+)?$/.test(raw)) throw new Error("Рядок " + line + ": сума має бути невід’ємним числом.");
     const amount = Number(raw);
     if (!Number.isFinite(amount)) throw new Error("Рядок " + line + ": некоректна сума.");
     return amount;
