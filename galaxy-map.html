@@ -119,6 +119,7 @@ body.list .nl{display:block}
   </div>
   <input id="mvol" type="range" min="0" max="100" value="50" aria-label="Гучність">
 </div>
+<script src="nova-csv.js?v=20261219-strict1"></script>
 <script>
 // Необов'язково: посилання на опублікований CSV (лише для вставки в Google Sites як «код»).
 // Для варіанту Apps Script залишайте порожнім.
@@ -661,82 +662,13 @@ function render(rows){
   buildLegend(by); sync();
 }
 function toRows(rows){
-  if (!Array.isArray(rows) || !rows.length) throw new Error('CSV порожній або не містить заголовка.');
-  const header = rows[0].map((v, i) => String(v == null ? '' : v).replace(/^\uFEFF/, '').trim());
-  if (header.length !== 2 || !header[0] || !header[1]){
-    throw new Error('Неправильний заголовок CSV: очікуються рівно дві колонки — нік і ранг.');
-  }
-  const clean = [];
-  rows.slice(1).forEach((r, index) => {
-    const line = index + 2;
-    if (r.every(v => String(v == null ? '' : v).trim() === '')) return;
-    if (r.length !== 2) throw new Error('Рядок ' + line + ': очікуються рівно дві колонки.');
-    const nick = String(r[0] == null ? '' : r[0]).trim();
-    const rankText = String(r[1] == null ? '' : r[1]).trim();
-    if (!nick) throw new Error('Рядок ' + line + ': відсутній нік учасника.');
-    if (!/^\d+$/.test(rankText)) throw new Error('Рядок ' + line + ': ранг має бути цілим числом від 1 до 10.');
-    const rank = Number(rankText);
-    if (!Number.isInteger(rank) || rank < 1 || rank > 10){
-      throw new Error('Рядок ' + line + ': ранг має бути від 1 до 10.');
-    }
-    clean.push({ nick, rank });
-  });
-  if (!clean.length) throw new Error('CSV не містить жодного учасника.');
-  return clean;
+  return window.NOVA_CSV.validateRosterRows(rows, true);
 }
-function parseCSV(text){
-  if (typeof text !== 'string' || !text.trim()) throw new Error('CSV-файл порожній.');
-  const rows = [];
-  let row = [], field = '', inQuotes = false, afterQuote = false, atFieldStart = true;
-  let line = 1, column = 1;
-  const pushField = () => { row.push(field); field = ''; atFieldStart = true; afterQuote = false; };
-  const pushRow = () => { pushField(); rows.push(row); row = []; };
-  for (let i = 0; i < text.length; i++){
-    const c = text[i];
-    if (inQuotes){
-      if (c === '"'){
-        if (text[i + 1] === '"'){ field += '"'; i++; column++; }
-        else { inQuotes = false; afterQuote = true; }
-      } else {
-        field += c;
-        if (c === '\n'){ line++; column = 0; }
-        else if (c === '\r' && text[i + 1] !== '\n'){ line++; column = 0; }
-      }
-      column++;
-      continue;
-    }
-    if (afterQuote){
-      if (c === ','){ pushField(); column++; continue; }
-      if (c === '\n' || c === '\r'){
-        pushRow();
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        line++; column = 1; continue;
-      }
-      throw new Error('CSV: зайвий символ після закривальних лапок (рядок ' + line + ', колонка ' + column + ').');
-    }
-    if (c === '"'){
-      if (!atFieldStart) throw new Error('CSV: лапка всередині неекранованого поля (рядок ' + line + ', колонка ' + column + ').');
-      inQuotes = true; atFieldStart = false; column++; continue;
-    }
-    if (c === ','){ pushField(); column++; continue; }
-    if (c === '\n' || c === '\r'){
-      pushRow();
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      line++; column = 1; continue;
-    }
-    field += c; atFieldStart = false; column++;
-  }
-  if (inQuotes) throw new Error('CSV: незакриті лапки (поле почалося до кінця файлу, рядок ' + line + ').');
-  if (afterQuote || field !== '' || row.length) { pushField(); rows.push(row); }
-  return rows;
-}
+function parseCSV(text){ return window.NOVA_CSV.parseCSV(text); }
 function showMsg(t){ const m = $('msg'); m.hidden = false; m.textContent = t; }
 function clearMsg(){ const m = $('msg'); m.hidden = true; m.textContent = ''; }
 function normalizeRows(rows){
-  return (rows || []).map(r => ({
-    nick: String(r.nick == null ? '' : r.nick).trim(),
-    rank: Number.parseInt(r.rank, 10)
-  })).filter(p => p.nick && Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 10);
+  return window.NOVA_CSV.validateRosterRows(rows, false);
 }
 function useSnapshot(reason){
   render(SNAPSHOT.map(r => ({ nick: r[0], rank: r[1] })));
@@ -755,7 +687,7 @@ if (window.google && google.script && google.script.run){
   // Apps Script: сервер віддає масив виду [[нік, номер рангу], ...].
   google.script.run
     .withSuccessHandler(rows => {
-      try { useLiveRows((rows || []).map(r => ({ nick: r[0], rank: r[1] }))); }
+      try { useLiveRows(rows); }
       catch (e) { useSnapshot('Причина: ' + ((e && e.message) || e)); }
     })
     .withFailureHandler(() => useSnapshot('Не вдалося зв’язатися з Apps Script.'))
