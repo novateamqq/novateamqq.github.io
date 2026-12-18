@@ -135,7 +135,7 @@ const DEMO = [
   ['Volodymyr_Shark','1. Іскра'],['Test_Player_A','5. Метеор'],['Test_Player_B','4. Зірка']
 ];
 
-// Резервний знімок складу з contributions-data.js (оновлено 13.12.2026).
+// Резервний знімок складу з contributions-data.js (оновлено 18.12.2026).
 const SNAPSHOT = [
   ["Adelina_Ellis",1],
   ["Ahmet_Zamachay",3],
@@ -153,8 +153,8 @@ const SNAPSHOT = [
   ["Ivar_Kelly",5],
   ["Julka_Szpulka",2],
   ["Karlos_Kastaneda",10],
-  ["Kiril_Soroka",3],
-  ["Matii_Didenko",8],
+  ["Kiril_Soroka",6],
+  ["Matii_Didenko",9],
   ["Mihail_Zubenko",2],
   ["Naum_Kastaneda",9],
   ["Negr_Bondar",3],
@@ -171,7 +171,7 @@ const SNAPSHOT = [
   ["Vika_Minko",2],
   ["Volodymyr_Shark",1],
   ["Yaroslava_Kotliarenko",4],
-  ["Yefrem_Voloshchuk",1]
+  ["Yefrem_Voloshchuk",1],
 ];
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -686,7 +686,7 @@ function normalizeRows(rows){
 }
 function useSnapshot(reason){
   render(SNAPSHOT.map(r => ({ nick: r[0], rank: r[1] })));
-  showMsg('Показано резервний склад NOVA. Основне джерело даних зараз недоступне або повернуло некоректний список. Резервний знімок оновлено 13.12.2026. ' + reason);
+  showMsg('Показано резервний склад NOVA. Основне джерело даних зараз недоступне або повернуло некоректний список. Резервний знімок оновлено 18.12.2026. ' + reason);
 }
 function useLiveRows(rows){
   const clean = normalizeRows(rows);
