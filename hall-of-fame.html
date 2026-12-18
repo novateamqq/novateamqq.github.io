@@ -15,6 +15,36 @@ html.dossier-embed #modal .dossier-tabs{grid-column:2;grid-row:3;align-self:star
 html.dossier-embed #modal .dossier-panel{grid-column:2;grid-row:3;align-self:start;margin-top:62px;min-width:0}
 html.dossier-embed #closeModal{display:none}
 @media(max-width:760px){html.dossier-embed #modal .dialog{display:flex;flex-direction:column;gap:0;padding:14px 14px 28px}html.dossier-embed #modal .dossier-terminal{order:1}html.dossier-embed #modal .dossier-identity{order:2;position:relative;top:auto;display:grid;grid-template-columns:minmax(110px,150px) 1fr;align-items:center;margin:10px 0}html.dossier-embed #modal .dossier-artifact{max-width:150px}html.dossier-embed #modal .dossier-tabs{order:3;margin:10px 0}html.dossier-embed #modal .dossier-panel{order:4;margin-top:0}html.dossier-embed #modal .modal-head{padding-right:48px}}
+
+/* Mobile dossier: keep the archive terminal in normal flow and prevent flex shrinking. */
+@media(max-width:760px){
+ html.dossier-embed #modal .dossier-terminal{
+  display:block;
+  flex:0 0 auto;
+  align-self:stretch;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  overflow:visible;
+  box-sizing:border-box;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+ }
+ html.dossier-embed #modal .dossier-identity,
+ html.dossier-embed #modal .dossier-tabs,
+ html.dossier-embed #modal .dossier-panel{
+  flex-shrink:0;
+  min-width:0;
+  width:100%;
+ }
+ html.dossier-embed #modal .dossier-identity{margin-top:14px}
+ html.dossier-embed #modal .dossier-terminal #dossierTerminalText{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+ }
+}
 </style>
 </head>
 <body>
