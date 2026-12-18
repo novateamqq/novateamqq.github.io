@@ -200,3 +200,6 @@ html,*{
  .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
  .dialog{box-shadow:0 12px 32px rgba(0,0,0,.35)}
 }
+@media(max-width:760px){
+ .nova-artifact.is-awakening .artifact-core{animation-play-state:running!important}
+}
