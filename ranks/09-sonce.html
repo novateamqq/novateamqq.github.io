@@ -324,7 +324,7 @@ function loop(now){
 }
 
 function start(){
-  if (running || reduce) return;
+  if (running || reduce || document.hidden || !inView) return;
   running = true; last = performance.now();
   raf = requestAnimationFrame(loop);
 }
