@@ -24,9 +24,9 @@ const money=n=>Math.round(n||0).toLocaleString("uk-UA");
 const rankNumber=s=>{const m=String(s||"").match(/^\s*(\d{1,2})/);return m?Number(m[1]):0;};
 const dateKey=s=>{const m=String(s||"").match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);return m?Number(m[3])*10000+Number(m[2])*100+Number(m[1]):0;};
 const dateText=k=>k?String(k%100).padStart(2,"0")+"."+String(Math.floor(k/100)%100).padStart(2,"0")+"."+Math.floor(k/10000):"—";
-function parseCSV(text){return window.NOVA_CSV.parseCSV(text);}
-function parseContributionCSV(text){return window.NOVA_CSV.parseContributionCSV(text);}
-function parseRosterCSV(text){return window.NOVA_CSV.parseRosterCSV(text);}
+function parseCSV(text){text=String(text||"").replace(/^\uFEFF/,"");const rows=[];let row=[],v="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}else if(c==='"')q=true;else if(c===","){row.push(v);v="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v="";}else v+=c;}if(v!==""||row.length){row.push(v);rows.push(row);}return rows;}
+function parseContributionCSV(text){return parseCSV(text).slice(1).map(c=>({nick:(c[0]||"").trim(),rank:(c[1]||"").trim(),dateRaw:(c[2]||"").trim(),dateKey:dateKey(c[2]),amount:Number(String(c[3]||"0").replace(/\s/g,"").replace(",","."))||0,note:(c[5]||"").trim()})).filter(r=>r.nick);}
+function parseRosterCSV(text){return parseCSV(text).slice(1).map(c=>({nick:(c[0]||"").trim(),rank:rankNumber(c[1])})).filter(p=>p.nick&&p.rank>=1&&p.rank<=10);}
 function classify(p){
  const count=p.count,span=p.first&&p.last?Math.round((new Date(Math.floor(p.last/10000),Math.floor(p.last/100)%100-1,p.last%100)-new Date(Math.floor(p.first/10000),Math.floor(p.first/100)%100-1,p.first%100))/86400000):0;
  const activeDays=new Set(p.rows.map(r=>r.dateKey).filter(Boolean)).size,uniqueRanks=new Set(p.rankPath.map(x=>x.rank)).size,badges=[];
@@ -185,38 +185,9 @@ async function boot(){
  contributionRows=Array.isArray(window.NOVA_CONTRIBUTIONS)?window.NOVA_CONTRIBUTIONS.slice():[];buildPlayers();fillAwardFilter();
  if(location.protocol==="http:"||location.protocol==="https:"){
   const results=await Promise.allSettled([fetch(CONTRIBUTIONS_CSV,{cache:"no-store",credentials:"omit"}).then(r=>{if(!r.ok)throw Error("Внески: HTTP "+r.status);return r.text();}),fetch(ROSTER_CSV,{cache:"no-store",credentials:"omit"}).then(r=>{if(!r.ok)throw Error("Склад: HTTP "+r.status);return r.text();})]);
-  let contributionsLoaded=false,rosterLoaded=false;
-  let contributionIssue="",rosterIssue="";
-  if(results[0].status==="fulfilled"){
-   try{contributionRows=parseContributionCSV(results[0].value);contributionsLoaded=true;}
-   catch(error){contributionIssue="CSV не пройшов перевірку: "+(error&&error.message?error.message:String(error));console.error("NOVA CSV contributions rejected:",error);}
-  }else{
-   contributionIssue="Не вдалося отримати CSV: "+(results[0].reason&&results[0].reason.message?results[0].reason.message:String(results[0].reason||"невідома мережева помилка"));
-   console.error("NOVA CSV contributions fetch failed:",results[0].reason);
-  }
-  if(results[1].status==="fulfilled"){
-   try{const rows=parseRosterCSV(results[1].value);roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}
-   catch(error){rosterIssue="Склад: "+(error&&error.message?error.message:String(error));console.warn("NOVA CSV roster rejected:",error);}
-  }else{
-   rosterIssue="Склад: не вдалося отримати CSV ("+(results[1].reason&&results[1].reason.message?results[1].reason.message:String(results[1].reason||"мережева помилка"))+")";
-   console.warn("NOVA CSV roster fetch failed:",results[1].reason);
-  }
-  buildPlayers();fillAwardFilter();
-  const status=$("dataStatus");
-  status.textContent=(contributionsLoaded?"Онлайн-дані внесків":"Резервний знімок внесків")+
-   (rosterLoaded?" · склад оновлено":" · резервний склад/доступні записи");
-  if(!contributionsLoaded){
-   const detail=document.createElement("span");
-   detail.className="data-status-detail";
-   detail.textContent=" · Причина: "+contributionIssue;
-   status.appendChild(detail);
-  }
-  if(rosterIssue){
-   const detail=document.createElement("span");
-   detail.className="data-status-detail";
-   detail.textContent=" · "+rosterIssue;
-   status.appendChild(detail);
-  }
+  if(results[0].status==="fulfilled"){const rows=parseContributionCSV(results[0].value);if(rows.length)contributionRows=rows;}
+  let rosterLoaded=false;if(results[1].status==="fulfilled"){const rows=parseRosterCSV(results[1].value);if(rows.length){roster=new Map(rows.map(p=>[p.nick,p.rank]));rosterLoaded=true;}}
+  buildPlayers();fillAwardFilter();$("dataStatus").textContent=(results[0].status==="fulfilled"?"Онлайн-дані внесків":"Знімок внесків")+(rosterLoaded?" · склад оновлено":" · склад із доступних записів");
  }else $("dataStatus").textContent="Локальний знімок — онлайн-оновлення доступне на GitHub Pages";
  if(EMBED_NICK){
   const target=players.find(p=>p.nick===EMBED_NICK);
