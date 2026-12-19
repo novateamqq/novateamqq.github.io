@@ -65,15 +65,17 @@
     if (!Array.isArray(rows)) throw new Error("Список учасників має бути масивом.");
     const source = hasHeader ? rows.slice(1) : rows;
     if (hasHeader) {
-      if (!rows.length || rows[0].length !== 2 || rows[0].some(v => !String(v == null ? "" : v).trim()))
-        throw new Error("Неправильний заголовок CSV: очікуються рівно дві колонки — нік і ранг.");
+      if (!rows.length || rows[0].length < 2 ||
+          !String(rows[0][0] == null ? "" : rows[0][0]).trim() ||
+          !String(rows[0][1] == null ? "" : rows[0][1]).trim())
+        throw new Error("Неправильний заголовок CSV: у перших двох колонках мають бути нік і поточний ранг.");
     }
     const clean = [];
     source.forEach((row, index) => {
       const line = index + (hasHeader ? 2 : 1);
       if (!Array.isArray(row)) throw new Error("Рядок " + line + ": неправильний формат учасника.");
       if (isBlankRow(row)) return;
-      if (row.length !== 2) throw new Error("Рядок " + line + ": очікуються рівно дві колонки.");
+      if (row.length < 2) throw new Error("Рядок " + line + ": потрібні щонайменше дві колонки — нік і поточний ранг.");
       const nick = String(row[0] == null ? "" : row[0]).trim();
       if (!nick) throw new Error("Рядок " + line + ": відсутній нік учасника.");
       clean.push({ nick, rank: parseRank(row[1], line) });
@@ -107,13 +109,19 @@
   }
   function parseContributionCSV(text) {
     const rows = parseCSV(text);
-    if (!rows.length || rows[0].length !== 6 || rows[0].some(v => !String(v == null ? "" : v).trim()))
-      throw new Error("Неправильний заголовок CSV внесків: очікуються шість колонок.");
+    const header = rows[0] || [];
+    const meaningfulHeader = header.slice(0, 6);
+    const extraHeader = header.slice(6);
+    if (meaningfulHeader.length !== 6 ||
+        meaningfulHeader.some(v => !String(v == null ? "" : v).trim()) ||
+        extraHeader.some(v => String(v == null ? "" : v).trim()))
+      throw new Error("Неправильний заголовок CSV внесків: потрібні шість колонок; додаткові колонки мають бути порожніми.");
     const clean = [];
     rows.slice(1).forEach((row, index) => {
       const line = index + 2;
       if (isBlankRow(row)) return;
-      if (row.length < 4 || row.length > 6) throw new Error("Рядок " + line + ": очікуються чотири обов’язкові та до двох необов’язкових колонок.");
+      if (row.length < 4 || row.slice(6).some(v => String(v == null ? "" : v).trim()))
+        throw new Error("Рядок " + line + ": очікуються чотири обов’язкові та до двох необов’язкових колонок; додаткові колонки мають бути порожніми.");
       const nick = String(row[0] == null ? "" : row[0]).trim();
       if (!nick) throw new Error("Рядок " + line + ": відсутній нік учасника.");
       const rank = String(row[1] == null ? "" : row[1]).trim();
