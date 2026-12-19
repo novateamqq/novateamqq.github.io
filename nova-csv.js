@@ -120,7 +120,7 @@
     rows.slice(1).forEach((row, index) => {
       const line = index + 2;
       if (isBlankRow(row)) return;
-      if (row.length < 4 || row.slice(6).some(v => String(v == null ? "" : v).trim()))
+      if (row.length < 4)
         throw new Error("Рядок " + line + ": очікуються чотири обов’язкові та до двох необов’язкових колонок; додаткові колонки мають бути порожніми.");
       const nick = String(row[0] == null ? "" : row[0]).trim();
       if (!nick) throw new Error("Рядок " + line + ": відсутній нік учасника.");
