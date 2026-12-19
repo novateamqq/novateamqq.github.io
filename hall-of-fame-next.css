@@ -214,12 +214,12 @@ body:before{
 .lore-legend{border-radius:0 3px 3px 0}
 button.dossier-back{border-radius:3px;border-color:rgba(104,201,243,.28)}
 button.close{border-radius:3px}
-.dossier-embed #modal .dialog{
+html.dossier-embed #modal .dialog{
  border-radius:0;background:
   radial-gradient(ellipse at 14% 18%,rgba(30,92,125,.24),transparent 38%),
   linear-gradient(145deg,#0b1c30,#050d1a 72%);
 }
-.dossier-embed #modal .dossier-identity{border-radius:3px}
+html.dossier-embed #modal .dossier-identity{border-radius:3px}
 @media(max-width:1050px){.players-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
  .shell{width:min(100% - 28px,1320px)}
@@ -245,7 +245,7 @@ button.close{border-radius:3px}
  .dossier-tabs{flex-wrap:nowrap}
  .dossier-tab{padding:9px 10px;font-size:11px}
  .modal-head h2{font-size:26px}
- .dossier-embed #modal .dialog{display:flex;flex-direction:column;gap:0;padding:14px 14px 28px}
+ html.dossier-embed #modal .dialog{display:flex;flex-direction:column;gap:0;padding:14px 14px 28px}
 }
 @media(max-width:520px){
  .hero h1{font-size:43px}
