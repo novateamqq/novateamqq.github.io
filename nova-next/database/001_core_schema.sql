@@ -170,6 +170,9 @@ create table if not exists public.nova_artifacts (
   is_public boolean not null default false,
   properties jsonb not null default '{}'::jsonb,
   visual_design jsonb not null default '{}'::jsonb,
+  animation_profile jsonb not null default '{}'::jsonb,
+  acquisition_rules jsonb not null default '{}'::jsonb,
+  assignment_rules jsonb not null default '{}'::jsonb,
   unknowns jsonb not null default '[]'::jsonb,
   legacy_source_id text,
   created_by uuid references auth.users(id) on delete set null,
@@ -731,7 +734,7 @@ with (security_invoker = true)
 as
 select
   artifact_id, name, artifact_type, origin_text, short_story, legend,
-  rarity, properties, visual_design, updated_at
+  rarity, properties, visual_design, animation_profile, updated_at
 from public.nova_artifacts
 where is_public = true and lifecycle_state = 'published';
 
@@ -827,7 +830,7 @@ grant select (rank_code, rank_name, is_active)
   on public.nova_ranks to anon, authenticated;
 grant select (member_id, rank_code, assigned_at, is_current)
   on public.nova_member_rank_history to anon, authenticated;
-grant select (artifact_id, name, artifact_type, origin_text, short_story, legend, rarity, properties, visual_design, updated_at, lifecycle_state, is_public)
+grant select (artifact_id, name, artifact_type, origin_text, short_story, legend, rarity, properties, visual_design, animation_profile, updated_at, lifecycle_state, is_public)
   on public.nova_artifacts to anon, authenticated;
 grant select (assignment_id, artifact_id, member_id, assignment_path, assignment_status, assigned_at)
   on public.nova_artifact_assignments to anon, authenticated;
