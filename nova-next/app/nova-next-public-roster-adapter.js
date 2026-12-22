@@ -158,6 +158,7 @@
     normalizePublicMembers,
     publicMembersToLegacyCsv,
     isRosterCsvUrl,
+    installUnavailableGuard,
     createProvider
   });
 });
