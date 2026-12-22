@@ -725,8 +725,7 @@ select
   m.member_code,
   n.nickname as current_nickname,
   aa.assignment_path,
-  aa.assigned_at,
-  aa.reason
+  aa.assigned_at
 from public.nova_artifact_assignments aa
 join public.nova_artifacts a on a.artifact_id = aa.artifact_id
 join public.nova_members m on m.member_id = aa.member_id
@@ -768,6 +767,7 @@ where is_public = true and lifecycle_state = 'published';
 
 -- Column-level grants keep private columns inaccessible to anonymous clients.
 -- Remove any default anonymous table grants before exposing safe projections.
+revoke all on sequence public.nova_member_code_seq from public, anon, authenticated;
 revoke all on table
   public.nova_members,
   public.nova_member_nicknames,
@@ -808,7 +808,7 @@ grant select (member_id, rank_code, assigned_at, is_current)
   on public.nova_member_rank_history to anon, authenticated;
 grant select (artifact_id, name, artifact_type, origin_text, short_story, legend, rarity, properties, visual_design, updated_at, lifecycle_state, is_public)
   on public.nova_artifacts to anon, authenticated;
-grant select (assignment_id, artifact_id, member_id, assignment_path, assignment_status, assigned_at, reason)
+grant select (assignment_id, artifact_id, member_id, assignment_path, assignment_status, assigned_at)
   on public.nova_artifact_assignments to anon, authenticated;
 grant select (event_id, event_key, title, description, event_type, lifecycle_state, is_hidden, starts_at, ends_at)
   on public.nova_events to anon, authenticated;
