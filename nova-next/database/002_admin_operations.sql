@@ -455,6 +455,9 @@ declare
   v_currency text;
   v_quantity numeric(18,3);
   v_recipient uuid;
+  v_contributor_nickname text;
+  v_recipient_nickname text;
+  v_rank_at_time text;
   v_after jsonb;
 begin
   if not public.nova_has_permission('contributions.manage') then
@@ -485,6 +488,27 @@ begin
   v_quantity := nullif(p_data->>'quantity','')::numeric;
   v_recipient := nullif(p_data->>'recipient_member_id','')::uuid;
 
+  if nullif(p_data->>'member_id','') is not null then
+    select n.nickname into v_contributor_nickname
+    from public.nova_member_nicknames n
+    where n.member_id = (p_data->>'member_id')::uuid and n.is_current = true
+    limit 1;
+    select r.rank_name into v_rank_at_time
+    from public.nova_member_rank_history h
+    join public.nova_ranks r on r.rank_code = h.rank_code
+    where h.member_id = (p_data->>'member_id')::uuid and h.is_current = true
+    limit 1;
+  end if;
+  if v_recipient is not null then
+    select n.nickname into v_recipient_nickname
+    from public.nova_member_nicknames n
+    where n.member_id = v_recipient and n.is_current = true
+    limit 1;
+    if v_recipient_nickname is null and nullif(p_data->>'recipient_nickname_snapshot','') is null then
+      raise exception 'Recipient member has no current nickname snapshot' using errcode = '22023';
+    end if;
+  end if;
+
   if v_destination in ('nova_budget','direct_to_player') and (v_amount is null or v_currency is null) then
     raise exception 'Financial contribution requires amount and currency' using errcode = '22023';
   end if;
@@ -505,13 +529,14 @@ begin
   values (
     nullif(p_data->>'member_id','')::uuid,
     v_category_key, v_category_label,
-    v_recipient, p_data->>'recipient_nickname_snapshot', v_destination,
+    v_recipient, coalesce(nullif(p_data->>'recipient_nickname_snapshot',''), v_recipient_nickname), v_destination,
     v_amount, v_currency, v_quantity, p_data->>'unit_label',
     coalesce(nullif(p_data->>'occurred_at','')::timestamptz, now()),
     p_data->>'description', v_status,
     case when v_status = 'confirmed' then auth.uid() else null end,
     case when v_status = 'confirmed' then now() else null end,
-    p_data->>'rank_at_time', p_data->>'legacy_nickname_snapshot', auth.uid()
+    coalesce(nullif(p_data->>'rank_at_time',''), v_rank_at_time),
+    coalesce(nullif(p_data->>'legacy_nickname_snapshot',''), v_contributor_nickname), auth.uid()
   )
   returning contribution_id into v_id;
 
