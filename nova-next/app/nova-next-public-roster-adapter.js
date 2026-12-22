@@ -6,16 +6,8 @@
   "use strict";
 
   const RANK_NAME_TO_NUMBER = new Map([
-    ["іскра", 1],
-    ["зірочка", 2],
-    ["комета", 3],
-    ["зірка", 4],
-    ["метеор", 5],
-    ["сузіря", 6],
-    ["супутник", 7],
-    ["планета", 8],
-    ["сонце", 9],
-    ["космос", 10]
+    ["іскра", 1], ["зірочка", 2], ["комета", 3], ["зірка", 4], ["метеор", 5],
+    ["сузіря", 6], ["супутник", 7], ["планета", 8], ["сонце", 9], ["космос", 10]
   ]);
 
   function rankNumber(member) {
@@ -25,7 +17,6 @@
       const number = Number(codeMatch[1]);
       if (number >= 1 && number <= 10) return number;
     }
-
     const name = String(member.rank_name || "").trim().toLocaleLowerCase("uk")
       .replace(/[\s'’ʼ-]/g, "");
     return RANK_NAME_TO_NUMBER.get(name) || 0;
@@ -36,19 +27,25 @@
     if (!rows) throw new Error("NOVA NEXT API повернув неправильний список учасників.");
     if (!rows.length) throw new Error("NOVA NEXT API не повернув жодного публічного учасника.");
 
-    const seen = new Set();
+    const seenNicks = new Set();
+    const seenCodes = new Set();
     return rows.map((member, index) => {
       if (!member || typeof member !== "object" || Array.isArray(member)) {
         throw new Error("Некоректний запис учасника №" + (index + 1) + ".");
       }
+      const memberCode = String(member.member_code || "").trim();
+      if (!memberCode) throw new Error("В учасника №" + (index + 1) + " немає постійного публічного коду.");
+      if (seenCodes.has(memberCode)) throw new Error("API повернув повторний код учасника: " + memberCode + ".");
+      seenCodes.add(memberCode);
+
       const nick = String(member.current_nickname || member.nickname || member.nick || "").trim();
       if (!nick) throw new Error("В учасника №" + (index + 1) + " немає поточного нікнейму.");
-      if (seen.has(nick)) throw new Error("API повернув повторний нікнейм: " + nick + ".");
-      seen.add(nick);
+      if (seenNicks.has(nick)) throw new Error("API повернув повторний нікнейм: " + nick + ".");
+      seenNicks.add(nick);
 
       const rank = rankNumber(member);
       if (!rank) throw new Error("Не вдалося визначити ранг учасника " + nick + ".");
-      return { nick, rank };
+      return { memberCode, nick, rank };
     });
   }
 
@@ -57,12 +54,15 @@
     return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
 
-  function publicMembersToLegacyCsv(input) {
-    const rows = normalizePublicMembers(input);
+  function normalizedRowsToCsv(rows) {
     return [
       ["Нік", "Поточний ранг"].map(csvCell).join(","),
       ...rows.map((member) => [member.nick, member.rank].map(csvCell).join(","))
     ].join("\r\n");
+  }
+
+  function publicMembersToLegacyCsv(input) {
+    return normalizedRowsToCsv(normalizePublicMembers(input));
   }
 
   function isRosterCsvUrl(value, baseUrl = "https://novateamqq.github.io/") {
@@ -98,9 +98,9 @@
       return Object.freeze({
         mode,
         isConfigured: false,
-        async loadRosterCsv() {
-          throw new Error("Режим NOVA NEXT API не ввімкнено.");
-        },
+        async loadRoster() { throw new Error("Режим NOVA NEXT API не ввімкнено."); },
+        async loadRosterCsv() { throw new Error("Режим NOVA NEXT API не ввімкнено."); },
+        async getMemberCode() { return null; },
         installFetch() {}
       });
     }
@@ -120,10 +120,10 @@
     });
 
     let cachedPromise = null;
-    async function loadRosterCsv() {
+    async function loadRoster() {
       if (!cachedPromise) {
         cachedPromise = dataClient.public.getMembers()
-          .then(publicMembersToLegacyCsv)
+          .then(normalizePublicMembers)
           .catch((error) => {
             cachedPromise = null;
             throw error;
@@ -131,21 +131,41 @@
       }
       return await cachedPromise;
     }
+    async function loadRosterCsv() {
+      return normalizedRowsToCsv(await loadRoster());
+    }
+    async function getMemberCode(nickname) {
+      const key = String(nickname || "").trim();
+      if (!key) return null;
+      const matches = (await loadRoster()).filter((member) => member.nick === key);
+      if (matches.length > 1) throw new Error("Знайдено неоднозначний нікнейм: " + key + ".");
+      return matches[0] ? matches[0].memberCode : null;
+    }
+    function installMemberCodeMap(target, rows) {
+      const map = Object.create(null);
+      for (const member of rows) map[member.nick] = member.memberCode;
+      target.NOVA_NEXT_PUBLIC_MEMBER_CODES = Object.freeze(map);
+    }
 
     return Object.freeze({
       mode,
       isConfigured: true,
+      loadRoster,
       loadRosterCsv,
+      getMemberCode,
       installFetch(target) {
         if (!target || typeof target.fetch !== "function") throw new Error("Браузерний fetch недоступний.");
         if (target.__novaNextRosterFetchInstalled) return;
         const originalFetch = target.fetch.bind(target);
         target.fetch = function (resource, init) {
           if (isRosterCsvUrl(resource, target.location && target.location.href)) {
-            return loadRosterCsv().then((csv) => new Response(csv, {
-              status: 200,
-              headers: { "Content-Type": "text/csv; charset=utf-8" }
-            }));
+            return loadRoster().then((rows) => {
+              installMemberCodeMap(target, rows);
+              return new Response(normalizedRowsToCsv(rows), {
+                status: 200,
+                headers: { "Content-Type": "text/csv; charset=utf-8" }
+              });
+            });
           }
           return originalFetch(resource, init);
         };

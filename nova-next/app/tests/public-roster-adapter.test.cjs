@@ -4,16 +4,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const adapter = require("../nova-next-public-roster-adapter.js");
 
-test("API member projection is normalized to the existing Galaxy rank numbers", () => {
+test("API member projection preserves stable codes while producing existing Galaxy rank numbers", () => {
   const rows = adapter.normalizePublicMembers({ data: [
-    { current_nickname: "Nova_A", rank_code: "01-iskra", rank_name: "Іскра" },
-    { current_nickname: "Nova_B", rank_code: "06-suzirya", rank_name: "Сузір'я" },
-    { current_nickname: "Nova_C", rank_code: "10-kosmos", rank_name: "Космос" }
+    { member_code: "NOVA-M-001", current_nickname: "Nova_A", rank_code: "01-iskra", rank_name: "Іскра" },
+    { member_code: "NOVA-M-006", current_nickname: "Nova_B", rank_code: "06-suzirya", rank_name: "Сузір'я" },
+    { member_code: "NOVA-M-010", current_nickname: "Nova_C", rank_code: "10-kosmos", rank_name: "Космос" }
   ] });
   assert.deepEqual(rows, [
-    { nick: "Nova_A", rank: 1 },
-    { nick: "Nova_B", rank: 6 },
-    { nick: "Nova_C", rank: 10 }
+    { memberCode: "NOVA-M-001", nick: "Nova_A", rank: 1 },
+    { memberCode: "NOVA-M-006", nick: "Nova_B", rank: 6 },
+    { memberCode: "NOVA-M-010", nick: "Nova_C", rank: 10 }
   ]);
 });
 
@@ -212,4 +212,40 @@ test("API mode fails closed if the adapter script itself is unavailable", async 
   const other = await window.fetch("https://example.com/image.png");
   assert.equal(await other.text(), "legacy-source");
   assert.equal(originalCalls.length, 1);
+});
+
+test("stable member codes are mandatory and unique in the public roster", () => {
+  assert.throws(() => adapter.normalizePublicMembers([
+    { current_nickname: "No_Code", rank_code: "01-iskra" }
+  ]), /немає постійного публічного коду/);
+  assert.throws(() => adapter.normalizePublicMembers([
+    { member_code: "NOVA-M-1", current_nickname: "One", rank_code: "01-iskra" },
+    { member_code: "NOVA-M-1", current_nickname: "Two", rank_code: "02-zirochka" }
+  ]), /повторний код учасника/);
+});
+
+test("provider exposes stable nickname-to-member-code resolution without changing Galaxy CSV shape", async () => {
+  let rosterCalls = 0;
+  const provider = adapter.createProvider({
+    mode: "api",
+    apiBaseUrl: "https://project.example/functions/v1/nova-api",
+    publicApiKey: "publishable-key"
+  }, {
+    configure() {},
+    public: {
+      async getMembers() {
+        rosterCalls++;
+        return { data: [
+          { member_code: "NOVA-M-001", current_nickname: "Nova_A", rank_code: "01-iskra" },
+          { member_code: "NOVA-M-006", current_nickname: "Nova_B", rank_code: "06-suzirya" }
+        ] };
+      }
+    }
+  });
+  const rows = await provider.loadRoster();
+  assert.equal(rows[0].memberCode, "NOVA-M-001");
+  assert.equal(await provider.getMemberCode("Nova_B"), "NOVA-M-006");
+  assert.equal(await provider.getMemberCode("Missing"), null);
+  assert.equal(rosterCalls, 1);
+  assert.equal(await provider.loadRosterCsv(), "Нік,Поточний ранг\r\nNova_A,1\r\nNova_B,6");
 });
