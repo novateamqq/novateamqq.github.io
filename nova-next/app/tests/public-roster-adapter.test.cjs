@@ -19,31 +19,31 @@ test("API member projection preserves stable codes while producing existing Gala
 
 test("rank names can be normalized if the stable rank code is not supplied", () => {
   const rows = adapter.normalizePublicMembers([
-    { current_nickname: "Nova_D", rank_name: "Сузір’я" },
-    { current_nickname: "Nova_E", rank_name: "Зірочка" }
+    { member_code: "NOVA-M-006", current_nickname: "Nova_D", rank_name: "Сузір’я" },
+    { member_code: "NOVA-M-002", current_nickname: "Nova_E", rank_name: "Зірочка" }
   ]);
   assert.deepEqual(rows, [
-    { nick: "Nova_D", rank: 6 },
-    { nick: "Nova_E", rank: 2 }
+    { memberCode: "NOVA-M-006", nick: "Nova_D", rank: 6 },
+    { memberCode: "NOVA-M-002", nick: "Nova_E", rank: 2 }
   ]);
 });
 
 test("the adapter refuses incomplete, duplicated, or unknown public roster rows", () => {
   assert.throws(() => adapter.normalizePublicMembers({ data: [] }), /жодного публічного учасника/);
-  assert.throws(() => adapter.normalizePublicMembers([{ rank_code: "01-iskra" }]), /немає поточного нікнейму/);
+  assert.throws(() => adapter.normalizePublicMembers([{ member_code: "NOVA-M-1", rank_code: "01-iskra" }]), /немає поточного нікнейму/);
   assert.throws(() => adapter.normalizePublicMembers([
-    { current_nickname: "Same", rank_code: "01-iskra" },
-    { current_nickname: "Same", rank_code: "02-zirochka" }
+    { member_code: "NOVA-M-1", current_nickname: "Same", rank_code: "01-iskra" },
+    { member_code: "NOVA-M-2", current_nickname: "Same", rank_code: "02-zirochka" }
   ]), /повторний нікнейм/);
   assert.throws(() => adapter.normalizePublicMembers([
-    { current_nickname: "No_Rank", rank_name: "Без рангу" }
+    { member_code: "NOVA-M-3", current_nickname: "No_Rank", rank_name: "Без рангу" }
   ]), /Не вдалося визначити ранг/);
 });
 
 test("CSV output escapes commas, quotes and newlines in nicknames", () => {
   const csv = adapter.publicMembersToLegacyCsv([
-    { current_nickname: 'Nova, "North"', rank_code: "03-kometa" },
-    { current_nickname: "Nova_E", rank_code: "06-suzirya" }
+    { member_code: "NOVA-M-3", current_nickname: 'Nova, "North"', rank_code: "03-kometa" },
+    { member_code: "NOVA-M-6", current_nickname: "Nova_E", rank_code: "06-suzirya" }
   ]);
   assert.equal(csv, 'Нік,Поточний ранг\r\n"Nova, ""North""",3\r\nNova_E,6');
 });
@@ -103,8 +103,8 @@ test("API mode intercepts only the roster CSV request and returns the database r
       async getMembers() {
         apiCalls++;
         return { data: [
-          { current_nickname: "Astra", rank_code: "01-iskra" },
-          { current_nickname: "Orion", rank_code: "06-suzirya" }
+          { member_code: "NOVA-M-1", current_nickname: "Astra", rank_code: "01-iskra" },
+          { member_code: "NOVA-M-6", current_nickname: "Orion", rank_code: "06-suzirya" }
         ] };
       }
     }
