@@ -732,7 +732,6 @@ create or replace view public.nova_public_members
 with (security_invoker = true)
 as
 select
-  m.member_id,
   m.member_code,
   n.nickname as current_nickname,
   m.status,
@@ -766,11 +765,17 @@ select
   aa.assignment_id,
   aa.artifact_id,
   a.name as artifact_name,
-  aa.member_id,
   m.member_code,
   n.nickname as current_nickname,
   aa.assignment_path,
-  aa.assigned_at
+  aa.assigned_at,
+  a.artifact_type,
+  a.origin_text,
+  a.short_story,
+  a.legend,
+  a.rarity,
+  a.visual_design,
+  a.animation_profile
 from public.nova_artifact_assignments aa
 join public.nova_artifacts a on a.artifact_id = aa.artifact_id
 join public.nova_members m on m.member_id = aa.member_id
@@ -784,19 +789,59 @@ create or replace view public.nova_public_contributions
 with (security_invoker = true)
 as
 select
-  contribution_id,
-  category_label_snapshot,
-  destination,
-  amount,
-  currency_code,
-  quantity,
-  unit_label,
-  occurred_at,
-  description,
-  rank_at_time,
-  legacy_nickname_snapshot
-from public.nova_contributions
-where status = 'confirmed' and is_hall_visible = true;
+  c.contribution_id,
+  m.member_code as contributor_member_code,
+  n.nickname as current_contributor_nickname,
+  c.category_label_snapshot,
+  c.destination,
+  c.amount,
+  c.currency_code,
+  c.quantity,
+  c.unit_label,
+  c.occurred_at,
+  c.description,
+  c.rank_at_time,
+  c.legacy_nickname_snapshot
+from public.nova_contributions c
+left join public.nova_members m on m.member_id = c.member_id
+  and m.is_public = true and m.status = 'active'
+left join public.nova_member_nicknames n on n.member_id = c.member_id and n.is_current = true
+where c.status = 'confirmed' and c.is_hall_visible = true
+  and (c.member_id is null or m.member_id is not null);
+
+create or replace view public.nova_public_rank_history
+with (security_invoker = true)
+as
+select
+  m.member_code,
+  h.rank_code,
+  r.rank_name,
+  r.sort_order,
+  h.assigned_at,
+  h.valid_until,
+  h.is_current,
+  h.decision_type
+from public.nova_member_rank_history h
+join public.nova_members m on m.member_id = h.member_id
+join public.nova_ranks r on r.rank_code = h.rank_code
+where m.is_public = true and m.status = 'active';
+
+create or replace view public.nova_public_member_awards
+with (security_invoker = true)
+as
+select
+  m.member_code,
+  a.award_id,
+  a.name as award_name,
+  a.description,
+  a.award_kind,
+  ma.granted_at
+from public.nova_member_awards ma
+join public.nova_members m on m.member_id = ma.member_id
+join public.nova_awards a on a.award_id = ma.award_id
+where ma.status = 'active'
+  and m.is_public = true and m.status = 'active'
+  and a.is_public = true;
 
 create or replace view public.nova_public_events
 with (security_invoker = true)
@@ -859,13 +904,22 @@ grant usage on schema public to anon, authenticated;
 grant select on public.nova_public_members, public.nova_public_artifacts,
   public.nova_public_artifact_assignments, public.nova_public_events,
   public.nova_public_budget_summary, public.nova_public_journal,
-  public.nova_public_contributions
+  public.nova_public_contributions, public.nova_public_rank_history,
+  public.nova_public_member_awards
   to anon, authenticated;
 
 grant select (member_id, member_code, status, joined_at, public_bio, is_public)
   on public.nova_members to anon, authenticated;
 grant select (member_id, nickname, is_current)
   on public.nova_member_nicknames to anon, authenticated;
+grant select (member_id, rank_code, assigned_at, valid_until, is_current, decision_type)
+  on public.nova_member_rank_history to anon, authenticated;
+grant select (rank_code, rank_name, sort_order, is_active)
+  on public.nova_ranks to anon, authenticated;
+grant select (member_id, award_id, granted_at, status)
+  on public.nova_member_awards to anon, authenticated;
+grant select (award_id, name, description, award_kind, is_public)
+  on public.nova_awards to anon, authenticated;
 grant select (rank_code, rank_name, is_active)
   on public.nova_ranks to anon, authenticated;
 grant select (member_id, rank_code, assigned_at, is_current)
