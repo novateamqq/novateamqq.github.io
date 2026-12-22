@@ -1,0 +1,6 @@
+[functions.nova-api]
+# This function serves anonymous public-read endpoints as well as admin endpoints.
+# Admin requests are manually authenticated with Supabase Auth and authorized via
+# nova_has_permission(), while all database queries use the caller-scoped anon client
+# and are additionally constrained by RLS. Never add a service-role/secret client here.
+verify_jwt = false
