@@ -143,6 +143,7 @@ create table if not exists public.nova_contributions (
   description text,
   status text not null default 'pending'
     check (status in ('pending', 'confirmed', 'cancelled')),
+  is_hall_visible boolean not null default true,
   confirmed_by uuid references auth.users(id) on delete set null,
   confirmed_at timestamptz,
   rank_at_time text,
@@ -527,6 +528,11 @@ for all to authenticated
 using (public.nova_has_permission('contributions.manage'))
 with check (public.nova_has_permission('contributions.manage'));
 
+drop policy if exists nova_contributions_hall_read on public.nova_contributions;
+create policy nova_contributions_hall_read on public.nova_contributions
+for select to anon, authenticated
+using (status = 'confirmed' and is_hall_visible = true);
+
 drop policy if exists nova_contributions_admin_manage on public.nova_contributions;
 create policy nova_contributions_admin_manage on public.nova_contributions
 for all to authenticated
@@ -774,6 +780,25 @@ where aa.assignment_status = 'active'
   and a.is_public = true and a.lifecycle_state = 'published'
   and m.is_public = true and m.status = 'active';
 
+create or replace view public.nova_public_contributions
+with (security_invoker = true)
+as
+select
+  contribution_id,
+  member_id,
+  category_label_snapshot,
+  destination,
+  amount,
+  currency_code,
+  quantity,
+  unit_label,
+  occurred_at,
+  description,
+  rank_at_time,
+  legacy_nickname_snapshot
+from public.nova_contributions
+where status = 'confirmed' and is_hall_visible = true;
+
 create or replace view public.nova_public_events
 with (security_invoker = true)
 as
@@ -834,7 +859,8 @@ from public, anon;
 grant usage on schema public to anon, authenticated;
 grant select on public.nova_public_members, public.nova_public_artifacts,
   public.nova_public_artifact_assignments, public.nova_public_events,
-  public.nova_public_budget_summary, public.nova_public_journal
+  public.nova_public_budget_summary, public.nova_public_journal,
+  public.nova_public_contributions
   to anon, authenticated;
 
 grant select (member_id, member_code, status, joined_at, public_bio, is_public)
@@ -854,6 +880,8 @@ grant select (event_id, event_key, title, description, event_type, lifecycle_sta
 grant select (award_id, is_public) on public.nova_awards to anon, authenticated;
 grant select (entry_type, amount, currency_code, is_public, status)
   on public.nova_budget_entries to anon, authenticated;
+grant select (contribution_id, member_id, category_label_snapshot, destination, amount, currency_code, quantity, unit_label, occurred_at, description, rank_at_time, legacy_nickname_snapshot, status, is_hall_visible)
+  on public.nova_contributions to anon, authenticated;
 grant select (journal_entry_id, slug, title, excerpt, body_markdown, lifecycle_state, is_public, published_at, sort_order)
   on public.nova_journal_entries to anon, authenticated;
 
