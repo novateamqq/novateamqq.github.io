@@ -161,7 +161,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   async function loadRanks() {
-    if (!state.permissions.members) return;
+    if (!state.permissions.ranks) return;
     state.ranks = payload(await call(() => state.api.admin.getRanks())) || [];
   }
 
