@@ -173,6 +173,7 @@ async function adminRoute(
 
     const permissions = {
       members: await can("members.manage"),
+      ranks: await can("ranks.manage"),
       artifacts: await can("artifacts.manage"),
       contributions: await can("contributions.manage"),
       events: await can("events.manage"),
@@ -251,8 +252,12 @@ async function adminRoute(
 
     const rawBody = await req.json().catch(() => ({}));
     const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {};
+    const canReadRanks = await supabase.rpc("nova_has_permission", { permission_key: "ranks.manage" });
+    const rankJoin = !canReadRanks.error && canReadRanks.data === true
+      ? ",nova_member_rank_history(rank_code,is_current,assigned_at,reason)"
+      : "";
     let query = supabase.from("nova_members")
-      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,is_current,valid_from),nova_member_rank_history(rank_code,is_current,assigned_at,reason)")
+      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,is_current,valid_from)" + rankJoin)
       .order("member_code", { ascending: true }).limit(500);
 
     if (body.status) query = query.eq("status", String(body.status));
@@ -306,8 +311,12 @@ async function adminRoute(
     const auth = await requirePermission(supabase, token, "members.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
     const memberId = decodeURIComponent(adminMemberMatch[1]);
+    const canReadRanks = await supabase.rpc("nova_has_permission", { permission_key: "ranks.manage" });
+    const rankJoin = !canReadRanks.error && canReadRanks.data === true
+      ? ",nova_member_rank_history(rank_code,assigned_at,valid_until,is_current,decision_type,reason,rank_at_source)"
+      : "";
     const result = await supabase.from("nova_members")
-      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,valid_from,valid_until,is_current),nova_member_rank_history(rank_code,assigned_at,valid_until,is_current,decision_type,reason,rank_at_source)")
+      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,valid_from,valid_until,is_current)" + rankJoin)
       .eq("member_id", memberId)
       .maybeSingle();
     if (result.error) return json({ error: "Не вдалося завантажити досьє учасника." }, 500, origin);
