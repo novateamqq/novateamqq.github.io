@@ -1,0 +1,205 @@
+{
+  "project": "NOVA NEXT",
+  "mode": "isolated-rebuild",
+  "baseline": {
+    "repository": "novateamqq/novateamqq.github.io",
+    "commit": "398ca8424911eca040a7ae19abe3c2fcdc2647d4",
+    "branchCreated": "nova-next/rebuild-base-2026-12-22",
+    "fileCount": 57
+  },
+  "rules": {
+    "visualParity": "exact",
+    "preserveUrls": true,
+    "preserveNavigationOrder": true,
+    "preserveAnchors": true,
+    "preserveResponsiveBehavior": true,
+    "preserveAllExistingFeatures": true,
+    "publicNavigationChangesAllowed": false,
+    "adminInPublicNavigation": false,
+    "productionChangesAllowed": false
+  },
+  "publicNavigation": [
+    {
+      "label": "Про NOVA",
+      "url": "/#about"
+    },
+    {
+      "label": "Кодекс",
+      "url": "/kodeks.html"
+    },
+    {
+      "label": "Ранги",
+      "url": "/#ranks"
+    },
+    {
+      "label": "Галактика",
+      "url": "/galaxy-map.html"
+    },
+    {
+      "label": "Алея слави NOVA",
+      "url": "/hall-of-fame.html"
+    },
+    {
+      "label": "Бюджет NOVA",
+      "url": "/budget.html"
+    },
+    {
+      "label": "Журнал змін",
+      "url": "/updates.html"
+    },
+    {
+      "label": "Музика",
+      "url": "https://naumqq.github.io/"
+    },
+    {
+      "label": "На зв'язок ↗",
+      "url": "/#contact"
+    }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "path": "index.html",
+      "anchors": [
+        "home",
+        "about",
+        "values",
+        "achievements",
+        "expedition-promo",
+        "ranks",
+        "galaxy",
+        "crew",
+        "contact"
+      ]
+    },
+    {
+      "id": "code",
+      "path": "kodeks.html"
+    },
+    {
+      "id": "galaxy",
+      "path": "galaxy-map.html"
+    },
+    {
+      "id": "hall-of-fame",
+      "path": "hall-of-fame.html",
+      "access": "legacy client-side gate; not confidential-data security"
+    },
+    {
+      "id": "budget",
+      "path": "budget.html"
+    },
+    {
+      "id": "updates",
+      "path": "updates.html"
+    },
+    {
+      "id": "rank-01",
+      "path": "ranks/01-iskra.html"
+    },
+    {
+      "id": "rank-02",
+      "path": "ranks/02-zirochka.html"
+    },
+    {
+      "id": "rank-03",
+      "path": "ranks/03-kometa.html"
+    },
+    {
+      "id": "rank-04",
+      "path": "ranks/04-zirka.html"
+    },
+    {
+      "id": "rank-05",
+      "path": "ranks/05-meteor.html"
+    },
+    {
+      "id": "rank-06",
+      "path": "ranks/06-suzirya.html"
+    },
+    {
+      "id": "rank-07",
+      "path": "ranks/07-suputnyk.html"
+    },
+    {
+      "id": "rank-08",
+      "path": "ranks/08-planeta.html"
+    },
+    {
+      "id": "rank-09",
+      "path": "ranks/09-sonce.html"
+    },
+    {
+      "id": "rank-10",
+      "path": "ranks/10-kosmos.html"
+    },
+    {
+      "id": "expedition-001",
+      "path": "expedition-001.html",
+      "visibility": "not in public navigation"
+    },
+    {
+      "id": "expedition-002",
+      "path": "expedition-002.html",
+      "visibility": "hidden/secret; not in public navigation"
+    },
+    {
+      "id": "dossier-prototype",
+      "path": "dossier-prototype.html",
+      "visibility": "prototype/reference; inspect before exposing"
+    }
+  ],
+  "criticalModules": [
+    "style.css",
+    "script.js",
+    "nova-nav.css",
+    "nova-nav.js",
+    "hall-of-fame.css",
+    "hall-of-fame.js",
+    "artifact-data.js",
+    "artifact-assignments.js",
+    "artifact-engine.js",
+    "nova-csv.js",
+    "contributions-data.js",
+    "budget.css",
+    "budget.js",
+    "ranks/rank-registry.css",
+    "ranks/rank-registry.js",
+    "expedition-001.css",
+    "expedition-001.js",
+    "expedition-002.css",
+    "expedition-002.js",
+    "expedition-music.js",
+    "expedition-signal.js"
+  ],
+  "sourceData": {
+    "contributionsCsv": "Google Sheets published CSV gid=0",
+    "rosterCsv": "Google Sheets published CSV gid=1208070091",
+    "intendedFutureSource": "Supabase/PostgreSQL through server-side API",
+    "sheetsRoleAfterMigration": "controlled import/export only"
+  },
+  "artifactBaseline": {
+    "catalogCount": 36,
+    "assignedLegacyNicknames": 35,
+    "uniqueAssignedArtifactIds": 35,
+    "unassignedInLegacySnapshot": [
+      "AR-28"
+    ],
+    "expandability": "unlimited",
+    "rarityDistribution": "deferred",
+    "mobileIdentityRule": "reduce rendering cost without losing each artifact's silhouette, palette, symbolism, or signature motion"
+  },
+  "acceptance": {
+    "visualComparisonRequired": [
+      "desktop",
+      "tablet",
+      "mobile"
+    ],
+    "functionalRegressionRequired": true,
+    "routeAndAnchorCheckRequired": true,
+    "dataParityCheckRequired": true,
+    "importDryRunRequired": true,
+    "adminAuthorizationTestRequired": true,
+    "noProductionDeploymentWithoutApproval": true
+  }
+}
