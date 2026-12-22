@@ -102,11 +102,21 @@ async function requirePermission(
   return { ok: true, userId: userData.user.id };
 }
 
+type PublicRouteResult = {
+  data: unknown;
+  error: { message: string } | null;
+  page?: {
+    limit: number;
+    hasMore: boolean;
+    nextCursor: number | null;
+  };
+};
+
 async function publicRoute(
   supabase: ReturnType<typeof createUserScopedClient>,
   route: string,
   searchParams: URLSearchParams,
-) {
+): Promise<PublicRouteResult | null> {
   if (route === "/public/members") {
     return await supabase.from("nova_public_members")
       .select("*").order("member_code", { ascending: true }).limit(1000);
