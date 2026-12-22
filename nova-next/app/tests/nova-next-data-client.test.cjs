@@ -130,6 +130,19 @@ test("admin artifact search sends page size and cursor", async () => {
   assert.equal(calls[0].options.headers.Authorization, "Bearer admin-user-jwt");
 });
 
+test("Hall of Fame contribution feed uses a separate public projection", async () => {
+  const { api, calls } = makeClient();
+  api.configure({
+    apiBaseUrl: "https://example.supabase.co/functions/v1/nova-api",
+    publicApiKey: "sb_publishable_test"
+  });
+
+  await api.public.getHallContributionsPage({ limit: 200, offset: 200 });
+
+  assert.ok(calls[0].url.endsWith("/public/hall-contributions?limit=200&offset=200"));
+  assert.equal(calls[0].options.headers.Authorization, undefined);
+});
+
 test("anonymous admin calls do not impersonate a logged-in user", async () => {
   const { api, calls } = makeClient();
   api.configure({
