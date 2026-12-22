@@ -271,7 +271,7 @@ begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' then
     raise exception 'Artifact data must be a JSON object' using errcode = '22023';
   end if;
-  if (p_data - array['artifact_id','name','artifact_type','origin_text','short_story','legend','rarity','lifecycle_state','is_public','properties','visual_design','unknowns']) <> '{}'::jsonb then
+  if (p_data - array['artifact_id','name','artifact_type','origin_text','short_story','legend','rarity','lifecycle_state','is_public','properties','visual_design','animation_profile','acquisition_rules','assignment_rules','unknowns']) <> '{}'::jsonb then
     raise exception 'Artifact contains unsupported fields' using errcode = '22023';
   end if;
 
@@ -286,8 +286,8 @@ begin
 
   insert into public.nova_artifacts (
     artifact_id, name, artifact_type, origin_text, short_story, legend,
-    rarity, lifecycle_state, is_public, properties, visual_design, unknowns,
-    created_by, updated_by
+    rarity, lifecycle_state, is_public, properties, visual_design, animation_profile,
+    acquisition_rules, assignment_rules, unknowns, created_by, updated_by
   )
   values (
     v_id, v_name, p_data->>'artifact_type', p_data->>'origin_text',
@@ -296,6 +296,9 @@ begin
     coalesce((p_data->>'is_public')::boolean, false),
     coalesce(p_data->'properties', '{}'::jsonb),
     coalesce(p_data->'visual_design', '{}'::jsonb),
+    coalesce(p_data->'animation_profile', '{}'::jsonb),
+    coalesce(p_data->'acquisition_rules', '{}'::jsonb),
+    coalesce(p_data->'assignment_rules', '{}'::jsonb),
     coalesce(p_data->'unknowns', '[]'::jsonb),
     auth.uid(), auth.uid()
   )
@@ -334,7 +337,7 @@ begin
   if p_patch is null or jsonb_typeof(p_patch) <> 'object' or p_patch = '{}'::jsonb then
     raise exception 'A non-empty JSON object is required' using errcode = '22023';
   end if;
-  if (p_patch - array['name','artifact_type','origin_text','short_story','legend','rarity','lifecycle_state','is_public','properties','visual_design','unknowns']) <> '{}'::jsonb then
+  if (p_patch - array['name','artifact_type','origin_text','short_story','legend','rarity','lifecycle_state','is_public','properties','visual_design','animation_profile','acquisition_rules','assignment_rules','unknowns']) <> '{}'::jsonb then
     raise exception 'Patch contains unsupported fields' using errcode = '22023';
   end if;
 
@@ -368,6 +371,9 @@ begin
     is_public = case when p_patch ? 'is_public' then (p_patch->>'is_public')::boolean else a.is_public end,
     properties = case when p_patch ? 'properties' then p_patch->'properties' else a.properties end,
     visual_design = case when p_patch ? 'visual_design' then p_patch->'visual_design' else a.visual_design end,
+    animation_profile = case when p_patch ? 'animation_profile' then p_patch->'animation_profile' else a.animation_profile end,
+    acquisition_rules = case when p_patch ? 'acquisition_rules' then p_patch->'acquisition_rules' else a.acquisition_rules end,
+    assignment_rules = case when p_patch ? 'assignment_rules' then p_patch->'assignment_rules' else a.assignment_rules end,
     unknowns = case when p_patch ? 'unknowns' then p_patch->'unknowns' else a.unknowns end,
     updated_by = auth.uid(),
     updated_at = now()
