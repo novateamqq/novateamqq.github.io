@@ -186,8 +186,6 @@ async function publicRoute(
       .order("occurred_at", { ascending: false })
       .order("contribution_id", { ascending: false })
       .range(offset, offset + limit);
-    const memberId = searchParams.get("memberId");
-    if (memberId) query = query.eq("member_id", memberId);
     const result = await query;
     if (result.error) return result;
     const rows = result.data || [];
