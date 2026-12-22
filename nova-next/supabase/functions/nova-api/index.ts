@@ -174,6 +174,37 @@ async function publicRoute(
       .select("*").order("starts_at", { ascending: true }).limit(500);
   }
 
+  if (route === "/public/hall-contributions") {
+    const requestedLimit = Number(searchParams.get("limit") || 200);
+    const limit = Number.isFinite(requestedLimit)
+      ? Math.min(200, Math.max(1, Math.trunc(requestedLimit)))
+      : 200;
+    const requestedOffset = Number(searchParams.get("offset") || 0);
+    const offset = Number.isFinite(requestedOffset) ? Math.max(0, Math.trunc(requestedOffset)) : 0;
+    let query = supabase.from("nova_public_contributions")
+      .select("*")
+      .order("occurred_at", { ascending: false })
+      .order("contribution_id", { ascending: false })
+      .range(offset, offset + limit);
+    const memberId = searchParams.get("memberId");
+    if (memberId) query = query.eq("member_id", memberId);
+    const result = await query;
+    if (result.error) return result;
+    const rows = result.data || [];
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    return {
+      data: pageRows,
+      error: null,
+      page: {
+        limit,
+        offset,
+        hasMore,
+        nextOffset: hasMore ? offset + limit : null
+      }
+    };
+  }
+
   if (route === "/public/budget-summary") {
     return await supabase.from("nova_public_budget_summary").select("*");
   }
