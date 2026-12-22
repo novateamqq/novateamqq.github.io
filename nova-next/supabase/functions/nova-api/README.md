@@ -18,7 +18,7 @@ Public reads use explicit safe views. The individual contributions table is not 
 - Dashboard counts, filtered by current permissions.
 - Member search and member dossier.
 - Rank list (separate rank permission).
-- Artifact search and artifact dossier, including versions and assignments.
+- Artifact search and artifact dossier, including versions and assignments. Catalogue search uses stable `catalog_order` cursors and does not impose a total catalogue limit.
 - Contribution categories and contribution search.
 - Administrator list (read only).
 
