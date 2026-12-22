@@ -64,8 +64,8 @@
     const token = config.getAccessToken ? await config.getAccessToken() : null;
     const headers = { "Accept": "application/json", "X-NOVA-NEXT-Client": VERSION };
     if (config.publicApiKey) headers.apikey = config.publicApiKey;
+    // API keys belong in apikey. Authorization is reserved for a real user JWT.
     if (token) headers.Authorization = "Bearer " + token;
-    else if (config.publicApiKey) headers.Authorization = "Bearer " + config.publicApiKey;
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (options.requestId) headers["X-Request-Id"] = String(options.requestId);
 
