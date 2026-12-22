@@ -11,3 +11,7 @@ This folder is the byte-for-byte copy of all 57 files from the approved legacy b
 - Its relative page paths and filenames are kept so the site can later be promoted to the root without redesigning routes.
 
 Before any deployment, compare the rendered pages against the legacy reference on desktop, tablet, and mobile.
+
+## Public roster data bridge
+
+`galaxy-map.html` now loads an optional data bridge. In `mode: "legacy"` it makes no changes to data loading. In `mode: "api"`, it requests public members from the NOVA NEXT API and converts only the roster into the exact CSV format that the existing Galaxy renderer already consumes. The old layout, map drawing, navigation, and interactions are untouched. API failures are not silently replaced with live CSV data; the existing visible warning/fallback handler reports the issue.
