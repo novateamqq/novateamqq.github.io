@@ -376,6 +376,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   async function selectArtifact(artifactId) {
+    if (state.permissions.members && !state.members.length) {
+      try { state.members = payload(await state.api.admin.getMembers({})) || []; } catch { /* member picker remains unavailable */ }
+    }
     state.selectedArtifact = payload(await call(() => state.api.admin.getArtifact(artifactId)));
     renderArtifacts();
     renderArtifactDetail();
@@ -391,6 +394,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       $("artifactDetail").innerHTML = '<div class="empty large">Оберіть артефакт або створіть чернетку.</div>';
       return;
     }
+    const assignmentForm = state.permissions.members
+      ? '<div class="divider"></div><div class="panel-title">Призначити учаснику</div>' +
+        '<form id="artifactAssignForm"><div class="form-grid">' +
+        '<div class="form-field"><label for="artifactAssignMember">Учасник</label><select id="artifactAssignMember">' +
+        state.members.map((m) => '<option value="' + esc(m.member_id) + '">' + esc(currentNickname(m)) + ' · ' + esc(m.member_code) + '</option>').join("") +
+        '</select></div><div class="form-field"><label for="artifactAssignPath">Шлях призначення</label><select id="artifactAssignPath">' +
+        '<option value="individual">Індивідуальний</option><option value="shared">Спільний</option><option value="special">Особливе рішення</option></select></div>' +
+        field("Підстава призначення", "artifactAssignReason", "", "text", false, "Умова або рішення адміністратора") +
+        '</div><div class="form-actions"><button class="button" type="submit">Призначити артефакт</button></div></form>'
+      : '<div class="divider"></div><div class="muted">Для призначення також потрібен дозвіл на перегляд учасників.</div>';
     $("artifactDetail").innerHTML =
       '<div class="detail-head"><div><div class="eyebrow">' + esc(a.artifact_id) +
       '</div><h2>' + esc(a.name) + '</h2><small>' + esc(a.lifecycle_state) + '</small></div>' +
@@ -409,7 +422,28 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         '</strong><small>' + esc(x.change_reason || "Без пояснення") + '</small></span>' +
         '<span class="record-code">' + esc((x.changed_at || "").slice(0, 10)) + '</span></div>'
       ).join("") + '</div>';
+    $("artifactDetail").insertAdjacentHTML("beforeend", assignmentForm);
     $("artifactEditForm").addEventListener("submit", saveArtifact);
+    if ($("artifactAssignForm")) $("artifactAssignForm").addEventListener("submit", assignSelectedArtifact);
+  }
+
+  async function assignSelectedArtifact(event) {
+    event.preventDefault();
+    const artifact = state.selectedArtifact;
+    const memberId = $("artifactAssignMember").value;
+    const reason = $("artifactAssignReason").value.trim();
+    if (!memberId || !reason) return showGlobal("Оберіть учасника та вкажіть підставу.", "error");
+    const member = state.members.find((item) => item.member_id === memberId);
+    try {
+      await call(() => state.api.admin.assignArtifact(artifact.artifact_id, {
+        memberId,
+        assignmentPath: $("artifactAssignPath").value,
+        reason,
+        legacyNicknameSnapshot: member ? currentNickname(member) : null
+      }));
+      showGlobal("Артефакт призначено. Запис додано до історії.", "success");
+      await selectArtifact(artifact.artifact_id);
+    } catch (error) { showGlobal(error.message, "error"); }
   }
 
   function artifactFormMarkup(a, create) {
