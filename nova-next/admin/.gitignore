@@ -1,0 +1,2 @@
+# Local Supabase configuration — never commit keys or URLs
+config.local.js
