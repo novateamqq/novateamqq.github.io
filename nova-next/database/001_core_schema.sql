@@ -795,7 +795,7 @@ revoke all on table
   public.nova_admin_users,
   public.nova_audit_log,
   public.nova_journal_entries
-from anon;
+from public, anon;
 
 grant usage on schema public to anon, authenticated;
 grant select on public.nova_public_members, public.nova_public_artifacts,
