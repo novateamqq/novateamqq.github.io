@@ -67,4 +67,17 @@ test("the working NOVA NEXT site preserves the 57-file legacy baseline except ex
       "Working copy differs from the frozen baseline: " + item.path
     );
   }
+
+
+test("the working Hall of Fame view script preserves all original bytes", () => {
+  const item = baseline.files.find((file) => file.path === "hall-of-fame.js");
+  assert.ok(item, "Hall of Fame JS is missing from the baseline manifest");
+  const actual = execFileSync(
+    "git",
+    ["hash-object", path.join(root, "nova-next/site/hall-of-fame.js")],
+    { cwd: root, encoding: "utf8" }
+  ).trim();
+  assert.equal(actual, item.blobSha, "The original Hall of Fame script was modified");
+});
+
 });

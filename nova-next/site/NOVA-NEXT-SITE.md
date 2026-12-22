@@ -23,3 +23,7 @@ The working copy of `hall-of-fame.html` loads the new public data client, dossie
 ## Hall of Fame dossier bridge
 
 The isolated `hall-of-fame.html` loads the public member dossier model and stable-code resolver, but the new dossier mode is disabled by default (`dossierMode: "legacy"`). When explicitly configured for the test backend, the modal can refresh its existing tabs from the public dossier endpoint by stable member code. The current top-10/list contribution pipeline is not switched by this flag; it remains a separate migration task because monetary amounts, currencies, quantities, and non-monetary records must not be mixed.
+
+## Hall of Fame dossier bridge
+
+The isolated Hall of Fame page loads the new public dossier modules, but the default `dossierMode` is `legacy`. When explicitly set to `api`, a separate bridge listens for the existing modal to open and refreshes its existing tabs from the new public dossier. The original `hall-of-fame.js` is preserved byte-for-byte. The list and top-10 contribution source remain a separate migration task because currencies, quantities, and non-monetary records must not be merged.
