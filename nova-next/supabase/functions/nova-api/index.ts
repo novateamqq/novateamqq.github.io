@@ -390,7 +390,7 @@ async function adminRoute(
     if (cursor > 0) query = query.gt("catalog_order", cursor);
     if (body.lifecycleState) query = query.eq("lifecycle_state", String(body.lifecycleState));
     if (body.query) {
-      const term = String(body.query).trim().slice(0, 100).replace(/[^\\p{L}\\p{N}\\s_-]/gu, " ").trim();
+      const term = String(body.query).trim().slice(0, 100).replace(/[^A-Za-z0-9А-Яа-яІіЇїЄєҐґ _-]/g, " ").trim();
       if (term) query = query.or("name.ilike.%"+term+"%,artifact_id.ilike.%"+term+"%");
     }
     const result = await query;
