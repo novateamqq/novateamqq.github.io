@@ -144,7 +144,8 @@ test("the browser data client rejects service-role keys by design", () => {
   assert.match(source, /SERVICE_ROLE_KEY_REJECTED/);
   assert.match(source, /serviceRoleKey/);
   assert.match(source, /getAccessToken/);
- 
+});
+
 test("the NOVA NEXT legacy seed package preserves all original artifact text and assignments", () => {
   const seed = JSON.parse(read("nova-next/seeds/legacy-artifact-catalog.json"));
   const sourceArtifacts = readJsonAssignment(read("artifact-data.js"), "NOVA_ARTIFACTS");
