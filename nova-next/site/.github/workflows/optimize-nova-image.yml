@@ -1,0 +1,40 @@
+name: Optimize NOVA hero PNG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/optimize-nova-image.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install oxipng
+        uses: taiki-e/install-action@v2
+        with:
+          tool: oxipng
+
+      - name: Losslessly optimize hero image
+        run: oxipng -o 4 --strip safe assets/nova-sunrise-world.png
+
+      - name: Commit optimized image
+        run: |
+          if git diff --quiet -- assets/nova-sunrise-world.png; then
+            echo "PNG is already optimized; no changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/nova-sunrise-world.png
+          git commit -m "Optimize NOVA sunrise hero image"
+          git push

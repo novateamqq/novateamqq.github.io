@@ -1,0 +1,45 @@
+/* Shared NOVA site header — one navigation system across all primary pages. */
+.nova-site-header{position:sticky;top:0;z-index:1000;width:100%;min-height:78px;padding:10px clamp(16px,3vw,52px);display:flex;align-items:center;gap:22px;border-bottom:1px solid rgba(255,205,98,.2);background:#061321;backdrop-filter:blur(14px);font-family:'Exo 2',Arial,sans-serif;color:#edf2f7}
+.nova-site-brand{display:flex;align-items:center;gap:12px;flex:0 0 auto;color:inherit;text-decoration:none}
+.nova-site-brand img{display:block;width:36px;height:36px;flex:none;border-radius:8px;object-fit:cover}
+.nova-site-brand-name{font-size:15px;font-weight:800;letter-spacing:4px;white-space:nowrap}
+.nova-site-brand-name small{display:block;margin-top:3px;color:#9aa8b8;font-size:9px;letter-spacing:3px}
+.nova-site-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.25vw,22px);margin-left:auto;min-width:0}
+.nova-site-nav a{display:inline-flex;align-items:center;min-height:38px;color:#c5ced8;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;transition:color .2s,border-color .2s}
+.nova-site-nav a:hover,.nova-site-nav a[aria-current=page]{color:#f4d58b}
+.nova-site-nav .nova-nav-cta{padding:9px 13px;border:1px solid rgba(215,168,78,.3);color:#f4d58b}
+.nova-site-nav .nova-nav-cta:hover{border-color:#d7a84e;color:#fff}
+.nova-menu-toggle{display:none;flex:none;margin-left:auto;width:42px;height:42px;border:1px solid rgba(215,168,78,.28);background:rgba(255,255,255,.025);color:#f4d58b;font-size:23px;line-height:1;cursor:pointer}
+.nova-logout{flex:none;padding:9px 13px;border:1px solid rgba(215,168,78,.3);background:transparent;color:#f4d58b;font:600 11px 'Exo 2',Arial,sans-serif;cursor:pointer}
+.nova-header-note{margin-left:auto;color:#9aa8b8;font:600 10px 'Exo 2',Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap}
+
+/* Desktop and laptop: keep the complete navigation on one line beside the brand. */
+@media(max-width:1650px) and (min-width:801px){
+ .nova-site-header{min-height:70px;padding:8px clamp(12px,2vw,28px);gap:clamp(8px,1vw,14px);flex-wrap:nowrap}
+ .nova-site-brand{gap:8px}
+ .nova-site-brand img{width:32px;height:32px}
+ .nova-site-brand-name{font-size:12px;letter-spacing:2.2px}
+ .nova-site-brand-name small{font-size:8px;letter-spacing:1.5px}
+ .nova-site-nav{order:initial;flex:1 1 auto;width:auto;margin-left:auto;min-width:0;justify-content:space-between;flex-wrap:nowrap;gap:clamp(4px,.55vw,9px)}
+ .nova-site-nav a{min-height:34px;font-size:clamp(8px,.62vw,10px);letter-spacing:.2px}
+ .nova-site-nav .nova-nav-cta{padding:7px 8px}
+ .nova-menu-toggle{display:none}
+ .nova-logout{margin-left:0}
+}
+
+/* Mobile only: collapse navigation behind the menu button. */
+@media(max-width:800px){
+ .nova-site-header{min-height:66px;padding:8px 14px;gap:10px;flex-wrap:nowrap}
+ .nova-site-brand{gap:9px}
+ .nova-site-brand img{width:32px;height:32px}
+ .nova-site-brand-name{font-size:13px;letter-spacing:3px}
+ .nova-site-brand-name small{font-size:8px;letter-spacing:2.5px}
+ .nova-header-note{display:none}
+ .nova-menu-toggle{display:block}
+ .nova-site-nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:12px 14px 20px;max-height:calc(100dvh - 66px);overflow:auto;flex-direction:column;align-items:stretch;gap:2px;border-bottom:1px solid rgba(255,205,98,.2);background:#061321;box-shadow:0 18px 32px rgba(0,0,0,.28)}
+ .nova-site-nav.is-open{display:flex}
+ .nova-site-nav a{min-height:42px;padding:10px 12px;white-space:normal;font-size:11px}
+ .nova-site-nav .nova-nav-cta{justify-content:center;margin-top:6px}
+ .nova-logout{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.nova-site-header *{transition:none!important}}

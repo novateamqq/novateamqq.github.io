@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--bg:#06101f;--panel:rgba(12,27,48,.88);--line:rgba(129,174,218,.18);--text:#e8f2ff;--muted:#91a8c4;--gold:#f3bd63;--cyan:#63d9e8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#19365a 0,#09182c 42%,#050b16 100%);color:var(--text);font-family:'Exo 2',Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;background-image:radial-gradient(1px 1px at 8% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 72% 12%,#8bdfff 99%,transparent),radial-gradient(1px 1px at 36% 66%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 78%,#fff 99%,transparent),radial-gradient(1px 1px at 19% 87%,#8bdfff 99%,transparent);background-size:310px 280px}
+a{color:inherit;text-decoration:none}.shell{width:min(1180px,calc(100% - 36px));margin:auto;position:relative}
+.topbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font:700 22px Rajdhani,sans-serif;letter-spacing:.12em}.brand img{width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:none;flex:none}.brand small{display:block;font:500 9px 'Exo 2';letter-spacing:.24em;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:20px;color:#b7c9df;font-size:13px}.nav a:hover,.nav a.active{color:var(--gold)}
+.logout,.back{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:rgba(255,255,255,.035);color:#dbe9f8;font:500 13px 'Exo 2';cursor:pointer}
+.hero{text-align:center;padding:54px 0 30px}.eyebrow{color:var(--cyan);font:600 11px Rajdhani,sans-serif;letter-spacing:.28em;text-transform:uppercase}.hero h1{margin:10px 0;font:600 clamp(34px,5vw,58px) Rajdhani,sans-serif;letter-spacing:.06em}.hero h1 span{color:var(--gold)}.hero p.sub{color:var(--muted);margin:0 auto;max-width:680px;line-height:1.65}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 34px}.stat{padding:17px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(19,43,71,.8),rgba(7,19,35,.8));text-align:center}.stat b{display:block;font:700 28px Rajdhani;color:var(--gold)}.stat span{color:var(--muted);font-size:12px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:36px 0 16px}.section-head h2{margin:0;font:600 28px Rajdhani;letter-spacing:.04em}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.leader{position:relative;overflow:hidden;min-height:164px;padding:16px;border:1px solid rgba(243,189,99,.24);border-radius:15px;background:linear-gradient(155deg,rgba(45,54,76,.75),rgba(9,22,39,.92));cursor:pointer;transition:.2s}.leader:hover,.player-card:hover{transform:translateY(-3px);border-color:rgba(99,217,232,.55)}.leader:nth-child(1){border-color:rgba(243,189,99,.65);background:linear-gradient(145deg,rgba(95,70,34,.5),rgba(9,22,39,.95))}
+.place{font:700 22px Rajdhani;color:var(--gold)}.leader .nick{display:block;margin:8px 0 3px;font-weight:600;overflow-wrap:anywhere}.leader .amount{font:600 19px Rajdhani;color:#fff}.leader .rank{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:10px;align-items:center;margin:20px 0 14px}.controls input,.controls select{min-width:0;border:1px solid var(--line);border-radius:10px;background:#0a1a2d;color:var(--text);padding:12px 14px;font:14px 'Exo 2';outline:none}.controls input{flex:1}.controls input:focus,.controls select:focus{border-color:var(--cyan)}.count{color:var(--muted);font-size:12px;white-space:nowrap}
+.players-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.player-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,rgba(17,38,64,.9),rgba(7,18,33,.92));cursor:pointer;transition:.2s}.card-top{display:flex;align-items:start;justify-content:space-between;gap:8px}.player-card .nick{font-weight:600;overflow-wrap:anywhere}.player-card .place-small{color:var(--muted);font:600 12px Rajdhani;white-space:nowrap}.award{display:flex;align-items:center;gap:9px;margin:14px 0 10px}.award .emoji{font-size:25px}.award b{font:600 16px Rajdhani;color:var(--gold)}.award small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.mini{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:10px}.tag{display:inline-block;margin:8px 4px 0 0;padding:4px 7px;border-radius:20px;border:1px solid rgba(99,217,232,.2);color:#a9dce5;font-size:10px}
+.empty{grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.footer{margin:46px auto 24px;padding:18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:14px}
+.modal[hidden],.login-view[hidden],.app-view[hidden]{display:none!important}.modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px}.modal-backdrop{position:absolute;inset:0;background:rgba(1,6,14,.82);backdrop-filter:blur(7px)}.dialog{position:relative;width:min(700px,100%);max-height:90vh;overflow:auto;padding:24px;border:1px solid rgba(99,217,232,.3);border-radius:18px;background:linear-gradient(145deg,#102844,#071426);box-shadow:0 25px 90px #0009}.modal-head{display:flex;justify-content:space-between;gap:16px}.modal-head h2{margin:5px 0;font:600 29px Rajdhani;overflow-wrap:anywhere}.modal-rank{color:var(--muted);font-size:13px}.close{border:0;background:none;color:#cbd9e8;font-size:24px;cursor:pointer}.modal-award{padding:15px;margin:18px 0;border:1px solid rgba(243,189,99,.3);border-radius:13px;background:rgba(243,189,99,.06)}.modal-award strong{display:block;color:var(--gold);font:600 20px Rajdhani}.modal-award p{margin:5px 0 0;color:#c1d0e2;font-size:13px;line-height:1.55}.modal-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.modal-stat{padding:12px;border-radius:10px;background:rgba(255,255,255,.04)}.modal-stat b{display:block;font:700 18px Rajdhani;color:var(--cyan)}.modal-stat span{font-size:10px;color:var(--muted)}.modal-section{margin:20px 0 8px;font:600 16px Rajdhani;color:#e7f2ff}.badges{display:flex;flex-wrap:wrap;gap:7px}.badge{padding:7px 10px;border:1px solid var(--line);border-radius:20px;color:#c9d9e9;font-size:11px}.timeline{display:flex;flex-wrap:wrap;gap:7px}.rank-chip{padding:7px 10px;border-radius:8px;background:rgba(99,217,232,.08);border:1px solid rgba(99,217,232,.17);font-size:11px;color:#b8e7ec}.history{display:grid;gap:6px}.history-row{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,.035);font-size:11px;color:#c3d2e3}.history-row span:last-child{color:var(--gold);white-space:nowrap}
+.login-view{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(420px,100%);padding:32px;border:1px solid var(--line);border-radius:20px;background:rgba(9,24,43,.94);box-shadow:0 25px 80px #0008;text-align:center}.login-card img{width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:none}.login-card h1{font:600 34px Rajdhani;margin:12px 0}.login-card p{color:var(--muted);font-size:13px;line-height:1.5}.login-card label{display:block;text-align:left;color:#b9cce0;font-size:12px;margin:20px 0 7px}.login-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#061426;color:white;font:15px 'Exo 2'}.login-card button[type=submit]{width:100%;margin-top:12px;padding:13px;border:0;border-radius:9px;background:linear-gradient(90deg,#c58b3d,#f3c675);color:#172238;font:700 14px 'Exo 2';cursor:pointer}.error{min-height:18px;color:#ff9c9c!important}.back{display:inline-block;margin-top:10px}
+@media(max-width:900px){.top-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.players-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav{gap:11px;font-size:12px}}
+@media(max-width:640px){.shell{width:min(100% - 24px,1180px)}.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto;padding:8px 0 2px;white-space:nowrap}.logout{font-size:11px}.hero{padding:36px 0 20px}.stats{gap:7px}.stat{padding:12px 6px}.stat b{font-size:22px}.stat span{font-size:10px}.top-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.leader{min-height:148px;padding:12px}.players-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-card{padding:12px}.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.controls select{flex:1}.section-head h2{font-size:24px}.modal-stats{grid-template-columns:repeat(2,1fr)}.dialog{padding:17px}.footer{display:block;line-height:1.8}}
+@media(max-width:380px){.players-grid{grid-template-columns:1fr}.top-grid{grid-template-columns:1fr 1fr}.leader .amount{font-size:17px}}
+
+/* Integrated NOVA participant dossier */
+body.modal-open{overflow:hidden}
+.dossier-dialog{width:min(760px,100%);max-height:min(92vh,900px);padding:clamp(16px,3vw,26px)}
+.dossier-identity{display:grid;grid-template-columns:minmax(180px,230px) 1fr;gap:18px;align-items:center;margin:18px 0;padding:14px;border:1px solid rgba(99,217,232,.2);border-radius:14px;background:linear-gradient(130deg,rgba(17,43,68,.8),rgba(5,17,31,.72))}
+ .dossier-artifact{min-width:0}
+
+
+.dossier-identity-copy{min-width:0}
+.dossier-kicker{display:block;color:var(--cyan);font:600 10px Rajdhani;letter-spacing:.2em}
+.dossier-identity-copy strong{display:block;margin:7px 0;color:#e8f2ff;font:600 19px Rajdhani}
+.dossier-identity-copy p,.dossier-footnote{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.dossier-tabs{display:flex;gap:5px;overflow-x:auto;padding:5px;margin:14px 0 18px;border:1px solid var(--line);border-radius:11px;background:rgba(3,12,23,.55)}
+.dossier-tab{flex:1;min-width:max-content;border:0;border-radius:7px;padding:10px 13px;background:transparent;color:var(--muted);font:600 12px 'Exo 2';cursor:pointer}
+.dossier-tab[aria-selected=true]{background:rgba(99,217,232,.12);color:var(--cyan)}
+.dossier-panel{display:none;min-height:180px}
+.dossier-panel.active{display:block}
+.dossier-story{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.dossier-footnote{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.dossier-panel .modal-section:first-child{margin-top:4px}
+.dossier-panel .timeline:empty:after{content:"Підтверджені події поки відсутні.";color:var(--muted);font-size:12px}
+.dossier-panel .badges:empty:after{content:"Відзнаки ще не сформовані.";color:var(--muted);font-size:12px}
+@media(max-width:560px){.dossier-dialog{max-height:94vh;padding:15px}.dossier-identity{grid-template-columns:1fr;gap:10px;padding:11px}.dossier-artifact{width:min(100%,240px);margin:auto}.dossier-identity-copy{text-align:center}.dossier-tabs{gap:3px}.dossier-tab{padding:9px 10px;font-size:11px}.modal-head h2{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.leader,.player-card{transition:none}}
+
+/* Achievement explanations and artifact archive */
+.badge-button{font-family:'Exo 2',sans-serif;cursor:pointer;background:rgba(255,255,255,.035);transition:border-color .16s,background .16s}
+.badge-button:hover,.badge-button[aria-expanded=true]{border-color:rgba(99,217,232,.65);background:rgba(99,217,232,.12);color:#e8f2ff}
+.badge-details{margin-top:12px;padding:15px;border:1px solid rgba(243,189,99,.28);border-radius:12px;background:linear-gradient(145deg,rgba(53,43,29,.28),rgba(6,20,36,.8));color:#cbd9e8;font-size:12px;line-height:1.6}
+.badge-details[hidden]{display:none!important}
+.badge-detail-title{display:block;color:var(--gold);font:600 19px Rajdhani;margin-bottom:8px}
+.badge-details p{margin:6px 0}
+.badge-details h4{margin:12px 0 4px;color:var(--cyan);font:600 13px Rajdhani}
+.badge-details ul{margin:4px 0 0;padding-left:19px}
+.badge-details li{margin:3px 0}
+.lore-heading{padding:15px;border:1px solid rgba(99,217,232,.22);border-radius:12px;background:linear-gradient(135deg,rgba(25,58,83,.52),rgba(6,19,34,.65))}
+.lore-title{margin:6px 0;color:var(--gold);font:600 25px Rajdhani}
+.lore-origin{margin:0;color:#b8d2e2;font-size:12px;line-height:1.6}
+.lore-note{margin-top:15px;padding:11px 13px;border-left:2px solid var(--cyan);background:rgba(99,217,232,.055);color:var(--muted);font-size:11px;line-height:1.6}
+.lore-sources{display:grid;gap:8px;margin-top:14px}
+.lore-sources a{color:#8edce8;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.lore-sources a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){.badge-button{transition:none}}
+
+/* NOVA personal artefacts — lightweight generated SVG, no image assets. */
+.dossier-artifact{min-width:0;width:min(100%,250px);margin:auto}
+.nova-artifact{overflow:hidden;border:1px solid rgba(121,216,232,.22);border-radius:15px;background:radial-gradient(ellipse at 50% 43%,rgba(31,75,105,.5),rgba(6,17,30,.98) 73%);padding:9px 12px 12px}
+.nova-artifact-visual{width:100%;max-width:230px;margin:auto}
+.nova-artifact-svg{display:block;width:100%;height:auto;overflow:visible}
+.artifact-orbit{fill:none;stroke:#83d9e8;stroke-opacity:.5;stroke-width:1;stroke-dasharray:3 6;transform-origin:160px 100px;animation:artifact-orbit 36s linear infinite}
+.artifact-orbit-inner{stroke-opacity:.28;stroke-dasharray:1 5;animation-direction:reverse;animation-duration:48s}
+.nova-artifact-caption{display:grid;gap:3px;text-align:center;padding:0 3px}
+.nova-artifact-kicker{font-size:8px;letter-spacing:.2em;color:#79d8e8}
+.nova-artifact-caption strong{font-size:16px;color:#e8c17b;letter-spacing:.025em}
+.nova-artifact-caption small{font-size:10px;color:#91a7bd}
+@keyframes artifact-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.artifact-orbit{animation:none}}
+
+/* NOVA animated personal dot sigils — deterministic per participant. */
+.nova-artifact{position:relative}
+.nova-artifact-visual{isolation:isolate}
+.nova-artifact-svg{overflow:visible}
+.artifact-orbit{fill:none;stroke-width:1.05;stroke-opacity:.58;stroke-dasharray:2 6;transform-origin:160px 110px;animation:artifact-orbit 42s linear infinite}
+.orbit-dashed{stroke-opacity:.38;stroke-dasharray:1 8;animation:artifact-orbit-reverse 58s linear infinite}
+.orbit-inner{stroke-opacity:.34;stroke-dasharray:3 5;animation:artifact-orbit 31s linear infinite reverse}
+.artifact-link{stroke-width:.8;stroke-opacity:.34;stroke-dasharray:2 5;animation:artifact-link-glow 4.8s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-node{transform-box:fill-box;transform-origin:center;animation:artifact-node-pulse 3.6s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-dot-halo{fill:#8cecff;opacity:.13;filter:blur(2px)}
+.artifact-dot{fill:#76e9f5;filter:drop-shadow(0 0 3px currentColor)}
+.artifact-dot.is-bright{fill:#fff;filter:drop-shadow(0 0 5px #8cecff)}
+.artifact-rim-dot{fill:#a7eaff;opacity:.62;animation:artifact-rim-twinkle 5.5s ease-in-out infinite;animation-delay:var(--delay)}
+.artifact-core{transform-box:fill-box;transform-origin:center;animation:artifact-core-breathe 4.2s ease-in-out infinite}
+.artifact-scan{fill:none;stroke-width:1;stroke-dasharray:8 180;stroke-linecap:round;opacity:.5;transform-origin:160px 110px;animation:artifact-scan 8s linear infinite}
+.nova-artifact.is-awakening .artifact-orbit,
+.nova-artifact.is-awakening .artifact-node,
+.nova-artifact.is-awakening .artifact-rim-dot,
+.nova-artifact.is-awakening .artifact-core{animation-play-state:paused}
+.nova-artifact.is-awakening .nova-artifact-svg{animation:artifact-awaken 1.7s cubic-bezier(.2,.75,.2,1) both}
+@keyframes artifact-orbit{to{transform:rotate(360deg)}}
+@keyframes artifact-orbit-reverse{to{transform:rotate(-360deg)}}
+@keyframes artifact-link-glow{0%,100%{stroke-opacity:.16}50%{stroke-opacity:.8}}
+@keyframes artifact-node-pulse{0%,100%{opacity:.62;transform:scale(.78)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes artifact-rim-twinkle{0%,100%{opacity:.24}45%{opacity:.95}}
+@keyframes artifact-core-breathe{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+@keyframes artifact-scan{to{transform:rotate(360deg)}}
+@keyframes artifact-awaken{0%{opacity:0;transform:scale(.76);filter:brightness(.35) blur(4px)}65%{opacity:1;transform:scale(1.035);filter:brightness(1.65) blur(0)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+html.nova-page-hidden .nova-artifact *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+ .nova-artifact *{animation:none!important;transition:none!important}
+ .nova-artifact.is-awakening .nova-artifact-svg{opacity:1;transform:none;filter:none}
+}
+
+
+/* Cinematic NOVA dossier stream */
+.dossier-terminal{position:relative;grid-column:1/-1;min-height:76px;margin:12px 0 18px;padding:12px 15px 13px 76px;border:1px solid rgba(99,217,232,.24);border-radius:7px;background:linear-gradient(90deg,rgba(3,14,26,.94),rgba(7,27,43,.76));color:#a9eaf3;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.045em;white-space:pre-line;box-shadow:inset 0 0 28px rgba(29,148,176,.08),0 8px 26px rgba(0,0,0,.18)}
+.terminal-prefix{position:absolute;left:14px;top:12px;color:#f2c879;font-weight:700;letter-spacing:.12em}
+.terminal-cursor{display:inline-block;width:7px;height:13px;margin-left:4px;vertical-align:-2px;background:#79e5ef;animation:terminal-blink .8s steps(2,end) infinite}
+.dossier-terminal.is-running{border-color:rgba(99,217,232,.48);box-shadow:inset 0 0 34px rgba(29,148,176,.13),0 0 22px rgba(29,148,176,.08)}
+@keyframes terminal-blink{50%{opacity:0}}
+.report-line{opacity:0;animation:dossier-report-print .42s ease-out forwards;animation-delay:calc(var(--line-index,0)*42ms)}
+@keyframes dossier-report-print{0%{opacity:0;transform:translateY(7px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:760px){.dossier-terminal{min-height:68px;margin:8px 0 12px;padding:10px 10px 10px 66px;font-size:10px}.terminal-prefix{left:10px;top:10px}}
+@media(prefers-reduced-motion:reduce){.terminal-cursor{animation:none}.report-line{opacity:1;animation:none}}
+
+/* Dossier navigation controls — explicit native-button reset */
+button.dossier-back{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:38px;padding:9px 14px;margin:2px 12px 0 0;
+ appearance:none;-webkit-appearance:none;
+ border:1px solid rgba(129,174,218,.28);border-radius:8px;
+ background:linear-gradient(135deg,rgba(99,217,232,.09),rgba(255,255,255,.025));
+ color:#dceaff;font-family:'Exo 2',Arial,sans-serif;font-size:12px;font-weight:600;
+ font-style:normal;line-height:1.2;letter-spacing:.035em;text-align:center;
+ text-decoration:none;text-shadow:none;white-space:nowrap;
+ cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+ transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+button.dossier-back:hover{border-color:rgba(99,217,232,.62);background:rgba(99,217,232,.12);color:var(--cyan)}
+button.dossier-back:active{transform:translateY(1px);background:rgba(99,217,232,.16)}
+button.dossier-back:focus-visible,button.close:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button.close{
+ display:grid;place-items:center;flex:none;
+ width:38px;min-width:38px;height:38px;min-height:38px;padding:0;margin:-2px -2px 0 0;
+ appearance:none;-webkit-appearance:none;
+ border:1px solid rgba(129,174,218,.2);border-radius:9px;
+ background:rgba(255,255,255,.035);color:#cbd9e8;
+ font-family:'Exo 2',Arial,sans-serif;font-size:25px;font-weight:300;
+ font-style:normal;line-height:1;text-align:center;text-decoration:none;text-shadow:none;
+ cursor:pointer;box-shadow:none;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+button.close:hover{border-color:rgba(255,130,130,.45);background:rgba(255,100,120,.1);color:#ffd5dc}
+button.close:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){button.dossier-back,button.close{transition:none}}
+
+/* NOVA custom scrollbars — dossier and page */
+html,*{
+ scrollbar-width:thin;
+ scrollbar-color:rgba(119,145,220,.72) rgba(5,15,28,.72);
+}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{
+ background:rgba(5,15,28,.72);
+ border-radius:20px;
+}
+*::-webkit-scrollbar-thumb{
+ min-height:34px;
+ border:2px solid transparent;
+ border-radius:20px;
+ background:linear-gradient(180deg,rgba(99,217,232,.82),rgba(139,105,210,.82)) padding-box;
+}
+*::-webkit-scrollbar-thumb:hover{
+ background:linear-gradient(180deg,#8cecf3,#b18be9) padding-box;
+}
+*::-webkit-scrollbar-corner{background:rgba(5,15,28,.72)}
+@media(prefers-reduced-motion:reduce){
+ *::-webkit-scrollbar-thumb{scroll-behavior:auto}
+}
+
+/* Mobile performance: preserve each relic's geometry, animate only its core. */
+@media (max-width:760px){
+ .artifact-orbit-group,
+ .artifact-rim,
+ .artifact-scan{display:none!important}
+ .artifact-link{animation:none!important;stroke-opacity:.22}
+ .artifact-node{animation:none!important;opacity:1;transform:none}
+ .artifact-dot-halo{filter:none!important;opacity:.07}
+ .artifact-dot,
+ .artifact-dot.is-bright{filter:none!important}
+ .artifact-core{animation-duration:7.5s;filter:none!important}
+ .nova-artifact.is-awakening .nova-artifact-svg{
+  animation:none!important;opacity:1;transform:none;filter:none!important
+ }
+ .nova-artifact.is-awakening .artifact-core{animation:artifact-core-breathe 7.5s ease-in-out infinite}
+ .dossier-terminal{box-shadow:none}
+ .terminal-cursor{animation:none!important}
+ .report-line{opacity:1!important;animation:none!important;filter:none!important;transform:none!important}
+ .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .dialog{box-shadow:0 12px 32px rgba(0,0,0,.35)}
+}
+@media(max-width:760px){
+ .nova-artifact.is-awakening .artifact-core{animation-play-state:running!important}
+}
+/* Mobile: restore one slow orbital ring alongside the breathing core. */
+@media(max-width:760px){
+ .artifact-orbit-group{display:initial!important}
+ .artifact-orbit{
+  animation:artifact-orbit 72s linear infinite!important;
+  animation-play-state:running!important
+ }
+ .artifact-orbit.orbit-dashed,
+ .artifact-orbit.orbit-inner{animation:none!important}
+}
+
+/* Expandable artifact legend in the personal dossier. */
+.lore-legend-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:9px 13px;border:1px solid rgba(99,217,232,.32);border-radius:8px;background:rgba(99,217,232,.07);color:#9cecf3;font:600 12px "Exo 2",Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.lore-legend-toggle:hover{background:rgba(99,217,232,.13);border-color:rgba(99,217,232,.65)}
+.lore-legend{margin-top:12px;padding:14px 15px;border-left:2px solid var(--gold);border-radius:0 9px 9px 0;background:rgba(255,204,112,.055);color:#d8e5ef;font-size:13px;line-height:1.8;white-space:pre-line}
+.lore-legend[hidden],.lore-legend-toggle[hidden]{display:none!important}

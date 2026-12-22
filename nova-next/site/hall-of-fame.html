@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081426"><meta name="description" content="ТОП-10 внесків і персональні відзнаки кожного учасника NOVA."><link rel="icon" type="image/png" href="assets/favicon.png"><title>Алея слави · NOVA</title><link rel="stylesheet" href="hall-of-fame.css?v=20261218-mobile-perf2"><script src="artifact-data.js?v=20261218-legends36" defer></script><script src="artifact-assignments.js?v=20261218-dossier-stream2" defer></script><script src="artifact-engine.js?v=20261218-dossier-stream2" defer></script><script src="nova-csv.js?v=20261219-csv-compat2" defer></script><script src="hall-of-fame.js?v=20261219-csv-diagnostics1" defer></script><script>if(new URLSearchParams(location.search).has("dossier"))document.documentElement.classList.add("dossier-embed");</script>
+<style>
+html.dossier-embed,html.dossier-embed body{height:100%;min-height:100%;overflow:hidden;background:#06111f}
+html.dossier-embed #appView>.topbar,html.dossier-embed #appView>main,html.dossier-embed #appView>.footer{display:none!important}
+html.dossier-embed #modal:not([hidden]){position:fixed;inset:0;z-index:9999;display:block}
+html.dossier-embed #modal .modal-backdrop{position:absolute;inset:0;background:transparent}
+html.dossier-embed #modal .dialog{position:relative;display:grid;grid-template-columns:minmax(190px,245px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:22px;align-content:start;width:100%;max-width:none;height:100%;max-height:100%;margin:0;padding:22px clamp(18px,3vw,34px);overflow:auto;border:0;border-radius:0;background:radial-gradient(ellipse at 18% 20%,rgba(22,65,91,.35),transparent 42%),linear-gradient(145deg,rgba(5,17,31,.98),rgba(3,10,20,.98))}
+html.dossier-embed #modal .modal-head{grid-column:1/-1;grid-row:1}
+html.dossier-embed #dossierBack{display:inline-flex;align-items:center;align-self:flex-start;flex:none;margin:2px 12px 0 0;padding:9px 13px;border:1px solid rgba(129,174,218,.28);border-radius:7px;background:rgba(255,255,255,.045);color:#dceaff;font:500 12px "Exo 2",Arial,sans-serif;cursor:pointer}html.dossier-embed #dossierBack:hover{border-color:rgba(99,217,232,.65);color:#63d9e8}html.dossier-embed #dossierBack[hidden]{display:none!important}
+html.dossier-embed #modal .dossier-terminal{grid-column:1/-1;grid-row:2}
+html.dossier-embed #modal .dossier-identity{grid-column:1;grid-row:3;position:sticky;top:12px;display:flex;flex-direction:column;align-self:start;gap:10px;margin:0;padding:12px;background:linear-gradient(150deg,rgba(14,40,61,.86),rgba(5,17,31,.9))}
+html.dossier-embed #modal .dossier-artifact{width:100%;max-width:220px}
+html.dossier-embed #modal .dossier-tabs{grid-column:2;grid-row:3;align-self:start;margin:0 0 14px}
+html.dossier-embed #modal .dossier-panel{grid-column:2;grid-row:3;align-self:start;margin-top:62px;min-width:0}
+html.dossier-embed #closeModal{display:none}
+@media(max-width:760px){html.dossier-embed #modal .dialog{display:flex;flex-direction:column;gap:0;padding:14px 14px 28px}html.dossier-embed #modal .dossier-terminal{order:1}html.dossier-embed #modal .dossier-identity{order:2;position:relative;top:auto;display:grid;grid-template-columns:minmax(110px,150px) 1fr;align-items:center;margin:10px 0}html.dossier-embed #modal .dossier-artifact{max-width:150px}html.dossier-embed #modal .dossier-tabs{order:3;margin:10px 0}html.dossier-embed #modal .dossier-panel{order:4;margin-top:0}html.dossier-embed #modal .modal-head{padding-right:48px}}
+
+/* Mobile dossier: keep the archive terminal in normal flow and prevent flex shrinking. */
+@media(max-width:760px){
+ html.dossier-embed #modal .dossier-terminal{
+  display:block;
+  flex:0 0 auto;
+  align-self:stretch;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  overflow:visible;
+  box-sizing:border-box;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+ }
+ html.dossier-embed #modal .dossier-identity,
+ html.dossier-embed #modal .dossier-tabs,
+ html.dossier-embed #modal .dossier-panel{
+  flex-shrink:0;
+  min-width:0;
+  width:100%;
+ }
+ html.dossier-embed #modal .dossier-identity{margin-top:14px}
+ html.dossier-embed #modal .dossier-terminal #dossierTerminalText{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+ }
+}
+</style>
+  <link rel="stylesheet" href="nova-nav.css">
+</head>
+<body>
+<section id="loginView" class="login-view"><div class="login-card"><img src="assets/favicon.png" alt="NOVA" class="hall-logo"><div class="eyebrow">NOVA COMMUNITY</div><h1>Алея <span style="color:var(--gold)">слави</span></h1><p>Історії, досягнення та персональні відзнаки кожного учасника NOVA.</p><form id="loginForm"><label for="passwordInput">Пароль доступу</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Введіть пароль" required><button id="loginSubmit" type="submit">Увійти</button><p id="loginError" class="error" role="alert"></p></form><a class="back" href="index.html">← На головну NOVA</a></div></section>
+<div id="appView" class="app-view" hidden><header class="nova-site-header">
+  <a class="nova-site-brand" href="index.html#home" aria-label="NOVA — на головну"><img src="assets/favicon.png" width="36" height="36" alt=""><span class="nova-site-brand-name">NOVA<small>TEAMQQ</small></span></a>
+  
+  <button class="nova-menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false">☰</button>
+  <nav class="nova-site-nav" aria-label="Основна навігація">
+      <a href="index.html#about">Про NOVA</a>
+      <a href="kodeks.html">Кодекс</a>
+      <a href="index.html#ranks">Ранги</a>
+      <a href="galaxy-map.html">Галактика</a>
+      <a href="hall-of-fame.html" aria-current="page">Алея слави NOVA</a>
+      <a href="budget.html">Бюджет NOVA</a>
+      <a href="updates.html">Журнал змін</a>
+      <a href="https://naumqq.github.io/" target="_blank" rel="noopener noreferrer">Музика</a>
+      <a href="index.html#contact" class="nova-nav-cta">На зв'язок ↗</a>
+  </nav>
+  <button class="nova-logout" id="logoutButton" type="button">Вийти</button>
+</header>
+<main class="shell"><section class="hero"><div class="eyebrow">NOVA · КОЖЕН МАЄ СВОЮ ІСТОРІЮ</div><h1>Алея <span>слави</span></h1><p class="sub">ТОП-10 показує сумарні внески. Персональні відзнаки розповідають про шлях кожного учасника — незалежно від місця в рейтингу.</p></section>
+<section class="stats"><div class="stat"><b id="playerCount">—</b><span>учасників у галереї</span></div><div class="stat"><b id="recordCount">—</b><span>записів про внески</span></div><div class="stat"><b id="totalAmount">—</b><span>загальна сума внесків</span></div></section>
+<section><div class="section-head"><div><h2>🏆 ТОП-10 учасників</h2><p>За сумою всіх зафіксованих внесків</p></div></div><div id="topGrid" class="top-grid"></div></section>
+<section><div class="section-head"><div><h2>✨ Усі учасники NOVA</h2><p>У кожного — своя відзнака, своя історія та місце в команді.</p></div></div><div class="controls"><input id="search" type="search" placeholder="Знайти гравця або відзнаку…" autocomplete="off" aria-label="Пошук"><select id="awardFilter" aria-label="Фільтр за відзнакою"><option value="">Усі відзнаки</option></select><span id="galleryCount" class="count"></span></div><div id="playersGrid" class="players-grid"></div></section><p id="dataStatus" class="count" style="margin-top:18px;text-align:right">Завантаження даних…</p></main>
+<footer class="footer shell"><span>© NOVA · Алея слави</span><span>Відзнаки формуються автоматично за доступною історією учасників.</span></footer></div>
+<div id="modal" class="modal" hidden aria-hidden="true">
+<div id="modalBackdrop" class="modal-backdrop"></div>
+<section class="dialog dossier-dialog" role="dialog" aria-modal="true" aria-labelledby="modalNick">
+ <div class="modal-head"><button id="dossierBack" class="dossier-back" type="button" aria-label="Повернутися на попередню сторінку">← Назад</button><div><div class="eyebrow">NOVA · ОСОБИСТИЙ ПРОСТІР</div><h2 id="modalNick">—</h2><div id="modalRank" class="modal-rank">—</div></div><button id="closeModal" class="close" aria-label="Закрити">×</button></div>
+ <div id="dossierTerminal" class="dossier-terminal" aria-live="polite"><span class="terminal-prefix">NOVA://</span><span id="dossierTerminalText">ОЧІКУВАННЯ ЗАПИТУ...</span><i class="terminal-cursor" aria-hidden="true"></i></div>
+ <section class="dossier-identity" aria-label="Персональний артефакт">
+  <div id="modalArtifact" class="dossier-artifact"></div>
+  <div class="dossier-identity-copy"><span class="dossier-kicker">ПЕРСОНАЛЬНИЙ АРТЕФАКТ</span><strong>У кожного своя історія в NOVA</strong><p>Артефакт — особистий символ, а не оцінка рангу чи внесків.</p></div>
+ </section>
+ <nav class="dossier-tabs" role="tablist" aria-label="Розділи досьє">
+  <button class="dossier-tab" type="button" role="tab" id="dossierTabOverview" aria-controls="dossierOverview" aria-selected="true">Огляд</button>
+  <button class="dossier-tab" type="button" role="tab" id="dossierTabJourney" aria-controls="dossierJourney" aria-selected="false">Мій шлях</button>
+  <button class="dossier-tab" type="button" role="tab" id="dossierTabAwards" aria-controls="dossierAwards" aria-selected="false">Відзнаки</button>
+  <button class="dossier-tab" type="button" role="tab" id="dossierTabActivity" aria-controls="dossierActivity" aria-selected="false">Участь</button><button class="dossier-tab" type="button" role="tab" id="dossierTabLore" aria-controls="dossierLore" aria-selected="false">Історія артефакту</button>
+ </nav>
+ <section class="dossier-panel active" id="dossierOverview" role="tabpanel" aria-labelledby="dossierTabOverview">
+  <div id="mainAward" class="modal-award"></div><div id="modalStats" class="modal-stats"></div>
+  <h3 class="modal-section">Сенс поточного рангу</h3><p id="rankStory" class="dossier-story"></p>
+ </section>
+ <section class="dossier-panel" id="dossierJourney" role="tabpanel" aria-labelledby="dossierTabJourney">
+  <h3 class="modal-section">Шлях зафіксованих рангів</h3><div id="rankTimeline" class="timeline"></div>
+  <p class="dossier-footnote">Тут відображаються лише події, підтверджені наявними записами.</p>
+ </section>
+ <section class="dossier-panel" id="dossierAwards" role="tabpanel" aria-labelledby="dossierTabAwards">
+  <h3 class="modal-section">Усі персональні відзнаки</h3><p class="dossier-footnote">Натисни на будь-яку відзнаку, щоб побачити умову отримання та підтвердження з історії.</p><div id="badgeList" class="badges"></div><div id="badgeDetails" class="badge-details" hidden></div>
+  <p class="dossier-footnote">Відзнаки описують зафіксовані досягнення й не визначають цінність людини.</p>
+ </section>
+ <section class="dossier-panel" id="dossierActivity" role="tabpanel" aria-labelledby="dossierTabActivity">
+  <h3 class="modal-section">Останні записи внесків</h3><div id="history" class="history"></div>
+  <p class="dossier-footnote">Історія внесків — лише один із розділів участі в NOVA.</p>
+ </section>
+ <section class="dossier-panel" id="dossierLore" role="tabpanel" aria-labelledby="dossierTabLore">
+  <div class="lore-heading"><span class="dossier-kicker">АРХІВ АРТЕФАКТІВ NOVA</span><h3 id="loreTitle" class="lore-title">—</h3><p id="loreOrigin" class="lore-origin"></p></div>
+  <h3 class="modal-section">Походження та легенда</h3><p id="loreStory" class="dossier-story"></p>
+  <button id="loreLegendToggle" class="lore-legend-toggle" type="button" aria-expanded="false" aria-controls="loreLegend" hidden>Читати повну легенду</button>
+  <div id="loreLegend" class="lore-legend" hidden></div>
+  <div class="lore-note">Артефакти та їхні легенди — оригінальний художній всесвіт NOVA, а не реальні історичні предмети.</div>
+  
+ </section>
+</section></div>
+  <script src="nova-nav.js"></script>
+</body></html>

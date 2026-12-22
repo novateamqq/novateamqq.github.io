@@ -1,0 +1,12 @@
+# Правила індексації сайту NOVA
+User-agent: *
+
+# Публічні сторінки сайту доступні для обходу
+Allow: /
+
+# Ігровий розділ та файл даних не включаємо до обходу пошуковими роботами
+Disallow: /hall-of-fame.html
+Disallow: /contributions-data.js
+
+# Карта сайту
+Sitemap: https://novateamqq.github.io/sitemap.xml
