@@ -404,6 +404,11 @@ as $$
   );
 $$;
 
+revoke all on function public.nova_is_admin() from public, anon;
+revoke all on function public.nova_has_permission(text) from public, anon;
+grant execute on function public.nova_is_admin() to authenticated;
+grant execute on function public.nova_has_permission(text) to authenticated;
+
 alter table public.nova_members enable row level security;
 alter table public.nova_member_nicknames enable row level security;
 alter table public.nova_ranks enable row level security;
@@ -812,6 +817,7 @@ grant select (assignment_id, artifact_id, member_id, assignment_path, assignment
   on public.nova_artifact_assignments to anon, authenticated;
 grant select (event_id, event_key, title, description, event_type, lifecycle_state, is_hidden, starts_at, ends_at)
   on public.nova_events to anon, authenticated;
+grant select (award_id, is_public) on public.nova_awards to anon, authenticated;
 grant select (entry_type, amount, currency_code, is_public, status)
   on public.nova_budget_entries to anon, authenticated;
 grant select (journal_entry_id, slug, title, excerpt, body_markdown, lifecycle_state, is_public, published_at, sort_order)
