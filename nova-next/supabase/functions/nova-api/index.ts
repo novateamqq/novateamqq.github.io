@@ -105,6 +105,7 @@ async function requirePermission(
 async function publicRoute(
   supabase: ReturnType<typeof createUserScopedClient>,
   route: string,
+  searchParams: URLSearchParams,
 ) {
   if (route === "/public/members") {
     return await supabase.from("nova_public_members")
@@ -120,8 +121,29 @@ async function publicRoute(
   }
 
   if (route === "/public/artifacts") {
-    return await supabase.from("nova_public_artifacts")
-      .select("*").order("artifact_id", { ascending: true }).limit(1000);
+    const requestedLimit = Number(searchParams.get("limit") || 100);
+    const limit = Number.isFinite(requestedLimit)
+      ? Math.min(200, Math.max(1, Math.trunc(requestedLimit)))
+      : 100;
+    const requestedCursor = Number(searchParams.get("cursor") || 0);
+    const cursor = Number.isFinite(requestedCursor) ? Math.max(0, requestedCursor) : 0;
+    let query = supabase.from("nova_public_artifacts")
+      .select("*").order("catalog_order", { ascending: true }).limit(limit + 1);
+    if (cursor > 0) query = query.gt("catalog_order", cursor);
+    const result = await query;
+    if (result.error) return result;
+    const rows = result.data || [];
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    return {
+      data: pageRows,
+      error: null,
+      page: {
+        limit,
+        hasMore,
+        nextCursor: hasMore && pageRows.length ? pageRows[pageRows.length - 1].catalog_order : null
+      }
+    };
   }
 
   const artifactMatch = route.match(/^\/public\/artifacts\/([^/]+)$/);
@@ -357,16 +379,33 @@ async function adminRoute(
 
     const rawBody = await req.json().catch(() => ({}));
     const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {};
+    const requestedLimit = Number(body.limit || 60);
+    const limit = Number.isFinite(requestedLimit)
+      ? Math.min(200, Math.max(1, Math.trunc(requestedLimit)))
+      : 60;
+    const requestedCursor = Number(body.cursor || 0);
+    const cursor = Number.isFinite(requestedCursor) ? Math.max(0, requestedCursor) : 0;
     let query = supabase.from("nova_artifacts").select("*")
-      .order("artifact_id", { ascending: true }).limit(1000);
+      .order("catalog_order", { ascending: true }).limit(limit + 1);
+    if (cursor > 0) query = query.gt("catalog_order", cursor);
     if (body.lifecycleState) query = query.eq("lifecycle_state", String(body.lifecycleState));
     if (body.query) {
-      const term = String(body.query).trim().slice(0, 100);
-      if (term) query = query.ilike("name", "%" + term.replace(/[,%()]/g, " ") + "%");
+      const term = String(body.query).trim().slice(0, 100).replace(/[^\\p{L}\\p{N}\\s_-]/gu, " ").trim();
+      if (term) query = query.or("name.ilike.%"+term+"%,artifact_id.ilike.%"+term+"%");
     }
     const result = await query;
     if (result.error) return json({ error: "Не вдалося завантажити каталог артефактів." }, 500, origin);
-    return json({ data: result.data }, 200, origin);
+    const rows = result.data || [];
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    return json({
+      data: pageRows,
+      page: {
+        limit,
+        hasMore,
+        nextCursor: hasMore && pageRows.length ? pageRows[pageRows.length - 1].catalog_order : null
+      }
+    }, 200, origin);
   }
 
 
@@ -524,13 +563,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     if (route.startsWith("/public/")) {
       if (req.method !== "GET") return json({ error: "Публічний API доступний лише для читання." }, 405, origin);
-      const result = await publicRoute(supabase, route);
+      const result = await publicRoute(supabase, route, new URL(req.url).searchParams);
       if (!result) return json({ error: "Маршрут не знайдено." }, 404, origin);
       if (result.error) {
         console.error("Public query failed:", result.error.message);
         return json({ error: "Не вдалося отримати публічні дані." }, 500, origin);
       }
-      return json({ data: result.data }, 200, origin);
+      return json({ data: result.data, ...(result.page ? { page: result.page } : {}) }, 200, origin);
     }
 
     if (route.startsWith("/admin/")) {
