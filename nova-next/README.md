@@ -27,18 +27,20 @@ The branch was created directly from the baseline commit. The root-level site fi
    - На зв'язок ↗ — `/#contact`
 3. The new admin interface is separate and must not be inserted into public navigation.
 4. New storage and server logic must sit behind the existing interface. No redesign or visible behavior change without explicit approval.
-5. All public-facing data must come through permission-checked APIs. Never expose a Supabase service-role key in browser code.
+5. All public-facing data must come through approved permission-checked APIs. The approved target is Firebase / Cloud Firestore with server-verified Firebase Authentication; never expose Admin SDK credentials or service-account keys in browser code.
 6. Old CSV imports are controlled migration/export operations, not the permanent runtime data source.
 7. Preserve source provenance, historical values, member identity, artifact assignments, and audit history.
 8. Do not promote this branch to GitHub Pages or change repository settings without separate approval.
 9. Do not modify `main` or production without separate explicit approval.
 
-## Current scope
+## Current verified state (2026-12-22)
 
-- This folder contains planning and compatibility artifacts only.
-- The root site remains the untouched baseline snapshot.
-- The database has not been provisioned.
-- Authentication and server authorization are not yet implemented.
+- Root-level public site files remain the untouched baseline snapshot at `398ca8424911eca040a7ae19abe3c2fcdc2647d4`.
+- `nova-next/site/` is the isolated working copy. Its declared adapter script additions are checked by CI; the remaining page bytes must match the frozen baseline.
+- The separate admin UI, data-client contract, database draft, and Supabase Edge Function prototype exist in this branch.
+- The Supabase / PostgreSQL prototype is not provisioned or deployed. Its database smoke tests have not been run, and no live NOVA data backend is connected.
+- The approved runtime target is Firebase / Cloud Firestore. Google Sheets is for controlled import/export only. The current Supabase-specific admin and API code must be migrated before any real-data use.
+- CI run #34 passed 50 tests and the configured legacy JavaScript syntax checks at commit `c9f2d953179524568d6355499a2ca96b10852e72`. Later documentation commits do not change application code; their own CI run must still pass.
 - This branch is not deployed and must not be treated as production.
 
 ## Build order
@@ -53,4 +55,4 @@ The branch was created directly from the baseline commit. The root-level site fi
 8. Integrate remaining modules and run regression tests.
 9. Only then consider a separately approved migration.
 
-See `compatibility-manifest.json` and `KNOWN-GAPS.md`.
+See `compatibility-manifest.json`, `KNOWN-GAPS.md`, and `ARCHITECTURE-DECISION.md` for the approved Firebase target and migration sequence.
