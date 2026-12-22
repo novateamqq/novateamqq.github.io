@@ -416,10 +416,6 @@ import { toArtifactFormFields, buildArtifactStructuredFields } from "./artifact-
     renderArtifactDetail();
   }
 
-  function jsonText(value) {
-    return JSON.stringify(value ?? {}, null, 2);
-  }
-
   function renderArtifactDetail() {
     const a = state.selectedArtifact;
     if (!a) {
