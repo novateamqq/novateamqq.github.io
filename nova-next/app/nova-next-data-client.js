@@ -127,7 +127,6 @@
         const params = [];
         if (options && options.limit) params.push("limit=" + encodeURIComponent(options.limit));
         if (options && options.offset) params.push("offset=" + encodeURIComponent(options.offset));
-        if (options && options.memberId) params.push("memberId=" + encodeURIComponent(options.memberId));
         return publicGet("/public/hall-contributions" + (params.length ? "?" + params.join("&") : ""));
       },
       getBudgetSummary: () => publicGet("/public/budget-summary"),
