@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { toArtifactFormFields, buildArtifactStructuredFields } from "./artifact-form-model.mjs";
 
 (() => {
   "use strict";
@@ -478,13 +479,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   }
 
   function artifactFormMarkup(a, create) {
+    const values = toArtifactFormFields(a);
     const idField = create
       ? field("Постійний ID", "artifactId", "", "text", false, "Наприклад AR-037")
       : field("Постійний ID", "artifactId", a.artifact_id, "text", true);
+    const rarityNote = '<p class="form-help">Рідкісність поки не визначаємо. Це поле залишиться порожнім до окремого рішення.</p>';
+    const preservationNote = '<p class="form-help">Додаткові структуровані дані, яких немає в цих полях, система збереже без змін.</p>';
+
     return '<form id="artifactEditForm"><div class="form-grid">' +
       idField + field("Назва", "artifactName", a.name || "") +
       field("Тип", "artifactType", a.artifact_type || "") +
-      field("Рідкісність (поки необов’язково)", "artifactRarity", a.rarity || "") +
+      '<div class="form-field full">' + rarityNote + '</div>' +
       '<div class="form-field"><label for="artifactState">Стан каталогу</label><select id="artifactState">' +
       option("draft", "Чернетка", a.lifecycle_state || "draft") +
       option("published", "Опублікований", a.lifecycle_state || "draft") +
@@ -495,44 +500,58 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       textareaField("Походження", "artifactOrigin", a.origin_text || "") +
       textareaField("Коротка історія", "artifactStory", a.short_story || "") +
       textareaField("Повна легенда", "artifactLegend", a.legend || "") +
-      textareaField("Властивості · JSON", "artifactProperties", jsonText(a.properties)) +
-      textareaField("Візуальний паспорт · JSON", "artifactVisual", jsonText(a.visual_design)) +
-      textareaField("Анімація ПК / планшет / телефон · JSON", "artifactAnimation", jsonText(a.animation_profile)) +
-      textareaField("Умови отримання · JSON, приховані", "artifactAcquisition", jsonText(a.acquisition_rules)) +
-      textareaField("Правила призначення · JSON, приховані", "artifactAssignmentRules", jsonText(a.assignment_rules)) +
-      textareaField("Невідоме та гіпотези · JSON", "artifactUnknowns", jsonText(a.unknowns)) +
-      field("Причина зміни", "artifactReason", "", "text", false, create ? "Створення артефакту" : "Для журналу аудиту") +
+      '<div class="form-field full"><div class="panel-title">Властивості та поведінка</div></div>' +
+      textareaField("Що робить цей артефакт або що він уособлює", "artifactPropertiesText", values.propertiesDescription) +
+      '<div class="form-field full"><div class="panel-title">Зовнішність і символіка</div></div>' +
+      textareaField("Основна форма та силует", "artifactVisualSilhouette", values.visualSilhouette) +
+      textareaField("Кольори та палітра", "artifactVisualPalette", values.visualPalette) +
+      textareaField("Символіка та сенс деталей", "artifactVisualSymbolism", values.visualSymbolism) +
+      textareaField("Композиція та особливі елементи", "artifactVisualComposition", values.visualComposition) +
+      '<div class="form-field full"><div class="panel-title">Анімація для різних пристроїв</div></div>' +
+      textareaField("Головний характерний рух", "artifactAnimationSignature", values.animationSignature) +
+      textareaField("Комп’ютер — повна версія", "artifactAnimationDesktop", values.animationDesktop) +
+      textareaField("Планшет — збалансована версія", "artifactAnimationTablet", values.animationTablet) +
+      textareaField("Телефон — полегшена, але впізнавана версія", "artifactAnimationMobile", values.animationMobile) +
+      '<div class="form-field full"><div class="panel-title">Отримання та призначення</div></div>' +
+      textareaField("Умови отримання", "artifactAcquisitionText", values.acquisitionDescription) +
+      textareaField("Кому та як можна призначати", "artifactAssignmentText", values.assignmentDescription) +
+      '<div class="form-field full"><div class="panel-title">Невідоме та відкриті питання</div></div>' +
+      textareaField("Кожне питання або гіпотеза — з нового рядка", "artifactUnknownsText", values.unknownsText) +
+      '<div class="form-field full">' + preservationNote + '</div>' +
+      field("Причина зміни", "artifactReason", "", "text", false, create ? "Створення артефакту" : "Для журналу історії") +
       '</div><div class="form-actions"><button class="button primary" type="submit">' +
-      (create ? "Створити чернетку" : "Зберегти версію") +
+      (create ? "Створити чернетку" : "Зберегти нову версію") +
       '</button>' + (create ? '<button class="button ghost" data-action="cancel-new-artifact" type="button">Скасувати</button>' : '') +
       '</div></form>';
-  }
-
-  function parseJsonField(id, fallback) {
-    const value = $(id).value.trim();
-    if (!value) return fallback;
-    try { return JSON.parse(value); }
-    catch { throw new Error("Поле «" + id + "» містить некоректний JSON."); }
   }
 
   function artifactFormData() {
     const name = $("artifactName").value.trim();
     if (!name) throw new Error("Вкажіть назву артефакту.");
+    const existing = state.selectedArtifact || {};
+    const structured = buildArtifactStructuredFields(existing, {
+      propertiesDescription: $("artifactPropertiesText").value,
+      visualSilhouette: $("artifactVisualSilhouette").value,
+      visualPalette: $("artifactVisualPalette").value,
+      visualSymbolism: $("artifactVisualSymbolism").value,
+      visualComposition: $("artifactVisualComposition").value,
+      animationSignature: $("artifactAnimationSignature").value,
+      animationDesktop: $("artifactAnimationDesktop").value,
+      animationTablet: $("artifactAnimationTablet").value,
+      animationMobile: $("artifactAnimationMobile").value,
+      acquisitionDescription: $("artifactAcquisitionText").value,
+      assignmentDescription: $("artifactAssignmentText").value,
+      unknownsText: $("artifactUnknownsText").value
+    });
     return {
       name,
       artifact_type: $("artifactType").value.trim(),
-      rarity: $("artifactRarity").value.trim() || null,
       lifecycle_state: $("artifactState").value,
       is_public: $("artifactPublic").value === "true",
       origin_text: $("artifactOrigin").value,
       short_story: $("artifactStory").value,
       legend: $("artifactLegend").value,
-      properties: parseJsonField("artifactProperties", {}),
-      visual_design: parseJsonField("artifactVisual", {}),
-      animation_profile: parseJsonField("artifactAnimation", {}),
-      acquisition_rules: parseJsonField("artifactAcquisition", {}),
-      assignment_rules: parseJsonField("artifactAssignmentRules", {}),
-      unknowns: parseJsonField("artifactUnknowns", [])
+      ...structured
     };
   }
 

@@ -7,7 +7,8 @@ This folder contains the first NOVA NEXT administration interface. It is not lin
 - Sign in with Supabase Auth email/password.
 - Dashboard permission summary.
 - Member directory, profile edit, nickname history, manual rank assignment.
-- Artifact catalogue with cursor-based loading, editable artifact passport, version history, and individual/shared/special assignment controls.
+- Artifact catalogue with cursor-based loading, a Ukrainian plain-language artifact passport, version history, and individual/shared/special assignment controls.
+- Readable design and device-animation fields; hidden structured metadata is preserved when visible fields are edited.
 - Contribution categories, contribution entry, pending/confirmed/cancelled workflow.
 
 ## Still to be built
