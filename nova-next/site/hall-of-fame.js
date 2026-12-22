@@ -117,6 +117,175 @@ $("loreLegendToggle").addEventListener("click",()=>{
  toggle.setAttribute("aria-expanded",String(!expanded));panel.hidden=expanded;toggle.textContent=expanded?"Читати повну легенду":"Згорнути легенду";
 });
 
+
+let publicDossierRequestSerial = 0;
+
+function publicDossierDate(value) {
+ if(!value)return "Дата не вказана";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?String(value):date.toLocaleDateString("uk-UA");
+}
+function publicDossierNumber(value) {
+ return Number(value||0).toLocaleString("uk-UA",{maximumFractionDigits:2});
+}
+function publicDossierValue(item) {
+ if(item.amount!==null&&item.currencyCode)return publicDossierNumber(item.amount)+" "+item.currencyCode;
+ if(item.quantity!==null&&item.unitLabel)return publicDossierNumber(item.quantity)+" "+item.unitLabel;
+ return "Без кількісного показника";
+}
+function addPublicDossierStat(root,value,label) {
+ const card=document.createElement("div");card.className="modal-stat";
+ const strong=document.createElement("b");strong.textContent=String(value);
+ const span=document.createElement("span");span.textContent=label;
+ card.append(strong,span);root.appendChild(card);
+}
+function renderPublicDossier(dossier,p) {
+ const member=dossier.member;
+ $("modalNick").textContent=member.nickname;
+ const currentRank=rankNumber(member.rankCode||"");
+ const rankLabel=member.rankName||(currentRank?RANK_NAMES[currentRank]:"Ранг не вказаний");
+ $("modalRank").textContent=currentRank?currentRank+". "+rankLabel:rankLabel;
+ $("rankStory").textContent=RANK_STORIES[currentRank]||"Публічний опис поточного рангу ще не додано.";
+
+ const awardRoot=$("mainAward");awardRoot.replaceChildren();
+ if(dossier.awards.length){
+  const icon=document.createElement("div");icon.style.fontSize="30px";icon.textContent="✦";
+  const title=document.createElement("strong");title.textContent=dossier.awards[0].name;
+  const description=document.createElement("p");description.textContent=dossier.awards[0].description||"Персональна відзнака NOVA.";
+  awardRoot.append(icon,title,description);
+ }else{
+  const icon=document.createElement("div");icon.style.fontSize="30px";icon.textContent="✧";
+  const title=document.createElement("strong");title.textContent="Відзнаки ще не зафіксовані";
+  const description=document.createElement("p");description.textContent="У новій публічній історії поки немає підтверджених персональних відзнак.";
+  awardRoot.append(icon,title,description);
+ }
+
+ const summary=dossier.contributionSummary||{};
+ const currencies=Object.entries(summary.financialByCurrency||{});
+ const moneySummary=currencies.length?currencies.map(([currency,amount])=>publicDossierNumber(amount)+" "+currency).join(" · "):"—";
+ const uniqueRanks=new Set(dossier.rankHistory.map(x=>x.rankCode||x.rankName).filter(Boolean)).size;
+ const activeDays=new Set(dossier.contributions.map(x=>x.occurredAt?String(x.occurredAt).slice(0,10):"").filter(Boolean)).size;
+ const stats=$("modalStats");stats.replaceChildren();
+ addPublicDossierStat(stats,moneySummary,"Грошові внески · окремо за валютою");
+ addPublicDossierStat(stats,dossier.contributions.length,"Підтверджених записів");
+ addPublicDossierStat(stats,uniqueRanks,"Різних рангів в історії");
+ addPublicDossierStat(stats,activeDays,"Днів з активністю");
+
+ const timeline=$("rankTimeline");timeline.replaceChildren();
+ const rankHistory=[...dossier.rankHistory].sort((a,b)=>String(a.assignedAt||"").localeCompare(String(b.assignedAt||"")));
+ if(rankHistory.length){
+  rankHistory.forEach(item=>{
+   const chip=document.createElement("span");chip.className="rank-chip";
+   chip.textContent=(item.rankName||item.rankCode||"Ранг")+(item.assignedAt?" · "+publicDossierDate(item.assignedAt):"");
+   timeline.appendChild(chip);
+  });
+ }else{
+  const empty=document.createElement("span");empty.className="rank-chip";empty.textContent="Підтвердженої історії рангів поки немає.";
+  timeline.appendChild(empty);
+ }
+
+ const badgeList=$("badgeList");badgeList.replaceChildren();
+ const badgeDetails=$("badgeDetails");badgeDetails.hidden=true;badgeDetails.replaceChildren();badgeDetails.dataset.active="";
+ dossier.awards.forEach((award,index)=>{
+  const button=document.createElement("button");button.type="button";button.className="badge badge-button";
+  button.textContent="✦ "+award.name;button.setAttribute("aria-expanded","false");
+  button.addEventListener("click",()=>{
+   badgeList.querySelectorAll("button").forEach(x=>x.setAttribute("aria-expanded",String(x===button)));
+   badgeDetails.replaceChildren();
+   const title=document.createElement("strong");title.className="badge-detail-title";title.textContent="✦ "+award.name;
+   const meaning=document.createElement("p");meaning.textContent=award.description||"Опис цієї відзнаки ще не додано.";
+   const date=document.createElement("p");date.textContent=award.grantedAt?"Дата отримання: "+publicDossierDate(award.grantedAt):"Дата отримання не вказана.";
+   badgeDetails.append(title,meaning,date);badgeDetails.hidden=false;badgeDetails.dataset.active=String(index);
+  });
+  badgeList.appendChild(button);
+ });
+ if(!dossier.awards.length){
+  const note=document.createElement("p");note.className="dossier-footnote";note.textContent="У новому публічному досьє немає підтверджених відзнак.";
+  badgeList.appendChild(note);
+ }
+
+ const historyRoot=$("history");historyRoot.replaceChildren();
+ const contributions=[...dossier.contributions].sort((a,b)=>String(b.occurredAt||"").localeCompare(String(a.occurredAt||"")));
+ if(contributions.length){
+  contributions.forEach(item=>{
+   const row=document.createElement("div");row.className="history-row";
+   const detail=document.createElement("span");
+   const parts=[publicDossierDate(item.occurredAt),item.categoryLabel];
+   if(item.rankAtTime)parts.push("Ранг на той момент: "+item.rankAtTime);
+   if(item.description)parts.push(item.description);
+   detail.textContent=parts.join(" · ");
+   const value=document.createElement("span");value.textContent=publicDossierValue(item);
+   row.append(detail,value);historyRoot.appendChild(row);
+  });
+ }else{
+  const empty=document.createElement("div");empty.className="history-row";
+  empty.textContent="Підтверджених публічних записів про внески поки немає.";
+  historyRoot.appendChild(empty);
+ }
+
+ const artifactRoot=$("modalArtifact");
+ const artifacts=dossier.artifacts||[];
+ if(artifacts.length){
+  const first=artifacts[0];
+  const rendered=window.NOVA_ARTIFACT&&window.NOVA_ARTIFACT.get?window.NOVA_ARTIFACT.get(p.nick):null;
+  if(!rendered||rendered.id!==first.artifactId)artifactRoot.replaceChildren();
+  renderArtifactLore({
+   id:first.artifactId,name:first.name,type:first.artifactType||"Артефакт NOVA",
+   origin:first.origin||"",story:first.shortStory||"",legend:first.legend||""
+  });
+ }else{
+  artifactRoot.replaceChildren();
+  $("loreTitle").textContent="Артефакт не призначено";
+  $("loreOrigin").textContent="";
+  $("loreStory").textContent="У новому публічному досьє немає активних призначень артефактів.";
+  $("loreLegend").textContent="";$("loreLegend").hidden=true;
+  $("loreLegendToggle").hidden=true;$("loreLegendToggle").setAttribute("aria-expanded","false");
+ }
+ let artifactList=document.getElementById("novaNextArtifactAssignments");
+ if(!artifactList){
+  artifactList=document.createElement("div");artifactList.id="novaNextArtifactAssignments";
+  const legend=$("loreLegend");legend.parentNode.insertBefore(artifactList,legend.nextSibling);
+ }
+ artifactList.replaceChildren();
+ if(artifacts.length>1){
+  const heading=document.createElement("h3");heading.className="modal-section";heading.textContent="Інші призначені артефакти";
+  artifactList.appendChild(heading);
+  artifacts.slice(1).forEach(item=>{
+   const row=document.createElement("div");row.className="history-row";
+   const name=document.createElement("span");name.textContent=item.artifactId+" · "+item.name;
+   const date=document.createElement("span");date.textContent=item.assignedAt?publicDossierDate(item.assignedAt):"";
+   row.append(name,date);artifactList.appendChild(row);
+  });
+ }
+}
+async function loadPublicDossierForPlayer(player) {
+ const config=window.NOVA_NEXT_PUBLIC_CONFIG||{};
+ if(config.dossierMode!=="api")return;
+ const loader=window.NOVA_NEXT_PUBLIC_DOSSIERS;
+ if(!loader){
+  const error=window.NOVA_NEXT_PUBLIC_DOSSIER_ERROR||"Завантажувач досьє NOVA NEXT не налаштований.";
+  throw new Error(error);
+ }
+ const request=++publicDossierRequestSerial;
+ const dossier=await loader.getByCurrentNickname(player.nick);
+ if(request!==publicDossierRequestSerial||activePlayer!==player||$("modal").hidden)return;
+ renderPublicDossier(dossier,player);
+ startDossierTerminal({
+  nick:dossier.member.nickname,
+  currentRankName:$("modalRank").textContent,
+  count:dossier.contributions.length,
+  badges:dossier.awards
+ },null);
+ activateDossierTab("dossierOverview");
+}
+function showPublicDossierError(error) {
+ const status=$("dataStatus");
+ if(!status)return;
+ let detail=document.getElementById("novaNextDossierStatus");
+ if(!detail){detail=document.createElement("span");detail.id="novaNextDossierStatus";detail.className="data-status-detail";status.appendChild(detail);}
+ detail.textContent=" · Досьє NOVA NEXT не завантажено: "+String(error&&error.message||error);
+}
+
 function openModal(p){
  activePlayer=p;lastModalTrigger=document.activeElement;$("modal").hidden=false;document.body.classList.add("modal-open");$("modalNick").textContent=p.nick;$("modalRank").textContent=p.currentRankName;const artifactResult=window.NOVA_ARTIFACT?window.NOVA_ARTIFACT.render("modalArtifact",p.nick):null;if(artifactResult)renderArtifactLore(artifactResult.artifact);activateDossierTab("dossierOverview");$("closeModal").focus();
  $("mainAward").innerHTML='<div style="font-size:30px">'+p.primary.icon+'</div><strong>'+p.primary.name+'</strong><p>'+p.primary.why+'</p>';
@@ -140,6 +309,7 @@ function openModal(p){
  $("modal").setAttribute("aria-hidden","false");
  startDossierTerminal(p,artifactResult&&artifactResult.artifact);
  activateDossierTab("dossierOverview");
+ loadPublicDossierForPlayer(p).catch(showPublicDossierError);
 }
 let dossierTypingTimer=null;
 function startDossierTerminal(p,artifact){
