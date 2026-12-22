@@ -133,6 +133,7 @@
       updateArtifact: (artifactId, data) => admin("PATCH", "/admin/artifacts/" + encodeURIComponent(artifactId), data),
       assignArtifact: (artifactId, data) => admin("POST", "/admin/artifacts/" + encodeURIComponent(artifactId) + "/assignments", data),
       createContribution: data => admin("POST", "/admin/contributions", data),
+      updateContributionStatus: (contributionId, data) => admin("POST", "/admin/contributions/" + encodeURIComponent(contributionId) + "/status", data),
       previewImport: data => admin("POST", "/admin/imports/preview", data),
       commitImport: (batchId, data) => admin("POST", "/admin/imports/" + encodeURIComponent(batchId) + "/commit", data),
       rollbackImport: (batchId, data) => admin("POST", "/admin/imports/" + encodeURIComponent(batchId) + "/rollback", data),
