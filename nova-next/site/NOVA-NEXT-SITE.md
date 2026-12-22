@@ -15,3 +15,7 @@ Before any deployment, compare the rendered pages against the legacy reference o
 ## Public roster data bridge
 
 `galaxy-map.html` now loads an optional data bridge. In `mode: "legacy"` it makes no changes to data loading. In `mode: "api"`, it requests public members from the NOVA NEXT API and converts only the roster into the exact CSV format that the existing Galaxy renderer already consumes. The old layout, map drawing, navigation, and interactions are untouched. API failures are not silently replaced with live CSV data; the existing visible warning/fallback handler reports the issue.
+
+## Hall of Fame public dossier bootstrap
+
+The working copy of `hall-of-fame.html` loads the new public data client, dossier model, roster identity adapter, and dossier loader before its legacy application script. The default public data config remains `mode: "legacy"`, so this does not switch the current contribution totals or top-10. The old page still renders its original UI. The API dossier path is available by stable member code; nickname lookup is only a verified bridge through the current public roster. Do not enable a whole-page API switch until all Hall of Fame activity and top-10 semantics have been migrated and tested.
