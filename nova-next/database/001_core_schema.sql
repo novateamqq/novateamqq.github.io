@@ -98,11 +98,27 @@ create table if not exists public.nova_contribution_categories (
   updated_at timestamptz not null default now()
 );
 
+insert into public.nova_contribution_categories (category_key, label, description, unit_kind, sort_order)
+values
+  ('financial_aid', 'Грошова допомога', 'Фінансова допомога NOVA або безпосередньо учаснику; напрямок фіксується окремо.', 'currency', 10),
+  ('repair_technical', 'Ремонт і технічна допомога', 'Матеріали, ремонт, налаштування та технічні роботи.', 'mixed', 20),
+  ('food_resources', 'Їжа та ресурси', 'Допомога продуктами та іншими потрібними ресурсами.', 'mixed', 30),
+  ('medical_aid', 'Аптечки та медична допомога', 'Медичні матеріали та допомога.', 'mixed', 40),
+  ('recruitment', 'Залучення новачків', 'Запрошення та адаптація нових учасників.', 'people', 50),
+  ('games', 'Проведення ігор', 'Організація та проведення ігрових активностей.', 'events', 60),
+  ('events', 'Організація івентів', 'Підготовка та проведення командних подій.', 'events', 70),
+  ('mentoring', 'Навчання та наставництво', 'Пояснення, навчання, підтримка та передавання досвіду.', 'hours', 80),
+  ('team_support', 'Допомога команді', 'Важливі завдання, вирішення проблем та підтримка NOVA.', 'mixed', 90),
+  ('special_contribution', 'Особливий внесок', 'Інші значущі внески, які не підходять до стандартних категорій.', 'mixed', 100)
+on conflict (category_key) do nothing;
+
 create table if not exists public.nova_contributions (
   contribution_id uuid primary key default gen_random_uuid(),
   member_id uuid references public.nova_members(member_id) on delete restrict,
   category_key text references public.nova_contribution_categories(category_key) on delete set null,
   category_label_snapshot text not null,
+  recipient_member_id uuid references public.nova_members(member_id) on delete restrict,
+  recipient_nickname_snapshot text,
   destination text not null default 'unknown'
     check (destination in ('nova_budget', 'direct_to_player', 'not_financial', 'unknown')),
   amount numeric(18,2),
