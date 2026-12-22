@@ -10,6 +10,7 @@ create sequence if not exists public.nova_member_code_seq;
 create or replace function public.nova_set_member_code()
 returns trigger
 language plpgsql
+security definer
 set search_path = public
 as $$
 begin
@@ -712,6 +713,30 @@ from public.nova_events
 where is_hidden = false and lifecycle_state in ('published', 'active', 'completed');
 
 -- Column-level grants keep private columns inaccessible to anonymous clients.
+-- Remove any default anonymous table grants before exposing safe projections.
+revoke all on table
+  public.nova_members,
+  public.nova_member_nicknames,
+  public.nova_ranks,
+  public.nova_member_rank_history,
+  public.nova_contribution_categories,
+  public.nova_contributions,
+  public.nova_artifacts,
+  public.nova_artifact_versions,
+  public.nova_artifact_tags,
+  public.nova_artifact_relations,
+  public.nova_artifact_assignments,
+  public.nova_awards,
+  public.nova_member_awards,
+  public.nova_events,
+  public.nova_event_participants,
+  public.nova_budget_entries,
+  public.nova_import_batches,
+  public.nova_import_rows,
+  public.nova_admin_users,
+  public.nova_audit_log
+from anon;
+
 grant usage on schema public to anon, authenticated;
 grant select on public.nova_public_members, public.nova_public_artifacts,
   public.nova_public_artifact_assignments, public.nova_public_events
@@ -755,7 +780,6 @@ grant select, insert, update, delete on
   public.nova_audit_log
 to authenticated;
 
-grant usage, select on sequence public.nova_member_code_seq to authenticated;
 
 commit;
 
