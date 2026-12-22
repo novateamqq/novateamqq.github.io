@@ -38,7 +38,9 @@
       const nick = String(nickname || "").trim();
       if (!nick) throw new Error("Не вказано поточний нікнейм.");
       const code = await rosterProvider.getMemberCode(nick);
-      if (!code) throw new Error("Учасника з поточним ніком «" + nick + "» не знайдено в публічному складі.");
+      if (!code) {
+        throw new Error("Учасника з поточним ніком «" + nick + "» не знайдено в публічному складі.");
+      }
       const dossier = await getByMemberCode(code);
       if (dossier.member.nickname !== nick) {
         throw new Error("Нікнейм змінився під час завантаження досьє. Оновіть список учасників.");

@@ -4,31 +4,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const dossierClient = require("../nova-next-public-member-dossier.js");
 
-function fakeDossier(memberCode, nickname) {
-  return {
-    member: {
-      memberCode,
-      nickname,
-      status: "active",
-      joinedAt: null,
-      publicBio: "",
-      rankCode: "01-iskra",
-      rankName: "Іскра",
-      currentRankSince: null
-    },
-    rankHistory: [],
-    awards: [],
-    artifacts: [],
-    contributions: [],
-    contributionSummary: {
-      recordCount: 0,
-      byCategory: {},
-      financialByCurrency: {},
-      quantitiesByCategoryAndUnit: {}
-    }
-  };
-}
-
 test("a public dossier can be loaded directly by permanent member code", async () => {
   const requested = [];
   const client = dossierClient.createClient({
@@ -56,7 +31,7 @@ test("a public dossier can be loaded directly by permanent member code", async (
   assert.equal(result.member.memberCode, "NOVA-M-0007");
 });
 
-test("legacy nickname lookup first resolves a permanent code, then loads that dossier", async () => {
+test("legacy nickname lookup resolves a permanent code before loading the dossier", async () => {
   const calls = [];
   const client = dossierClient.createClient({
     dataClient: {
@@ -85,7 +60,7 @@ test("legacy nickname lookup first resolves a permanent code, then loads that do
   assert.equal(result.member.memberCode, "NOVA-M-0007");
 });
 
-test("unknown nickname and changed nickname are rejected instead of guessing identity", async () => {
+test("unknown or changed nicknames are rejected instead of guessing identity", async () => {
   const client = dossierClient.createClient({
     dataClient: {
       public: {
@@ -110,7 +85,7 @@ test("unknown nickname and changed nickname are rejected instead of guessing ide
   await assert.rejects(client.getByCurrentNickname("Astra_Old"), /Нікнейм змінився/);
 });
 
-test("a failed dossier request is removed from cache so a later attempt can retry", async () => {
+test("failed dossier requests are evicted so the user can retry", async () => {
   let calls = 0;
   const client = dossierClient.createClient({
     dataClient: {
@@ -127,7 +102,7 @@ test("a failed dossier request is removed from cache so a later attempt can retr
         return { member: { memberCode: result.data.member.member_code, nickname: result.data.member.current_nickname } };
       }
     },
-    rosterProvider: { async getMemberCode() { return "NOVA-M-0007"; } }
+    rosterProvider: { async getMemberCode() { return null; } }
   });
 
   await assert.rejects(client.getByMemberCode("NOVA-M-0007"), /Temporary API error/);
