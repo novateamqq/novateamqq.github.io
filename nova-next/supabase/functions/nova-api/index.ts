@@ -50,6 +50,13 @@ function getUserToken(req: Request): string | null {
   return match ? match[1].trim() : null;
 }
 
+async function readJsonObject(req: Request): Promise<Record<string, unknown> | null> {
+  const value = await req.json().catch(() => null);
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
 function createUserScopedClient(token: string | null) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     throw new Error("Supabase environment is not configured.");
@@ -206,6 +213,27 @@ async function adminRoute(
     return json({ data: { counts, permissions } }, 200, origin);
   }
 
+
+  if (route === "/admin/members" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "members.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.nickname !== "string") {
+      return json({ error: "Потрібно вказати нікнейм учасника." }, 400, origin);
+    }
+    const { data, error } = await supabase.rpc("nova_admin_create_member", {
+      p_nickname: body.nickname,
+      p_joined_at: typeof body.joinedAt === "string" && body.joinedAt ? body.joinedAt : null,
+      p_public_bio: typeof body.publicBio === "string" ? body.publicBio : null,
+      p_is_public: typeof body.isPublic === "boolean" ? body.isPublic : true
+    });
+    if (error) {
+      console.error("Create member failed:", error.message);
+      return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    }
+    return json({ data: Array.isArray(data) ? data[0] : data }, 201, origin);
+  }
+
   if (route === "/admin/members/search" && req.method === "POST") {
     const auth = await requirePermission(supabase, token, "members.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
@@ -227,6 +255,41 @@ async function adminRoute(
   }
 
 
+
+  const memberNicknameMatch = route.match(/^\/admin\/members\/([^/]+)\/nicknames$/);
+  if (memberNicknameMatch && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "members.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.nickname !== "string" || typeof body.reason !== "string") {
+      return json({ error: "Потрібні новий нікнейм і причина зміни." }, 400, origin);
+    }
+    const { data, error } = await supabase.rpc("nova_admin_change_nickname", {
+      p_member_id: decodeURIComponent(memberNicknameMatch[1]),
+      p_nickname: body.nickname,
+      p_reason: body.reason
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data: { nickname_id: data } }, 201, origin);
+  }
+
+  const memberRankMatch = route.match(/^\/admin\/members\/([^/]+)\/ranks$/);
+  if (memberRankMatch && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "ranks.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.rankCode !== "string" || typeof body.reason !== "string") {
+      return json({ error: "Потрібні код рангу та причина рішення." }, 400, origin);
+    }
+    const { data, error } = await supabase.rpc("nova_admin_assign_rank", {
+      p_member_id: decodeURIComponent(memberRankMatch[1]),
+      p_rank_code: body.rankCode,
+      p_reason: body.reason
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data: { rank_history_id: data } }, 201, origin);
+  }
+
   const adminMemberMatch = route.match(/^\/admin\/members\/([^/]+)$/);
   if (adminMemberMatch && req.method === "GET") {
     const auth = await requirePermission(supabase, token, "members.manage");
@@ -239,6 +302,33 @@ async function adminRoute(
     if (result.error) return json({ error: "Не вдалося завантажити досьє учасника." }, 500, origin);
     if (!result.data) return json({ error: "Учасника не знайдено." }, 404, origin);
     return json({ data: result.data }, 200, origin);
+  }
+  if (adminMemberMatch && req.method === "PATCH") {
+    const auth = await requirePermission(supabase, token, "members.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.reason !== "string") {
+      return json({ error: "Для зміни профілю потрібна причина." }, 400, origin);
+    }
+    const { reason, ...patch } = body;
+    const { data, error } = await supabase.rpc("nova_admin_update_member", {
+      p_member_id: decodeURIComponent(adminMemberMatch[1]),
+      p_patch: patch,
+      p_reason: reason
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data }, 200, origin);
+  }
+
+
+  if (route === "/admin/artifacts" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "artifacts.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body) return json({ error: "Потрібні дані артефакту." }, 400, origin);
+    const { data, error } = await supabase.rpc("nova_admin_create_artifact", { p_data: body });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data: { artifact_id: data } }, 201, origin);
   }
 
   if (route === "/admin/artifacts/search" && req.method === "POST") {
@@ -260,6 +350,26 @@ async function adminRoute(
   }
 
 
+
+  const artifactAssignmentMatch = route.match(/^\/admin\/artifacts\/([^/]+)\/assignments$/);
+  if (artifactAssignmentMatch && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "artifacts.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.memberId !== "string" || typeof body.assignmentPath !== "string") {
+      return json({ error: "Потрібні учасник і шлях призначення." }, 400, origin);
+    }
+    const { data, error } = await supabase.rpc("nova_admin_assign_artifact", {
+      p_artifact_id: decodeURIComponent(artifactAssignmentMatch[1]),
+      p_member_id: body.memberId,
+      p_assignment_path: body.assignmentPath,
+      p_reason: typeof body.reason === "string" ? body.reason : null,
+      p_legacy_nickname_snapshot: typeof body.legacyNicknameSnapshot === "string" ? body.legacyNicknameSnapshot : null
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data: { assignment_id: data } }, 201, origin);
+  }
+
   const adminArtifactMatch = route.match(/^\/admin\/artifacts\/([^/]+)$/);
   if (adminArtifactMatch && req.method === "GET") {
     const auth = await requirePermission(supabase, token, "artifacts.manage");
@@ -273,6 +383,50 @@ async function adminRoute(
     if (!result.data) return json({ error: "Артефакт не знайдено." }, 404, origin);
     return json({ data: result.data }, 200, origin);
   }
+  if (adminArtifactMatch && req.method === "PATCH") {
+    const auth = await requirePermission(supabase, token, "artifacts.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.reason !== "string") {
+      return json({ error: "Для зміни артефакту потрібна причина." }, 400, origin);
+    }
+    const { reason, ...patch } = body;
+    const { data, error } = await supabase.rpc("nova_admin_update_artifact", {
+      p_artifact_id: decodeURIComponent(adminArtifactMatch[1]),
+      p_patch: patch,
+      p_reason: reason
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data }, 200, origin);
+  }
+
+
+  if (route === "/admin/contributions" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "contributions.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body) return json({ error: "Потрібні дані внеску." }, 400, origin);
+    const { data, error } = await supabase.rpc("nova_admin_create_contribution", { p_data: body });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data: { contribution_id: data } }, 201, origin);
+  }
+
+  const contributionStatusMatch = route.match(/^\/admin\/contributions\/([^/]+)\/status$/);
+  if (contributionStatusMatch && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "contributions.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    if (!body || typeof body.status !== "string" || typeof body.reason !== "string") {
+      return json({ error: "Потрібні новий статус і причина." }, 400, origin);
+    }
+    const { data, error } = await supabase.rpc("nova_admin_update_contribution_status", {
+      p_contribution_id: decodeURIComponent(contributionStatusMatch[1]),
+      p_status: body.status,
+      p_reason: body.reason
+    });
+    if (error) return json({ error: error.message }, error.code === "42501" ? 403 : 400, origin);
+    return json({ data }, 200, origin);
+  }
 
   if (route === "/admin/access/users" && req.method === "GET") {
     const auth = await requirePermission(supabase, token, "admins.manage");
@@ -284,7 +438,7 @@ async function adminRoute(
     return json({ data: result.data }, 200, origin);
   }
 
-  // Mutations are intentionally withheld until audited transactional RPCs are added.
+  // Import commit/rollback and administrator management remain withheld until their dedicated transactional operations are added.
   if (route.startsWith("/admin/")) {
     const permission = route.startsWith("/admin/artifacts") ? "artifacts.manage"
       : route.startsWith("/admin/members") ? "members.manage"
