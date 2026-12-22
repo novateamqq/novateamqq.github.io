@@ -111,7 +111,7 @@ test("anonymous admin calls do not impersonate a logged-in user", async () => {
   await api.admin.getDashboard();
 
   assert.equal(calls.length, 1);
-  assert.match(calls[0].url, /\\/admin\\/dashboard$/);
+  assert.ok(calls[0].url.endsWith("/admin/dashboard"));
   assert.equal(calls[0].options.headers.apikey, "sb_publishable_test");
   assert.equal(calls[0].options.headers.Authorization, undefined);
 });
