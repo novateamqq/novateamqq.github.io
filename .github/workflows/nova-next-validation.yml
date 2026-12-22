@@ -34,6 +34,7 @@ jobs:
         run: |
           node --test \
             nova-next/tests/baseline-parity.test.cjs \
+            nova-next/tests/site-copy.test.cjs \
             nova-next/app/tests/nova-next-data-client.test.cjs \
             nova-next/admin/tests/artifact-form-model.test.cjs
 

@@ -10,7 +10,7 @@ This branch is a non-production workspace for rebuilding NOVA while preserving t
 - Baseline tree: 57 files
 - Branch: `nova-next/rebuild-base-2026-12-22`
 
-The branch was created directly from the baseline commit. The root-level site files and assets are therefore an exact Git snapshot of that baseline. No production file was edited to create this workspace.
+The branch was created directly from the baseline commit. The root-level site files and assets are therefore an exact Git snapshot of that baseline. A separate working copy also lives in `nova-next/site/`; all 57 baseline files are initially byte-for-byte identical and checked in CI. New public-page integration work will happen only in that working copy. No production file was edited to create this workspace.
 
 ## Non-negotiable compatibility rules
 
