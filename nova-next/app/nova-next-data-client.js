@@ -113,6 +113,7 @@
     public: Object.freeze({
       getMembers: () => publicGet("/public/members"),
       getMember: memberCode => publicGet("/public/members/" + encodeURIComponent(memberCode)),
+      getMemberDossier: memberCode => publicGet("/public/member-dossiers/" + encodeURIComponent(memberCode)),
       getArtifacts: () => publicGet("/public/artifacts"),
       getArtifactsPage: options => {
         const params = [];

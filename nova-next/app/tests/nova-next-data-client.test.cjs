@@ -157,3 +157,20 @@ test("anonymous admin calls do not impersonate a logged-in user", async () => {
   assert.equal(calls[0].options.headers.apikey, "sb_publishable_test");
   assert.equal(calls[0].options.headers.Authorization, undefined);
 });
+
+
+test("public member dossiers are requested by the stable public member code", async () => {
+  const { api, calls } = makeClient();
+  api.configure({
+    apiBaseUrl: "https://example.supabase.co/functions/v1/nova-api",
+    publicApiKey: "sb_publishable_test"
+  });
+
+  await api.public.getMemberDossier("NOVA-M-0007 / test");
+
+  assert.equal(
+    calls[0].url,
+    "https://example.supabase.co/functions/v1/nova-api/public/member-dossiers/NOVA-M-0007%20%2F%20test"
+  );
+  assert.equal(calls[0].options.headers.Authorization, undefined);
+});

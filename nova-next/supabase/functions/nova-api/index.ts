@@ -130,6 +130,54 @@ async function publicRoute(
       .maybeSingle();
   }
 
+  const dossierMatch = route.match(/^\/public\/member-dossiers\/([^/]+)$/);
+  if (dossierMatch) {
+    const memberCode = decodeURIComponent(dossierMatch[1]);
+    const [memberResult, rankResult, awardResult, artifactResult, contributionResult] = await Promise.all([
+      supabase.from("nova_public_members")
+        .select("*")
+        .eq("member_code", memberCode)
+        .maybeSingle(),
+      supabase.from("nova_public_rank_history")
+        .select("*")
+        .eq("member_code", memberCode)
+        .order("assigned_at", { ascending: true })
+        .limit(500),
+      supabase.from("nova_public_member_awards")
+        .select("*")
+        .eq("member_code", memberCode)
+        .order("granted_at", { ascending: false })
+        .limit(500),
+      supabase.from("nova_public_artifact_assignments")
+        .select("*")
+        .eq("member_code", memberCode)
+        .order("assigned_at", { ascending: false })
+        .limit(500),
+      supabase.from("nova_public_contributions")
+        .select("*")
+        .eq("contributor_member_code", memberCode)
+        .order("occurred_at", { ascending: false })
+        .order("contribution_id", { ascending: false })
+        .limit(500)
+    ]);
+
+    const failed = [memberResult, rankResult, awardResult, artifactResult, contributionResult]
+      .find((result) => result.error);
+    if (failed) return { data: null, error: { message: failed.error.message } };
+    if (!memberResult.data) return { data: null, error: null };
+
+    return {
+      data: {
+        member: memberResult.data,
+        rank_history: rankResult.data || [],
+        awards: awardResult.data || [],
+        artifacts: artifactResult.data || [],
+        contributions: contributionResult.data || []
+      },
+      error: null
+    };
+  }
+
   if (route === "/public/artifacts") {
     const requestedLimit = Number(searchParams.get("limit") || 100);
     const limit = Number.isFinite(requestedLimit)
