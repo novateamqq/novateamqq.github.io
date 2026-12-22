@@ -1,0 +1,293 @@
+{
+  "repository": "novateamqq/novateamqq.github.io",
+  "baselineCommit": "398ca8424911eca040a7ae19abe3c2fcdc2647d4",
+  "baselineDate": "2026-12-19",
+  "fileCount": 57,
+  "files": [
+    {
+      "path": ".github/workflows/hero-webp.yml",
+      "size": 2207,
+      "blobSha": "8958f3c09550e01a2a088d996999a2be42d4f46a"
+    },
+    {
+      "path": ".github/workflows/optimize-nova-image.yml",
+      "size": 1051,
+      "blobSha": "bbe495a7c4ae157ec78cd232f6cb53fdc08ab292"
+    },
+    {
+      "path": "README.md",
+      "size": 1809,
+      "blobSha": "33dede9e938395521bb96461e8eea4458916bb3d"
+    },
+    {
+      "path": "artifact-assignments.js",
+      "size": 1116,
+      "blobSha": "b03daa8499d4e630762003ed4d5e62492f03b614"
+    },
+    {
+      "path": "artifact-data.js",
+      "size": 40511,
+      "blobSha": "a9e6839a7225e1ed7edea5817f077d5c439dbb15"
+    },
+    {
+      "path": "artifact-engine.js",
+      "size": 5394,
+      "blobSha": "46545442d79e751d772a1d787538aece488a5ff8"
+    },
+    {
+      "path": "assets/audio/nova-expedition-001.mp3",
+      "size": 952484,
+      "blobSha": "6aadc65c66548dc1bd388e03c059691085a99a82"
+    },
+    {
+      "path": "assets/audio/nova-signal.mp3",
+      "size": 188864,
+      "blobSha": "4f136b0a03f0f2f7e6fffec5498820931975d0ea"
+    },
+    {
+      "path": "assets/favicon.png",
+      "size": 2992,
+      "blobSha": "b0d540b4fc50c2f26de3aeb661cd5e02a0df9457"
+    },
+    {
+      "path": "assets/nova-hero.jpg",
+      "size": 466007,
+      "blobSha": "18a8f4054e8831288699cbf896e18c15d2e2ec64"
+    },
+    {
+      "path": "assets/nova-sunrise-world-mobile.webp",
+      "size": 242860,
+      "blobSha": "c61fb4850376043b28eb40de377da18c2015224c"
+    },
+    {
+      "path": "assets/nova-sunrise-world-social.jpg",
+      "size": 324237,
+      "blobSha": "676b099d698c502559b7a33a3ab15f5a3230010a"
+    },
+    {
+      "path": "assets/nova-sunrise-world.png",
+      "size": 3292538,
+      "blobSha": "74a5203fcfa5ea547c61af246b966706eec90bf5"
+    },
+    {
+      "path": "assets/nova-sunrise-world.webp",
+      "size": 540472,
+      "blobSha": "5b68a0404c9dcaa16495543215e2f01db884832b"
+    },
+    {
+      "path": "budget.css",
+      "size": 7181,
+      "blobSha": "9f0bf2a4eac23c926a7825859b3867b377dda710"
+    },
+    {
+      "path": "budget.html",
+      "size": 11704,
+      "blobSha": "d389eac75b8430af7235135095caf490c01e5330"
+    },
+    {
+      "path": "budget.js",
+      "size": 5406,
+      "blobSha": "c49bf1f05de4cb8d55e1211eb4f46a43376bce5a"
+    },
+    {
+      "path": "contributions-data.js",
+      "size": 16324,
+      "blobSha": "22bdbcc4bcc8d4fe2f0fd99afa6d99c0d9c528c0"
+    },
+    {
+      "path": "docs/NOVA-DEVELOPMENT-PLAN.md",
+      "size": 8377,
+      "blobSha": "fb6db2854a277b1d4b2914ac08f3f8cb21867922"
+    },
+    {
+      "path": "dossier-prototype.html",
+      "size": 13282,
+      "blobSha": "32abc4b405f4f766048d2ec25c180ad9843f9c4b"
+    },
+    {
+      "path": "expedition-001.css",
+      "size": 7699,
+      "blobSha": "7786f1979f15898da9db264932a749b77f98334e"
+    },
+    {
+      "path": "expedition-001.html",
+      "size": 12628,
+      "blobSha": "d58230296a8d321915a33729731959f722f91f16"
+    },
+    {
+      "path": "expedition-001.js",
+      "size": 4115,
+      "blobSha": "83ae103fa8f3e4d68d004f36b0efd5ffadc25266"
+    },
+    {
+      "path": "expedition-002.css",
+      "size": 5569,
+      "blobSha": "42263e57d9cdf614cf4cc6a85791710c380d2cdc"
+    },
+    {
+      "path": "expedition-002.html",
+      "size": 7510,
+      "blobSha": "ef527415f53ff437d8cca8b595392df676b672b9"
+    },
+    {
+      "path": "expedition-002.js",
+      "size": 25493,
+      "blobSha": "736c15065b6035575745d2c2fab516c4c6bc7796"
+    },
+    {
+      "path": "expedition-music.js",
+      "size": 1741,
+      "blobSha": "18129d410a5552022ba6cc0975a570d3e4edc862"
+    },
+    {
+      "path": "expedition-promo.css",
+      "size": 4559,
+      "blobSha": "0f9431ba7759e93ad2d10cc475aa0f0df1ce4447"
+    },
+    {
+      "path": "expedition-signal.js",
+      "size": 1871,
+      "blobSha": "5125d51c1717586dc078a77a00dec1edc60ff257"
+    },
+    {
+      "path": "galaxy-map.html",
+      "size": 38353,
+      "blobSha": "a82233dd6c8703dd9f7bff9e4aef0cdd0a54408a"
+    },
+    {
+      "path": "google8744b45d59b478da.html",
+      "size": 53,
+      "blobSha": "a3f35034f0a6f1090ee05976b5113510b1c65859"
+    },
+    {
+      "path": "hall-of-fame.css",
+      "size": 23191,
+      "blobSha": "8e17d1d506657d4867a5fa929ea436a35e74bccd"
+    },
+    {
+      "path": "hall-of-fame.html",
+      "size": 13241,
+      "blobSha": "be10f22d7798541ccc41c77ef4a3d7af7bdb4cd2"
+    },
+    {
+      "path": "hall-of-fame.js",
+      "size": 26142,
+      "blobSha": "185b3a51a2643b6cbbf174f5dd406009d3b48a65"
+    },
+    {
+      "path": "index.html",
+      "size": 18975,
+      "blobSha": "d3b9c18eab325c60f0d94d9785e6d5f3c66c96c3"
+    },
+    {
+      "path": "kodeks.html",
+      "size": 34367,
+      "blobSha": "5277a6a08d2e22fc498293f1c306ed3b7e6e5db1"
+    },
+    {
+      "path": "nova-csv.js",
+      "size": 7498,
+      "blobSha": "1b68e006c2ad4de3e2aba8602494dbe9188c880f"
+    },
+    {
+      "path": "nova-nav.css",
+      "size": 3749,
+      "blobSha": "02e756527efd810b4fe76b7f4e2c05d87c4a9a2f"
+    },
+    {
+      "path": "nova-nav.js",
+      "size": 913,
+      "blobSha": "fae72a62f1a459cf45dde17c5b63c460107a01a7"
+    },
+    {
+      "path": "ranks/01-iskra.html",
+      "size": 15899,
+      "blobSha": "81f33e419040e11eecff2e18dfc11fa7e57da8bf"
+    },
+    {
+      "path": "ranks/02-zirochka.html",
+      "size": 19934,
+      "blobSha": "eb3a686ed5a6879bba0d5d784e3cb67e9f5623ea"
+    },
+    {
+      "path": "ranks/03-kometa.html",
+      "size": 24840,
+      "blobSha": "ff309ae6d27a60fe4727b22e4a637ad635878a75"
+    },
+    {
+      "path": "ranks/04-zirka.html",
+      "size": 21072,
+      "blobSha": "dd159bd6775dcb9727baee1107f2a034388f8ace"
+    },
+    {
+      "path": "ranks/05-meteor.html",
+      "size": 21740,
+      "blobSha": "8b6bead283b76aeed48ec040d37f72d2090175f8"
+    },
+    {
+      "path": "ranks/06-suzirya.html",
+      "size": 18742,
+      "blobSha": "ce4f0908498bc4bd1dcd70482d8c5ca53df0c1c6"
+    },
+    {
+      "path": "ranks/07-suputnyk.html",
+      "size": 22188,
+      "blobSha": "84a2a004da0f5f6c3d3104107dce033495dbd10d"
+    },
+    {
+      "path": "ranks/08-planeta.html",
+      "size": 21963,
+      "blobSha": "b20c11b5c1e6497dc4f0824b5cfe9f0c05714176"
+    },
+    {
+      "path": "ranks/09-sonce.html",
+      "size": 21473,
+      "blobSha": "fdaf3fa685ddb7e6588951fdd8b0d75062249bb0"
+    },
+    {
+      "path": "ranks/10-kosmos.html",
+      "size": 18052,
+      "blobSha": "9cc9447ad9841c7e016b80ed871ea672bd02ea2a"
+    },
+    {
+      "path": "ranks/rank-registry.css",
+      "size": 5954,
+      "blobSha": "5fa6c10ea9a6552f92129df9a115f150c1e56f5f"
+    },
+    {
+      "path": "ranks/rank-registry.js",
+      "size": 7991,
+      "blobSha": "ebb86a7c13063f60d9566cdea5f323bbb7ce2936"
+    },
+    {
+      "path": "robots.txt",
+      "size": 435,
+      "blobSha": "faa9a9e5d7df1b9ccc394493debc1d7e3319f218"
+    },
+    {
+      "path": "script.js",
+      "size": 1079,
+      "blobSha": "739dabe91a2da04c58ce422fae3bb62d47e3f164"
+    },
+    {
+      "path": "sitemap.xml",
+      "size": 1172,
+      "blobSha": "4fbb880e92d04b4bc6febd4282c2f899ec1ef641"
+    },
+    {
+      "path": "style.css",
+      "size": 21890,
+      "blobSha": "2b61753764f70dd9f93ff5756a24e9b93706263a"
+    },
+    {
+      "path": "tests/nova-csv.test.js",
+      "size": 2996,
+      "blobSha": "dd9660ba000e4aff1d030f8abad45dc26fbd0c29"
+    },
+    {
+      "path": "updates.html",
+      "size": 23518,
+      "blobSha": "8c5ec1439897027e475413d3279ad830a037c643"
+    }
+  ]
+}
