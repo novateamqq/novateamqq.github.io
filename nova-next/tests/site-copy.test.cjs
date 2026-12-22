@@ -52,7 +52,17 @@ test("the working NOVA NEXT site preserves the 57-file legacy baseline except ex
       for (const scriptTag of scripts) {
         const count = source.split(scriptTag).length - 1;
         assert.equal(count, 1, "Missing or duplicate NOVA NEXT adapter script: " + scriptTag);
-        source = source.replace(scriptTag + "\n", "");
+        const lineParts = source.split(/(\r?\n)/);
+        let removed = false;
+        for (let i = 0; i < lineParts.length; i += 2) {
+          if (lineParts[i].trim() === scriptTag) {
+            lineParts[i] = "";
+            if (lineParts[i + 1]) lineParts[i + 1] = "";
+            removed = true;
+          }
+        }
+        assert.ok(removed, "Could not strip the allowed adapter script line: " + scriptTag);
+        source = lineParts.join("");
       }
       actualBlobSha = blobShaFromText(source);
     } else {
