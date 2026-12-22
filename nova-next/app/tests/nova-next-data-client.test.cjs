@@ -101,16 +101,17 @@ test("member and artifact identifiers are URL encoded", async () => {
   assert.match(calls[0].url, /AR%20001%2F/);
 });
 
-test("admin routes enforce the admin path prefix in the client contract", async () => {
+test("anonymous admin calls do not impersonate a logged-in user", async () => {
   const { api, calls } = makeClient();
   api.configure({
     apiBaseUrl: "https://example.supabase.co/functions/v1/nova-api",
     publicApiKey: "sb_publishable_test"
   });
 
-  await assert.rejects(
-    () => api.admin.createArtifact({ artifact_id: "AR-TEST" }),
-    (error) => error.code === "API_NOT_CONFIGURED" || error.code === "NETWORK_ERROR"
-  ).catch(() => {});
-  assert.equal(calls.length, 0);
+  await api.admin.getDashboard();
+
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /\\/admin\\/dashboard$/);
+  assert.equal(calls[0].options.headers.apikey, "sb_publishable_test");
+  assert.equal(calls[0].options.headers.Authorization, undefined);
 });
