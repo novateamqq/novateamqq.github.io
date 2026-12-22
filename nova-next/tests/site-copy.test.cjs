@@ -23,7 +23,8 @@ const pageScripts = {
     '<script src="../app/nova-next-public-roster-adapter.js" defer></script>',
     '<script src="nova-next-public-config.js" defer></script>',
     '<script src="nova-next-public-data.js" defer></script>',
-    '<script src="../app/nova-next-public-member-dossier.js" defer></script>'
+    '<script src="../app/nova-next-public-member-dossier.js" defer></script>',
+    '<script src="nova-next-hall-dossier.js" defer></script>'
   ]
 };
 

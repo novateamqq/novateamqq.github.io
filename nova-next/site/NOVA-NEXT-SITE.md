@@ -27,3 +27,5 @@ The isolated `hall-of-fame.html` loads the public member dossier model and stabl
 ## Hall of Fame dossier bridge
 
 The isolated Hall of Fame page loads the new public dossier modules, but the default `dossierMode` is `legacy`. When explicitly set to `api`, a separate bridge listens for the existing modal to open and refreshes its existing tabs from the new public dossier. The original `hall-of-fame.js` is preserved byte-for-byte. The list and top-10 contribution source remain a separate migration task because currencies, quantities, and non-monetary records must not be merged.
+
+`nova-next/site/nova-next-hall-dossier.js` is the optional modal overlay. It observes the existing modal and nickname text, then loads a public dossier by verified stable member code. It runs only when `dossierMode: "api"`; otherwise it exits without changes. The legacy Hall application script remains unchanged.

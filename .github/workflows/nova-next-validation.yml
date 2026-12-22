@@ -59,3 +59,4 @@ jobs:
           node --check nova-next/site/nova-next-public-data.js
           node --check nova-next/admin/admin.js
           node --check nova-next/admin/artifact-form-model.mjs
+          node --check nova-next/site/nova-next-hall-dossier.js
