@@ -7,12 +7,12 @@ This folder contains the first NOVA NEXT administration interface. It is not lin
 - Sign in with Supabase Auth email/password.
 - Dashboard permission summary.
 - Member directory, profile edit, nickname history, manual rank assignment.
-- Artifact catalogue, editable artifact passport, versions and assignment history display.
+- Artifact catalogue with cursor-based loading, editable artifact passport, version history, and individual/shared/special assignment controls.
 - Contribution categories, contribution entry, pending/confirmed/cancelled workflow.
 
 ## Still to be built
 
-- Full artifact assignment UI (the server endpoint exists; the member-picker interaction will be completed after member-permission policy is reviewed).
+- Bulk artifact assignment tools and richer rule validation.
 - Import preview/reconciliation/atomic commit/rollback.
 - Deputy/account management and granular permission editor.
 - Event and expedition management.
@@ -28,6 +28,7 @@ This folder contains the first NOVA NEXT administration interface. It is not lin
 4. Copy `config.example.js` to `config.local.js` and set the development URL and publishable key.
 5. Serve this folder through a local HTTP server; do not open the module page using file://.
 6. Create the first user in Supabase Auth and bootstrap the primary-admin row through a secure one-time database operation.
+7. The local preview origin is pre-allowed as `http://localhost:4173`; from the repository root run `python -m http.server 4173` and open `http://localhost:4173/nova-next/admin/`.
 7. Test sign-in, RLS, permissions, and all transactions before using real data.
 
 The Supabase publishable/anon key is intended for browser clients only when RLS is correctly configured. Never use a service-role/secret key here. The authentication session is stored in sessionStorage in this initial admin interface.
