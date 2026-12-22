@@ -218,6 +218,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       '<option value="' + esc(r.rank_code) + '"' + (r.rank_code === rankCode ? " selected" : "") + '>' +
       esc(r.rank_name) + '</option>'
     ).join("");
+    const rankEditor = state.permissions.ranks
+      ? '<div class="divider"></div><form id="rankForm"><div class="panel-title">Поточний ранг</div><div class="form-grid">' +
+        '<div class="form-field"><label for="memberRank">Призначити ранг</label><select id="memberRank">' +
+        '<option value="">Оберіть ранг</option>' + rankOptions + '</select></div>' +
+        field("Причина рішення", "rankReason", "", "text", false, "Обов'язково для історії") +
+        '</div><div class="form-actions"><button class="button" type="submit">Підтвердити ранг</button></div></form>'
+      : '<div class="divider"></div><div class="muted">Немає окремого дозволу на керування рангами.</div>';
     $("memberDetail").innerHTML =
       '<div class="detail-head"><div><div class="eyebrow">' + esc(m.member_code) +
       '</div><h2>' + esc(nickname) + '</h2><small>Постійний ID: ' + esc(m.member_id) + '</small></div>' +
@@ -238,11 +245,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       field("Новий нік", "newNickname", "", "text", false, "Старий нік залишиться в історії") +
       field("Причина", "nicknameReason", "", "text", false, "Обов'язково") +
       '</div><div class="form-actions"><button class="button" type="submit">Зберегти новий нік</button></div></form>' +
-      '<div class="divider"></div><form id="rankForm"><div class="panel-title">Поточний ранг</div><div class="form-grid">' +
-      '<div class="form-field"><label for="memberRank">Призначити ранг</label><select id="memberRank">' +
-      '<option value="">Оберіть ранг</option>' + rankOptions + '</select></div>' +
-      field("Причина рішення", "rankReason", "", "text", false, "Обов'язково для історії") +
-      '</div><div class="form-actions"><button class="button" type="submit">Підтвердити ранг</button></div></form>' +
+      rankEditor +
       '<div class="divider"></div><div class="panel-title">Історія нікнеймів</div><div class="record-list">' +
       (m.nova_member_nicknames || []).map((n) =>
         '<div class="record-item"><span><strong>' + esc(n.nickname) + '</strong><small>' +
@@ -252,7 +255,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     $("memberEditForm").addEventListener("submit", saveMember);
     $("nicknameForm").addEventListener("submit", saveNickname);
-    $("rankForm").addEventListener("submit", saveRank);
+    if ($("rankForm")) $("rankForm").addEventListener("submit", saveRank);
   }
 
   function field(label, id, value = "", type = "text", disabled = false, placeholder = "") {
@@ -648,7 +651,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     configureApi();
     showApp(session?.user?.email || "Адміністратор");
     await loadDashboard();
-    if (state.permissions.members) {
+    if (state.permissions.ranks) {
       await loadRanks();
     }
   }
