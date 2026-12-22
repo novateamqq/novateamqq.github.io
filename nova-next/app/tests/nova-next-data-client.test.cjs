@@ -101,6 +101,35 @@ test("member and artifact identifiers are URL encoded", async () => {
   assert.match(calls[0].url, /AR%20001%2F/);
 });
 
+test("public artifact catalogue supports cursor pagination", async () => {
+  const { api, calls } = makeClient();
+  api.configure({
+    apiBaseUrl: "https://example.supabase.co/functions/v1/nova-api",
+    publicApiKey: "sb_publishable_test"
+  });
+
+  await api.public.getArtifactsPage({ limit: 50, cursor: 120 });
+
+  assert.ok(calls[0].url.endsWith("/public/artifacts?limit=50&cursor=120"));
+});
+
+test("admin artifact search sends page size and cursor", async () => {
+  const { api, calls } = makeClient();
+  api.configure({
+    apiBaseUrl: "https://example.supabase.co/functions/v1/nova-api",
+    publicApiKey: "sb_publishable_test",
+    getAccessToken: async () => "admin-user-jwt"
+  });
+
+  await api.admin.getArtifactsPage({ limit: 60, cursor: 240, query: "AR-2" });
+
+  assert.ok(calls[0].url.endsWith("/admin/artifacts/search"));
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    limit: 60, cursor: 240, query: "AR-2"
+  });
+  assert.equal(calls[0].options.headers.Authorization, "Bearer admin-user-jwt");
+});
+
 test("anonymous admin calls do not impersonate a logged-in user", async () => {
   const { api, calls } = makeClient();
   api.configure({
