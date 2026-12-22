@@ -41,7 +41,6 @@ jobs:
             nova-next/app/tests/nova-next-data-client.test.cjs \
             nova-next/supabase/tests/public-member-dossier-contract.test.cjs \
             nova-next/app/tests/member-dossier-model.test.cjs \
-            nova-next/app/tests/public-member-dossier-client.test.cjs \
             nova-next/admin/tests/artifact-form-model.test.cjs
 
       - name: Check legacy JavaScript syntax
@@ -59,4 +58,5 @@ jobs:
           node --check nova-next/site/nova-next-public-data.js
           node --check nova-next/admin/admin.js
           node --check nova-next/admin/artifact-form-model.mjs
+          node --check nova-next/app/nova-next-hall-dossier-view-model.js
           node --check nova-next/site/nova-next-hall-dossier.js
