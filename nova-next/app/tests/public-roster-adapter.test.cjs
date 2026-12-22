@@ -85,3 +85,72 @@ test("API mode requires a real API config and does not silently use the legacy s
   await assert.rejects(provider.loadRosterCsv(), /API unavailable/);
   assert.equal(calls, 1);
 });
+
+
+test("API mode intercepts only the roster CSV request and returns the database roster", async () => {
+  const originalCalls = [];
+  const target = {
+    location: { href: "https://novateamqq.github.io/galaxy-map.html" },
+    async fetch(url) {
+      originalCalls.push(url);
+      return new Response("legacy-source", { status: 200 });
+    }
+  };
+  let apiCalls = 0;
+  const dataClient = {
+    configure() {},
+    public: {
+      async getMembers() {
+        apiCalls++;
+        return { data: [
+          { current_nickname: "Astra", rank_code: "01-iskra" },
+          { current_nickname: "Orion", rank_code: "06-suzirya" }
+        ] };
+      }
+    }
+  };
+  const provider = adapter.createProvider({
+    mode: "api",
+    apiBaseUrl: "https://project.example/functions/v1/nova-api",
+    publicApiKey: "publishable-key"
+  }, dataClient);
+  provider.installFetch(target);
+
+  const rosterResponse = await target.fetch(
+    "https://docs.google.com/spreadsheets/d/e/example/pub?gid=1208070091&single=true&output=csv"
+  );
+  assert.equal(await rosterResponse.text(), "Нік,Поточний ранг\r\nAstra,1\r\nOrion,6");
+
+  const contributionsResponse = await target.fetch(
+    "https://docs.google.com/spreadsheets/d/e/example/pub?gid=0&single=true&output=csv"
+  );
+  assert.equal(await contributionsResponse.text(), "legacy-source");
+  assert.equal(apiCalls, 1);
+  assert.equal(originalCalls.length, 1);
+});
+
+test("an API roster error is returned to the page and does not invoke the legacy roster fetch", async () => {
+  let legacyFetchCalls = 0;
+  const target = {
+    location: { href: "https://novateamqq.github.io/galaxy-map.html" },
+    async fetch() {
+      legacyFetchCalls++;
+      return new Response("stale-csv", { status: 200 });
+    }
+  };
+  const provider = adapter.createProvider({
+    mode: "api",
+    apiBaseUrl: "https://project.example/functions/v1/nova-api",
+    publicApiKey: "publishable-key"
+  }, {
+    configure() {},
+    public: { async getMembers() { throw new Error("Database unavailable"); } }
+  });
+  provider.installFetch(target);
+
+  await assert.rejects(
+    target.fetch("https://docs.google.com/spreadsheets/d/e/example/pub?gid=1208070091&single=true&output=csv"),
+    /Database unavailable/
+  );
+  assert.equal(legacyFetchCalls, 0);
+});

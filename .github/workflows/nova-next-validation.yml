@@ -49,3 +49,8 @@ jobs:
           node --check budget.js
           node --check script.js
           node --check ranks/rank-registry.js
+          node --check nova-next/app/nova-next-public-roster-adapter.js
+          node --check nova-next/site/nova-next-public-config.js
+          node --check nova-next/site/nova-next-public-data.js
+          node --check nova-next/admin/admin.js
+          node --check nova-next/admin/artifact-form-model.mjs
