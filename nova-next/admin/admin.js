@@ -12,6 +12,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     members: [],
     ranks: [],
     artifacts: [],
+    artifactNextCursor: 0,
+    artifactHasMore: false,
+    artifactPageLoading: false,
     categories: [],
     contributions: [],
     selectedMember: null,
@@ -353,12 +356,35 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     } catch (error) { showGlobal(error.message, "error"); }
   }
 
-  async function loadArtifacts() {
+  async function loadArtifacts(options = {}) {
     if (!state.permissions.artifacts) return;
+    const reset = options.reset !== false;
+    if (state.artifactPageLoading) return;
+    if (!reset && !state.artifactHasMore) return;
+    if (reset) {
+      state.artifacts = [];
+      state.artifactNextCursor = 0;
+      state.artifactHasMore = false;
+    }
     const lifecycleState = $("artifactStateFilter").value;
-    const data = payload(await call(() => state.api.admin.getArtifacts(lifecycleState ? { lifecycleState } : {})));
-    state.artifacts = Array.isArray(data) ? data : [];
+    const filters = {
+      lifecycleState: lifecycleState || undefined,
+      query: $("artifactSearch").value.trim() || undefined,
+      limit: 60,
+      cursor: reset ? 0 : state.artifactNextCursor
+    };
+    state.artifactPageLoading = true;
     renderArtifacts();
+    try {
+      const result = await call(() => state.api.admin.getArtifactsPage(filters));
+      const rows = Array.isArray(result?.data) ? result.data : [];
+      state.artifacts = reset ? rows : state.artifacts.concat(rows);
+      state.artifactNextCursor = result?.page?.nextCursor ?? null;
+      state.artifactHasMore = !!result?.page?.hasMore;
+    } finally {
+      state.artifactPageLoading = false;
+      renderArtifacts();
+    }
   }
 
   function renderArtifacts() {
@@ -367,12 +393,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       !query || (item.artifact_id + " " + item.name).toLocaleLowerCase("uk").includes(query)
     );
     $("artifactCount").textContent = String(rows.length);
-    $("artifactList").innerHTML = rows.length ? rows.map((item) =>
+    const cards = rows.length ? rows.map((item) =>
       '<button class="record-item' + (state.selectedArtifact?.artifact_id === item.artifact_id ? " selected" : "") +
       '" data-action="select-artifact" data-id="' + esc(item.artifact_id) + '" type="button">' +
       '<span><strong>' + esc(item.name) + '</strong><small>' + esc(item.artifact_type || "Тип не визначено") +
       '</small></span><span class="record-code">' + esc(item.artifact_id) + '</span></button>'
     ).join("") : '<div class="empty">Артефактів за цими умовами не знайдено.</div>';
+    const more = state.artifactHasMore
+      ? '<button class="button ghost wide" data-action="load-more-artifacts" type="button">' +
+        (state.artifactPageLoading ? "Завантаження…" : "Завантажити ще артефакти") + '</button>'
+      : '';
+    $("artifactList").innerHTML = cards + more;
   }
 
   async function selectArtifact(artifactId) {
@@ -751,7 +782,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     $("memberSearch").addEventListener("input", renderMembers);
     $("memberStatusFilter").addEventListener("change", () => loadMembers().catch((e) => showGlobal(e.message, "error")));
     $("artifactSearch").addEventListener("input", renderArtifacts);
-    $("artifactStateFilter").addEventListener("change", () => loadArtifacts().catch((e) => showGlobal(e.message, "error")));
+    $("artifactSearch").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") loadArtifacts({ reset: true }).catch((e) => showGlobal(e.message, "error"));
+    });
+    $("artifactSearch").addEventListener("change", () => loadArtifacts({ reset: true }).catch((e) => showGlobal(e.message, "error")));
+    $("artifactStateFilter").addEventListener("change", () => loadArtifacts({ reset: true }).catch((e) => showGlobal(e.message, "error")));
     $("contributionStatusFilter").addEventListener("change", () => loadContributions().catch((e) => showGlobal(e.message, "error")));
     $("contributionCategoryFilter").addEventListener("change", () => loadContributions().catch((e) => showGlobal(e.message, "error")));
     $("newMemberButton").addEventListener("click", showNewMemberForm);
@@ -777,6 +812,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       try {
         if (action === "select-member") await selectMember(id);
         if (action === "select-artifact") await selectArtifact(id);
+        if (action === "load-more-artifacts") await loadArtifacts({ reset: false });
         if (action === "cancel-new-member") {
           state.selectedMember = null;
           $("memberDetail").innerHTML = '<div class="empty large">Оберіть учасника зі списку.</div>';
