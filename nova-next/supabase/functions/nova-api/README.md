@@ -5,7 +5,7 @@ This Edge Function is the server-side boundary for the new data model. It is not
 ## Implemented public GET routes
 
 - `/public/members` and `/public/members/:memberCode`
-- `/public/member-dossiers/:memberCode` (member, rank history, public awards, active public artifacts, and hall-visible confirmed contributions)
+- `/public/member-dossiers/:memberCode` (member, rank history, public awards, active public artifacts, and hall-visible confirmed contributions). The client-side dossier model keeps monetary totals grouped by currency and non-monetary quantities grouped by category and unit; it never merges unlike measures.
 - `/public/artifacts` and `/public/artifacts/:artifactId`
 - `/public/artifact-assignments`
 - `/public/events`
