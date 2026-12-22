@@ -299,7 +299,11 @@ begin
     coalesce(p_data->'unknowns', '[]'::jsonb),
     auth.uid(), auth.uid()
   )
-  returning to_jsonb(nova_artifacts) into v_after;
+  returning artifact_id into v_id;
+
+  select to_jsonb(a) into v_after
+  from public.nova_artifacts a
+  where a.artifact_id = v_id;
 
   perform public.nova_write_audit(
     'artifact.created', 'artifact', v_id, null, v_after, 'Створення артефакту'
