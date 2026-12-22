@@ -69,7 +69,7 @@ test("the working NOVA NEXT site preserves the 57-file legacy baseline except ex
       "Working copy differs from the frozen baseline: " + item.path
     );
   }
-
+});
 
 test("the working Hall of Fame view script preserves all original bytes", () => {
   const item = baseline.files.find((file) => file.path === "hall-of-fame.js");
@@ -82,4 +82,3 @@ test("the working Hall of Fame view script preserves all original bytes", () => 
   assert.equal(actual, item.blobSha, "The original Hall of Fame script was modified");
 });
 
-});
