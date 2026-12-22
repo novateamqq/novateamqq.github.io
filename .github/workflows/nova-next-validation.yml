@@ -42,6 +42,7 @@ jobs:
             nova-next/supabase/tests/public-member-dossier-contract.test.cjs \
             nova-next/app/tests/member-dossier-model.test.cjs \
             nova-next/admin/tests/artifact-form-model.test.cjs
+            nova-next/firebase/tests/config-contract.test.cjs
 
       - name: Check legacy JavaScript syntax
         run: |
