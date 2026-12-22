@@ -57,7 +57,7 @@ test("the working NOVA NEXT site preserves the 57-file legacy baseline except ex
         let start = tagIndex;
         const lineStart = source.lastIndexOf("\n", tagIndex - 1) + 1;
         const linePrefix = source.slice(lineStart, tagIndex);
-        if (linePrefix.trim() === "") {
+        if (linePrefix.length > 0 && linePrefix.trim() === "") {
           // Remove the line break and indentation added for a standalone adapter tag.
           start = Math.max(0, lineStart - 1);
         } else if (source.slice(0, start).endsWith("  ")) {
