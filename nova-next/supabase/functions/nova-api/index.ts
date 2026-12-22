@@ -234,6 +234,17 @@ async function adminRoute(
     return json({ data: Array.isArray(data) ? data[0] : data }, 201, origin);
   }
 
+
+  if (route === "/admin/ranks" && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "ranks.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const result = await supabase.from("nova_ranks")
+      .select("rank_code,rank_name,sort_order,description,is_active")
+      .eq("is_active", true).order("sort_order", { ascending: true });
+    if (result.error) return json({ error: "Не вдалося завантажити ранги." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
   if (route === "/admin/members/search" && req.method === "POST") {
     const auth = await requirePermission(supabase, token, "members.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
@@ -401,6 +412,23 @@ async function adminRoute(
   }
 
 
+
+
+  if (route === "/admin/contributions/search" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "contributions.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const body = await readJsonObject(req);
+    const filters = body || {};
+    let query = supabase.from("nova_contributions")
+      .select("contribution_id,member_id,category_key,category_label_snapshot,recipient_member_id,recipient_nickname_snapshot,destination,amount,currency_code,quantity,unit_label,occurred_at,description,status,rank_at_time,legacy_nickname_snapshot")
+      .order("occurred_at", { ascending: false }).limit(500);
+    if (typeof filters.status === "string" && filters.status) query = query.eq("status", filters.status);
+    if (typeof filters.categoryKey === "string" && filters.categoryKey) query = query.eq("category_key", filters.categoryKey);
+    if (typeof filters.memberId === "string" && filters.memberId) query = query.eq("member_id", filters.memberId);
+    const result = await query;
+    if (result.error) return json({ error: "Не вдалося завантажити внески." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
 
   if (route === "/admin/contributions/categories" && req.method === "GET") {
     const auth = await requirePermission(supabase, token, "contributions.manage");
