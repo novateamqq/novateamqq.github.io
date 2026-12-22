@@ -1,0 +1,1 @@
+Temporary connector write check for the isolated NOVA NEXT branch.
