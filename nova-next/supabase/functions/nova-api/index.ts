@@ -210,7 +210,8 @@ async function adminRoute(
     const auth = await requirePermission(supabase, token, "members.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
 
-    const body = await req.json().catch(() => ({}));
+    const rawBody = await req.json().catch(() => ({}));
+    const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {};
     let query = supabase.from("nova_members")
       .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,is_current,valid_from),nova_member_rank_history(rank_code,is_current,assigned_at,reason)")
       .order("member_code", { ascending: true }).limit(500);
@@ -225,11 +226,27 @@ async function adminRoute(
     return json({ data: result.data }, 200, origin);
   }
 
+
+  const adminMemberMatch = route.match(/^\/admin\/members\/([^/]+)$/);
+  if (adminMemberMatch && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "members.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const memberId = decodeURIComponent(adminMemberMatch[1]);
+    const result = await supabase.from("nova_members")
+      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,valid_from,valid_until,is_current),nova_member_rank_history(rank_code,assigned_at,valid_until,is_current,decision_type,reason,rank_at_source)")
+      .eq("member_id", memberId)
+      .maybeSingle();
+    if (result.error) return json({ error: "Не вдалося завантажити досьє учасника." }, 500, origin);
+    if (!result.data) return json({ error: "Учасника не знайдено." }, 404, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
   if (route === "/admin/artifacts/search" && req.method === "POST") {
     const auth = await requirePermission(supabase, token, "artifacts.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
 
-    const body = await req.json().catch(() => ({}));
+    const rawBody = await req.json().catch(() => ({}));
+    const body = rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {};
     let query = supabase.from("nova_artifacts").select("*")
       .order("artifact_id", { ascending: true }).limit(1000);
     if (body.lifecycleState) query = query.eq("lifecycle_state", String(body.lifecycleState));
@@ -239,6 +256,21 @@ async function adminRoute(
     }
     const result = await query;
     if (result.error) return json({ error: "Не вдалося завантажити каталог артефактів." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
+
+  const adminArtifactMatch = route.match(/^\/admin\/artifacts\/([^/]+)$/);
+  if (adminArtifactMatch && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "artifacts.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const artifactId = decodeURIComponent(adminArtifactMatch[1]);
+    const result = await supabase.from("nova_artifacts")
+      .select("*,nova_artifact_tags(tag,tag_kind),nova_artifact_versions(version_number,snapshot,change_reason,changed_at),nova_artifact_assignments(assignment_id,member_id,assignment_path,assignment_status,assigned_at,ended_at,reason,legacy_nickname_snapshot)")
+      .eq("artifact_id", artifactId)
+      .maybeSingle();
+    if (result.error) return json({ error: "Не вдалося завантажити артефакт." }, 500, origin);
+    if (!result.data) return json({ error: "Артефакт не знайдено." }, 404, origin);
     return json({ data: result.data }, 200, origin);
   }
 
