@@ -1,0 +1,48 @@
+name: NOVA NEXT validation
+
+on:
+  push:
+    branches:
+      - nova-next/rebuild-base-2026-12-22
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-next-validation-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline-and-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify unchanged legacy site and NOVA NEXT contracts
+        run: |
+          node --test \
+            nova-next/tests/baseline-parity.test.cjs \
+            nova-next/app/tests/nova-next-data-client.test.cjs
+
+      - name: Check legacy JavaScript syntax
+        run: |
+          node --check artifact-data.js
+          node --check artifact-assignments.js
+          node --check artifact-engine.js
+          node --check nova-csv.js
+          node --check hall-of-fame.js
+          node --check budget.js
+          node --check script.js
+          node --check ranks/rank-registry.js
