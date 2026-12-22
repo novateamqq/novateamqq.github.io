@@ -324,6 +324,24 @@ create table if not exists public.nova_import_rows (
   created_at timestamptz not null default now()
 );
 
+
+create table if not exists public.nova_journal_entries (
+  journal_entry_id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  excerpt text,
+  body_markdown text not null default '',
+  lifecycle_state text not null default 'draft'
+    check (lifecycle_state in ('draft', 'published', 'archived')),
+  is_public boolean not null default false,
+  published_at timestamptz,
+  sort_order integer not null default 0,
+  created_by uuid references auth.users(id) on delete set null,
+  updated_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.nova_admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   role text not null check (role in ('primary_admin', 'deputy')),
@@ -404,6 +422,7 @@ alter table public.nova_event_participants enable row level security;
 alter table public.nova_budget_entries enable row level security;
 alter table public.nova_import_batches enable row level security;
 alter table public.nova_import_rows enable row level security;
+alter table public.nova_journal_entries enable row level security;
 alter table public.nova_admin_users enable row level security;
 alter table public.nova_audit_log enable row level security;
 
@@ -629,6 +648,18 @@ for all to authenticated
 using (public.nova_has_permission('imports.manage'))
 with check (public.nova_has_permission('imports.manage'));
 
+
+drop policy if exists nova_journal_public_read on public.nova_journal_entries;
+create policy nova_journal_public_read on public.nova_journal_entries
+for select to anon, authenticated
+using (is_public = true and lifecycle_state = 'published');
+
+drop policy if exists nova_journal_admin_manage on public.nova_journal_entries;
+create policy nova_journal_admin_manage on public.nova_journal_entries
+for all to authenticated
+using (public.nova_has_permission('journal.manage'))
+with check (public.nova_has_permission('journal.manage'));
+
 drop policy if exists nova_admin_users_self_read on public.nova_admin_users;
 create policy nova_admin_users_self_read on public.nova_admin_users
 for select to authenticated
@@ -712,6 +743,29 @@ select event_id, event_key, title, description, event_type, lifecycle_state, sta
 from public.nova_events
 where is_hidden = false and lifecycle_state in ('published', 'active', 'completed');
 
+
+create or replace view public.nova_public_budget_summary
+with (security_invoker = true)
+as
+select
+  currency_code,
+  coalesce(sum(amount) filter (where entry_type = 'income'), 0) as total_income,
+  coalesce(sum(amount) filter (where entry_type = 'expense'), 0) as total_expenses,
+  coalesce(sum(amount) filter (where entry_type = 'transfer'), 0) as total_transfers,
+  coalesce(sum(case when entry_type = 'income' then amount
+                    when entry_type = 'expense' then -amount
+                    else 0 end), 0) as net_balance
+from public.nova_budget_entries
+where is_public = true and status = 'confirmed'
+group by currency_code;
+
+create or replace view public.nova_public_journal
+with (security_invoker = true)
+as
+select journal_entry_id, slug, title, excerpt, body_markdown, published_at, sort_order
+from public.nova_journal_entries
+where is_public = true and lifecycle_state = 'published';
+
 -- Column-level grants keep private columns inaccessible to anonymous clients.
 -- Remove any default anonymous table grants before exposing safe projections.
 revoke all on table
@@ -734,12 +788,14 @@ revoke all on table
   public.nova_import_batches,
   public.nova_import_rows,
   public.nova_admin_users,
-  public.nova_audit_log
+  public.nova_audit_log,
+  public.nova_journal_entries
 from anon;
 
 grant usage on schema public to anon, authenticated;
 grant select on public.nova_public_members, public.nova_public_artifacts,
-  public.nova_public_artifact_assignments, public.nova_public_events
+  public.nova_public_artifact_assignments, public.nova_public_events,
+  public.nova_public_budget_summary, public.nova_public_journal
   to anon, authenticated;
 
 grant select (member_id, member_code, status, joined_at, public_bio, is_public)
@@ -756,6 +812,10 @@ grant select (assignment_id, artifact_id, member_id, assignment_path, assignment
   on public.nova_artifact_assignments to anon, authenticated;
 grant select (event_id, event_key, title, description, event_type, lifecycle_state, is_hidden, starts_at, ends_at)
   on public.nova_events to anon, authenticated;
+grant select (entry_type, amount, currency_code, is_public, status)
+  on public.nova_budget_entries to anon, authenticated;
+grant select (journal_entry_id, slug, title, excerpt, body_markdown, lifecycle_state, is_public, published_at, sort_order)
+  on public.nova_journal_entries to anon, authenticated;
 
 grant select, insert, update, delete on
   public.nova_members,
@@ -777,7 +837,8 @@ grant select, insert, update, delete on
   public.nova_import_batches,
   public.nova_import_rows,
   public.nova_admin_users,
-  public.nova_audit_log
+  public.nova_audit_log,
+  public.nova_journal_entries
 to authenticated;
 
 
