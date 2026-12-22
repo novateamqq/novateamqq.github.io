@@ -5,6 +5,7 @@
  */
 window.NOVA_NEXT_PUBLIC_CONFIG = Object.freeze({
   mode: "legacy",
+  dossierMode: "legacy",
   apiBaseUrl: "",
   publicApiKey: ""
 });

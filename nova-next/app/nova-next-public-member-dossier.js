@@ -56,5 +56,28 @@
     return Object.freeze({ getByMemberCode, getByCurrentNickname, clear });
   }
 
+
+  if (root && root.NOVA_NEXT_DATA && root.NOVA_NEXT_MEMBER_DOSSIER && root.NOVA_NEXT_ROSTER_ADAPTER) {
+    try {
+      const config = root.NOVA_NEXT_PUBLIC_CONFIG || {};
+      const provider = root.NOVA_NEXT_ROSTER_ADAPTER.createProvider({
+        ...config,
+        mode: config.dossierMode || "legacy"
+      }, root.NOVA_NEXT_DATA);
+      root.NOVA_NEXT_PUBLIC_DOSSIER_PROVIDER = provider;
+      root.NOVA_NEXT_PUBLIC_DOSSIERS = api.createClient({
+        dataClient: root.NOVA_NEXT_DATA,
+        dossierModel: root.NOVA_NEXT_MEMBER_DOSSIER,
+        rosterProvider: provider
+      });
+      root.NOVA_NEXT_PUBLIC_DOSSIER_ERROR = null;
+    } catch (error) {
+      root.NOVA_NEXT_PUBLIC_DOSSIER_ERROR = String(error && error.message || error);
+      if (root.console && typeof root.console.error === "function") {
+        root.console.error("NOVA NEXT dossier bootstrap:", error);
+      }
+    }
+  }
+
   return Object.freeze({ createClient });
 });

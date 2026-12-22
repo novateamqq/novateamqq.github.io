@@ -19,3 +19,7 @@ Before any deployment, compare the rendered pages against the legacy reference o
 ## Hall of Fame public dossier bootstrap
 
 The working copy of `hall-of-fame.html` loads the new public data client, dossier model, roster identity adapter, and dossier loader before its legacy application script. The default public data config remains `mode: "legacy"`, so this does not switch the current contribution totals or top-10. The old page still renders its original UI. The API dossier path is available by stable member code; nickname lookup is only a verified bridge through the current public roster. Do not enable a whole-page API switch until all Hall of Fame activity and top-10 semantics have been migrated and tested.
+
+## Hall of Fame dossier bridge
+
+The isolated `hall-of-fame.html` loads the public member dossier model and stable-code resolver, but the new dossier mode is disabled by default (`dossierMode: "legacy"`). When explicitly configured for the test backend, the modal can refresh its existing tabs from the public dossier endpoint by stable member code. The current top-10/list contribution pipeline is not switched by this flag; it remains a separate migration task because monetary amounts, currencies, quantities, and non-monetary records must not be mixed.
