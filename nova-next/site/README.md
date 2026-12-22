@@ -1,13 +1,33 @@
-# NOVA NEXT — working copy of the existing site
+# NOVA — NOVATEAMQQ
 
-This folder is the byte-for-byte copy of all 57 files from the approved legacy baseline commit.
+Офіційний сайт команди NOVA: https://novateamqq.github.io/
 
-- Source baseline: `398ca8424911eca040a7ae19abe3c2fcdc2647d4`
-- Original public pages, page-specific styles, scripts, assets, audio, rank pages, expeditions, and navigation are preserved.
-- Root-level repository pages remain the immutable reference snapshot.
-- New NOVA NEXT data adapters and integration code will be added only inside this working copy.
-- Do not add the admin panel to the public navigation.
-- This folder is not deployed and has no live database configuration.
-- Its relative page paths and filenames are kept so the site can later be promoted to the root without redesigning routes.
+Статичний сайт на HTML, CSS і JavaScript. Працює через GitHub Pages, без збірки та фреймворків.
 
-Before any deployment, compare the rendered pages against the legacy reference on desktop, tablet, and mobile.
+## Основні сторінки
+
+- `index.html` — головна сторінка NOVA.
+- `galaxy-map.html` — галактична мапа та склад команди.
+- `budget.html` — фінансовий калькулятор NOVA.
+- `ranks/` — десять окремих сторінок рангів від «Іскри» до «Космосу».
+- `assets/` — зображення, іконки та інші ресурси.
+
+## Локальний перегляд
+
+Відкрийте `index.html` у сучасному браузері. Для функцій, які завантажують зовнішні дані, зручніше запускати сайт через локальний вебсервер.
+
+## Публікація
+
+Репозиторій: `novateamqq/novateamqq.github.io`
+
+GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/(root)`.
+
+Після публікації сайт доступний за адресою https://novateamqq.github.io/.
+
+## Технології та особливості
+
+- HTML, CSS і JavaScript без етапу збірки.
+- Адаптивна верстка для мобільних і настільних пристроїв.
+- Canvas-анімації на сторінках рангів і мапі.
+- Підтримка налаштування `prefers-reduced-motion`.
+- Дані мапи можуть завантажуватися із зовнішньої таблиці; передбачено резервний знімок даних.
