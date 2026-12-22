@@ -154,3 +154,25 @@ test("an API roster error is returned to the page and does not invoke the legacy
   );
   assert.equal(legacyFetchCalls, 0);
 });
+
+
+test("an API configuration error blocks the legacy roster request without affecting other fetches", async () => {
+  const calls = [];
+  const target = {
+    location: { href: "https://novateamqq.github.io/galaxy-map.html" },
+    async fetch(url) {
+      calls.push(url);
+      return new Response("other-resource", { status: 200 });
+    }
+  };
+  const error = new Error("Invalid NOVA NEXT API configuration");
+  adapter.installUnavailableGuard(target, error);
+
+  await assert.rejects(
+    target.fetch("https://docs.google.com/spreadsheets/d/e/example/pub?gid=1208070091&single=true&output=csv"),
+    /Invalid NOVA NEXT API configuration/
+  );
+  const other = await target.fetch("https://example.com/asset.json");
+  assert.equal(await other.text(), "other-resource");
+  assert.deepEqual(calls, ["https://example.com/asset.json"]);
+});

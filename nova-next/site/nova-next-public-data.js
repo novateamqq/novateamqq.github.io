@@ -2,14 +2,35 @@
  * new NOVA NEXT API, then serializes that data into the exact CSV shape the
  * existing Galaxy page already understands. The page's layout and renderer
  * remain unchanged. API failures are allowed to reach the page's visible
- * error/fallback handling; they are never silently replaced by a stale CSV.
+ * error/fallback handling; they are never silently replaced by a live CSV.
  */
 (() => {
   "use strict";
   const adapter = window.NOVA_NEXT_ROSTER_ADAPTER;
-  if (!adapter) throw new Error("NOVA NEXT roster adapter is missing.");
   const config = window.NOVA_NEXT_PUBLIC_CONFIG || { mode: "legacy" };
-  const provider = adapter.createProvider(config, window.NOVA_NEXT_DATA || null);
-  provider.installFetch(window);
-  window.NOVA_NEXT_PUBLIC_DATA = provider;
+
+  try {
+    if (!adapter) throw new Error("NOVA NEXT roster adapter is missing.");
+    const provider = adapter.createProvider(config, window.NOVA_NEXT_DATA || null);
+    provider.installFetch(window);
+    window.NOVA_NEXT_PUBLIC_DATA = provider;
+  } catch (error) {
+    const apiMode = config && config.mode === "api";
+    window.NOVA_NEXT_PUBLIC_DATA = {
+      mode: apiMode ? "api-error" : "legacy-error",
+      error: String(error && error.message || error)
+    };
+    if (apiMode && adapter && typeof adapter.installUnavailableGuard === "function") {
+      adapter.installUnavailableGuard(window, error);
+    } else if (apiMode) {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = function (resource, init) {
+        if (adapter && adapter.isRosterCsvUrl(resource, window.location.href)) {
+          return Promise.reject(error);
+        }
+        return originalFetch(resource, init);
+      };
+    }
+    console.error("NOVA NEXT public data adapter:", error);
+  }
 })();

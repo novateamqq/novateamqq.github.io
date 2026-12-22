@@ -75,6 +75,21 @@
       url.searchParams.get("output") === "csv";
   }
 
+  function installUnavailableGuard(target, error) {
+    if (!target || typeof target.fetch !== "function") {
+      throw new Error("Браузерний fetch недоступний.");
+    }
+    if (target.__novaNextRosterFetchInstalled) return;
+    const originalFetch = target.fetch.bind(target);
+    target.fetch = function (resource, init) {
+      if (isRosterCsvUrl(resource, target.location && target.location.href)) {
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
+      return originalFetch(resource, init);
+    };
+    target.__novaNextRosterFetchInstalled = true;
+  }
+
   function createProvider(config, dataClient) {
     const settings = config && typeof config === "object" ? config : { mode: "legacy" };
     const mode = settings.mode || "legacy";
