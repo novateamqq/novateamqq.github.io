@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050a12">
+  <meta name="robots" content="noindex,nofollow">
+  <title>NOVA ADMIN — Центр керування</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="../app/nova-next-data-client.js"></script>
+  <script src="./config.local.js"></script>
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="https://novateamqq.github.io/" aria-label="Повернутися на сайт NOVA">
+      <span class="brand-mark">N</span>
+      <span><b>NOVA</b><small>ADMIN · CENTER</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="environment"><i></i> ІЗОЛЬОВАНЕ СЕРЕДОВИЩЕ NOVA NEXT</span>
+      <span id="sessionLabel" class="session-label">Сеанс не активний</span>
+      <button id="signOutButton" class="button ghost small hidden" type="button">Вийти</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="setupNotice" class="notice notice-info hidden">
+      <b>Підключення ще не налаштовано.</b>
+      <p>Це окремий інтерфейс NOVA NEXT. Для входу потрібні URL тестового Supabase-проєкту та публічний ключ у локальному файлі <code>config.local.js</code>. Реальний проєкт поки не створений, жодні секретні ключі сюди додавати не можна.</p>
+    </section>
+
+    <section id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="eyebrow">ЗАХИЩЕНИЙ ДОСТУП</div>
+        <h1>Центр керування <span>NOVA</span></h1>
+        <p class="muted">Окремий адміністративний простір. Публічний сайт, його меню та сторінки не змінюються.</p>
+        <form id="loginForm">
+          <label for="emailInput">Електронна пошта</label>
+          <input id="emailInput" type="email" autocomplete="username" required placeholder="admin@example.com">
+          <label for="passwordInput">Пароль</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" required placeholder="Пароль облікового запису">
+          <button id="loginButton" class="button primary wide" type="submit">Увійти до NOVA ADMIN</button>
+        </form>
+        <div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+        <div class="login-foot">Доступ визначається сервером і правами облікового запису. Сам факт входу не надає адміністративних повноважень.</div>
+      </div>
+      <div class="login-side">
+        <div class="orbital-mark" aria-hidden="true"><span></span><i></i><b></b></div>
+        <h2>Люди — це головне.</h2>
+        <p>Керуйте даними, історією, артефактами та розвитком NOVA в одному просторі.</p>
+      </div>
+    </section>
+
+    <section id="adminView" class="admin-layout hidden">
+      <aside class="sidebar">
+        <div class="sidebar-heading">РОБОЧИЙ ПРОСТІР</div>
+        <button class="nav-item active" data-view="dashboard" type="button"><span>◈</span> Огляд</button>
+        <button class="nav-item" data-view="members" type="button"><span>✦</span> Учасники</button>
+        <button class="nav-item" data-view="artifacts" type="button"><span>◇</span> Артефакти</button>
+        <button class="nav-item" data-view="contributions" type="button"><span>↗</span> Внески</button>
+        <div class="sidebar-heading muted-heading">НАСТУПНІ МОДУЛІ</div>
+        <button class="nav-item future" data-view="events" type="button"><span>⌁</span> Події та експедиції <em>далі</em></button>
+        <button class="nav-item future" data-view="imports" type="button"><span>⇧</span> Імпорт старої NOVA <em>далі</em></button>
+        <button class="nav-item future" data-view="access" type="button"><span>⚿</span> Доступ і заступники <em>далі</em></button>
+        <div class="sidebar-bottom">
+          <span class="status-dot"></span>
+          <span>Середовище не підключене до production</span>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <div class="workspace-head">
+          <div>
+            <div class="eyebrow">NOVA NEXT / ADMINISTRATION</div>
+            <h1 id="viewTitle">Огляд системи</h1>
+          </div>
+          <div class="workspace-meta">
+            <span id="permissionBadge" class="tag">Перевірка прав…</span>
+            <button id="refreshButton" class="button ghost small" type="button">Оновити</button>
+          </div>
+        </div>
+        <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+
+        <section id="view-dashboard" class="view-panel active">
+          <p class="muted">Стан модулів та доступні операції вашого облікового запису.</p>
+          <div id="dashboardCards" class="stats-grid"></div>
+          <div class="panel">
+            <div class="panel-title">Поточний етап</div>
+            <p>Зараз підключені базові операції з учасниками, рангами, артефактами та внесками. Імпорт, керування заступниками, події й повний бюджетний модуль будуть відкриті після реалізації та тестування їхніх серверних операцій.</p>
+          </div>
+        </section>
+
+        <section id="view-members" class="view-panel">
+          <div class="toolbar">
+            <input id="memberSearch" type="search" placeholder="Пошук за ніком або NOVA ID">
+            <select id="memberStatusFilter">
+              <option value="">Усі статуси</option>
+              <option value="active">Активні</option>
+              <option value="temporarily_inactive">Тимчасово неактивні</option>
+              <option value="archived">Архівовані</option>
+            </select>
+            <button id="newMemberButton" class="button primary" type="button">＋ Новий учасник</button>
+          </div>
+          <div class="split-layout">
+            <div class="panel list-panel">
+              <div class="panel-title">Учасники <span id="memberCount" class="count">0</span></div>
+              <div id="memberList" class="record-list"><div class="empty">Завантаження…</div></div>
+            </div>
+            <div id="memberDetail" class="panel detail-panel">
+              <div class="empty large">Оберіть учасника зі списку або створіть новий профіль.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-artifacts" class="view-panel">
+          <div class="toolbar">
+            <input id="artifactSearch" type="search" placeholder="Пошук за ID або назвою">
+            <select id="artifactStateFilter">
+              <option value="">Усі стани</option>
+              <option value="draft">Чернетки</option>
+              <option value="published">Опубліковані</option>
+              <option value="archived">Архів</option>
+            </select>
+            <button id="newArtifactButton" class="button primary" type="button">＋ Новий артефакт</button>
+          </div>
+          <div class="split-layout">
+            <div class="panel list-panel">
+              <div class="panel-title">Каталог <span id="artifactCount" class="count">0</span></div>
+              <div id="artifactList" class="record-list"><div class="empty">Завантаження…</div></div>
+            </div>
+            <div id="artifactDetail" class="panel detail-panel">
+              <div class="empty large">Оберіть артефакт або створіть нову чернетку.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-contributions" class="view-panel">
+          <div class="toolbar">
+            <select id="contributionStatusFilter">
+              <option value="">Усі статуси</option>
+              <option value="pending">Очікують підтвердження</option>
+              <option value="confirmed">Підтверджені</option>
+              <option value="cancelled">Скасовані</option>
+            </select>
+            <select id="contributionCategoryFilter"><option value="">Усі категорії</option></select>
+            <button id="newContributionButton" class="button primary" type="button">＋ Додати внесок</button>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Журнал внесків <span id="contributionCount" class="count">0</span></div>
+            <div id="contributionList" class="table-wrap"><div class="empty">Завантаження…</div></div>
+          </div>
+          <div id="contributionEditor" class="panel editor-panel hidden"></div>
+        </section>
+
+        <section id="view-events" class="view-panel">
+          <div class="panel placeholder-panel"><div class="eyebrow">НАСТУПНИЙ МОДУЛЬ</div><h2>Події та експедиції</h2><p>Створення, умови проходження, учасники, підтвердження результатів та винагороди. Серверні операції ще не завершені, тому цей розділ поки не змінює дані.</p></div>
+        </section>
+        <section id="view-imports" class="view-panel">
+          <div class="panel placeholder-panel"><div class="eyebrow">НАСТУПНИЙ МОДУЛЬ</div><h2>Імпорт старої NOVA</h2><p>Попередній перегляд, зіставлення учасників, пошук дублікатів, перевірка записів і цілісний імпорт. До реалізації цих перевірок дані не записуються.</p></div>
+        </section>
+        <section id="view-access" class="view-panel">
+          <div class="panel placeholder-panel"><div class="eyebrow">НАСТУПНИЙ МОДУЛЬ</div><h2>Доступ і заступники</h2><p>Окремі облікові записи, персональні права, відкликання доступу та аудит. Керування ролями ще не підключено.</p></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">NOVA NEXT · ЛЮДИ ЦЕ ГОЛОВНЕ · ІЗОЛЬОВАНА РОЗРОБКА</footer>
+</body>
+</html>
