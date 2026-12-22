@@ -144,4 +144,52 @@ test("the browser data client rejects service-role keys by design", () => {
   assert.match(source, /SERVICE_ROLE_KEY_REJECTED/);
   assert.match(source, /serviceRoleKey/);
   assert.match(source, /getAccessToken/);
+ 
+test("the NOVA NEXT legacy seed package preserves all original artifact text and assignments", () => {
+  const seed = JSON.parse(read("nova-next/seeds/legacy-artifact-catalog.json"));
+  const sourceArtifacts = readJsonAssignment(read("artifact-data.js"), "NOVA_ARTIFACTS");
+  const sourceAssignments = readJsonAssignment(read("artifact-assignments.js"), "NOVA_ARTIFACT_ASSIGNMENTS");
+
+  assert.equal(seed.format, "nova-legacy-artifact-catalog");
+  assert.equal(seed.importStatus, "staging_only_not_imported");
+  assert.equal(seed.catalogCount, 36);
+  assert.equal(seed.catalog.length, sourceArtifacts.length);
+  assert.deepEqual(
+    seed.catalog.map((item) => ({
+      artifactId: item.artifactId,
+      name: item.name,
+      artifactType: item.artifactType,
+      origin: item.origin,
+      shortStory: item.shortStory,
+      legend: item.legend
+    })),
+    sourceArtifacts.map((item) => ({
+      artifactId: item.id,
+      name: item.name,
+      artifactType: item.type,
+      origin: item.origin,
+      shortStory: item.story,
+      legend: item.legend
+    }))
+  );
+
+  const expectedAssignments = Object.entries(sourceAssignments)
+    .map(([legacyNickname, artifactId]) => ({ legacyNickname, artifactId }))
+    .sort((a, b) => a.legacyNickname.localeCompare(b.legacyNickname));
+  const actualAssignments = seed.legacyAssignments.rows
+    .map(({ legacyNickname, artifactId }) => ({ legacyNickname, artifactId }))
+    .sort((a, b) => a.legacyNickname.localeCompare(b.legacyNickname));
+
+  assert.equal(seed.legacyAssignments.count, 35);
+  assert.deepEqual(actualAssignments, expectedAssignments);
+  assert.ok(seed.legacyAssignments.rows.every((row) =>
+    row.memberId === null && row.reconciliationStatus === "pending_member_identity"
+  ));
+  assert.deepEqual(seed.legacyUnassignedArtifactIds, ["AR-28"]);
+  assert.ok(seed.catalog.every((item) =>
+    item.rarity === null &&
+    item.properties === null &&
+    item.acquisitionRules === null &&
+    item.assignmentRules === null
+  ));
 });
