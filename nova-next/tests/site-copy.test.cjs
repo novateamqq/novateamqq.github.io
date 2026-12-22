@@ -55,7 +55,14 @@ test("the working NOVA NEXT site preserves the 57-file legacy baseline except ex
         const tagIndex = source.indexOf(scriptTag);
         assert.notEqual(tagIndex, -1, "Could not find the allowed adapter script: " + scriptTag);
         let start = tagIndex;
-        if (source.slice(0, start).endsWith("  ")) start -= 2;
+        const lineStart = source.lastIndexOf("\n", tagIndex - 1) + 1;
+        const linePrefix = source.slice(lineStart, tagIndex);
+        if (linePrefix.trim() === "") {
+          // Remove the line break and indentation added for a standalone adapter tag.
+          start = Math.max(0, lineStart - 1);
+        } else if (source.slice(0, start).endsWith("  ")) {
+          start -= 2;
+        }
         let end = tagIndex + scriptTag.length;
         if (source.slice(end).startsWith("\r\n")) end += 2;
         else if (source.slice(end).startsWith("\n")) end += 1;
