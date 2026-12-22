@@ -785,7 +785,6 @@ with (security_invoker = true)
 as
 select
   contribution_id,
-  member_id,
   category_label_snapshot,
   destination,
   amount,
@@ -880,7 +879,7 @@ grant select (event_id, event_key, title, description, event_type, lifecycle_sta
 grant select (award_id, is_public) on public.nova_awards to anon, authenticated;
 grant select (entry_type, amount, currency_code, is_public, status)
   on public.nova_budget_entries to anon, authenticated;
-grant select (contribution_id, member_id, category_label_snapshot, destination, amount, currency_code, quantity, unit_label, occurred_at, description, rank_at_time, legacy_nickname_snapshot, status, is_hall_visible)
+grant select (contribution_id, category_label_snapshot, destination, amount, currency_code, quantity, unit_label, occurred_at, description, rank_at_time, legacy_nickname_snapshot, status, is_hall_visible)
   on public.nova_contributions to anon, authenticated;
 grant select (journal_entry_id, slug, title, excerpt, body_markdown, lifecycle_state, is_public, published_at, sort_order)
   on public.nova_journal_entries to anon, authenticated;
