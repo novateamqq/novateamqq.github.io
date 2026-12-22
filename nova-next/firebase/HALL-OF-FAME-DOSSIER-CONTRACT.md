@@ -25,6 +25,19 @@ The count, total, dates, and rank set match the legacy snapshot. This is a verif
 
 V4 currently omits the two optional legacy CSV fields `color` and `note` from its visible contribution rows. They must not be discarded during import: preserve the raw source row and retain mapped values privately until their meaning and public visibility are reviewed.
 
+
+## 1A. V4 implementation audit — items to refactor, not copy literally
+
+The V4 HTML is a static design prototype. It does not call Firebase or the NOVA NEXT API.
+
+- Its profile cards and artifact catalogue are hard-coded demo objects. ASTRA-07, ORION-12, LYRA-04, and VECTOR-09 are visual sample profiles, not records to import as real participants.
+- The 117-row contribution array is a single global fixture. `buildDossierStats()` totals that array, and `renderActivity()` renders it directly. Before connecting real data, move contributions into the selected member dossier and derive every statistic from that member's own confirmed records. Otherwise one member's history could be shown under another member.
+- The Karlos rank timeline and awards are separately hard-coded demo metadata. The rank-at-time values in contribution rows are verified legacy snapshots; they do not by themselves prove the exact date of a manual rank-change event. Import rank-history events and award grants only from a separately verified source or explicit admin decision.
+- V4's contribution rows display date, rank, and numeric value, but do not include the legacy color/note fields or source row identity. Keep these in the import staging record and map them only after review.
+- The artifact detail view is data-driven from a local catalogue object, but the catalogue is not yet the full 50-entry editable database catalogue. AR-16 currently uses a glyph fallback rather than its own authored animation.
+
+The current `nova-next-member-dossier-model.js` also needs a contract update before Firebase integration: it currently normalizes `amount/currencyCode` and `quantity/unitLabel`, but has no explicit legacy-unclassified numeric value, no legacy color/note snapshots, and treats `rank_at_time` as a single string. Do not patch this model until the normalized field names and visibility policy are agreed and covered by tests.
+
 ## 2. Identity and member card projection
 
 Permanent `memberCode` is the identity. Nicknames are mutable labels and must never be used as document identity.
