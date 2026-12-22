@@ -1,0 +1,311 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_KEY =
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
+  Deno.env.get("SUPABASE_ANON_KEY") ??
+  "";
+
+const allowedOrigins = new Set(
+  (Deno.env.get("NOVA_ALLOWED_ORIGINS") ??
+    "https://novateamqq.github.io,http://localhost:4173,http://127.0.0.1:4173")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean),
+);
+
+function corsHeaders(origin: string | null): HeadersInit {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+    "Access-Control-Allow-Headers": "apikey, authorization, content-type, x-request-id",
+    "Vary": "Origin",
+  };
+  if (origin && allowedOrigins.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+function json(data: unknown, status: number, origin: string | null): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders(origin),
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+function routeFromUrl(url: URL): string {
+  const marker = "/nova-api";
+  const index = url.pathname.indexOf(marker);
+  const raw = index >= 0 ? url.pathname.slice(index + marker.length) : url.pathname;
+  return raw || "/";
+}
+
+function getUserToken(req: Request): string | null {
+  const header = req.headers.get("Authorization") ?? "";
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
+}
+
+function createUserScopedClient(token: string | null) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error("Supabase environment is not configured.");
+  }
+  return createClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: {
+      headers: token ? { Authorization: "Bearer " + token } : {},
+    },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
+async function requirePermission(
+  supabase: ReturnType<typeof createUserScopedClient>,
+  token: string | null,
+  permission: string,
+): Promise<{ ok: true; userId: string } | { ok: false; status: number; message: string }> {
+  if (!token) {
+    return { ok: false, status: 401, message: "Потрібен вхід адміністратора." };
+  }
+
+  const { data: userData, error: userError } = await supabase.auth.getUser(token);
+  if (userError || !userData.user) {
+    return { ok: false, status: 401, message: "Сеанс недійсний або завершився." };
+  }
+
+  const { data: allowed, error: permissionError } = await supabase.rpc(
+    "nova_has_permission",
+    { permission_key: permission },
+  );
+
+  if (permissionError) {
+    console.error("Permission check failed:", permissionError.message);
+    return { ok: false, status: 500, message: "Не вдалося перевірити права доступу." };
+  }
+  if (allowed !== true) {
+    return { ok: false, status: 403, message: "Недостатньо прав для цієї операції." };
+  }
+  return { ok: true, userId: userData.user.id };
+}
+
+async function publicRoute(
+  supabase: ReturnType<typeof createUserScopedClient>,
+  route: string,
+) {
+  if (route === "/public/members") {
+    return await supabase.from("nova_public_members")
+      .select("*").order("member_code", { ascending: true }).limit(1000);
+  }
+
+  const memberMatch = route.match(/^\/public\/members\/([^/]+)$/);
+  if (memberMatch) {
+    return await supabase.from("nova_public_members")
+      .select("*")
+      .eq("member_code", decodeURIComponent(memberMatch[1]))
+      .maybeSingle();
+  }
+
+  if (route === "/public/artifacts") {
+    return await supabase.from("nova_public_artifacts")
+      .select("*").order("artifact_id", { ascending: true }).limit(1000);
+  }
+
+  const artifactMatch = route.match(/^\/public\/artifacts\/([^/]+)$/);
+  if (artifactMatch) {
+    return await supabase.from("nova_public_artifacts")
+      .select("*")
+      .eq("artifact_id", decodeURIComponent(artifactMatch[1]))
+      .maybeSingle();
+  }
+
+  if (route === "/public/artifact-assignments") {
+    return await supabase.from("nova_public_artifact_assignments")
+      .select("*").order("assigned_at", { ascending: false }).limit(2000);
+  }
+
+  if (route === "/public/events") {
+    return await supabase.from("nova_public_events")
+      .select("*").order("starts_at", { ascending: true }).limit(500);
+  }
+
+  if (route === "/public/budget-summary") {
+    return await supabase.from("nova_public_budget_summary").select("*");
+  }
+
+  if (route === "/public/journal") {
+    return await supabase.from("nova_public_journal")
+      .select("*").order("sort_order", { ascending: true })
+      .order("published_at", { ascending: false }).limit(500);
+  }
+
+  return null;
+}
+
+async function adminRoute(
+  supabase: ReturnType<typeof createUserScopedClient>,
+  token: string | null,
+  req: Request,
+  route: string,
+  origin: string | null,
+): Promise<Response> {
+  if (route === "/admin/dashboard" && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "dashboard.read");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+
+    const can = async (permission: string) => {
+      const result = await supabase.rpc("nova_has_permission", { permission_key: permission });
+      return !result.error && result.data === true;
+    };
+
+    const permissions = {
+      members: await can("members.manage"),
+      artifacts: await can("artifacts.manage"),
+      contributions: await can("contributions.manage"),
+      events: await can("events.manage"),
+      budget: await can("budget.manage"),
+    };
+
+    const counts: Record<string, number | null> = {
+      members: null, artifacts: null, contributions: null, events: null, budgetEntries: null,
+    };
+
+    const queries = await Promise.all([
+      permissions.members
+        ? supabase.from("nova_members").select("member_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+      permissions.artifacts
+        ? supabase.from("nova_artifacts").select("artifact_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+      permissions.contributions
+        ? supabase.from("nova_contributions").select("contribution_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+      permissions.events
+        ? supabase.from("nova_events").select("event_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+      permissions.budget
+        ? supabase.from("nova_budget_entries").select("budget_entry_id", { count: "exact", head: true })
+        : Promise.resolve({ count: null, error: null }),
+    ]);
+
+    const names = ["members", "artifacts", "contributions", "events", "budgetEntries"];
+    for (let i = 0; i < names.length; i++) {
+      if (queries[i].error) {
+        console.error("Dashboard count failed:", names[i], queries[i].error.message);
+        return json({ error: "Не вдалося завантажити адміністративну статистику." }, 500, origin);
+      }
+      counts[names[i]] = queries[i].count;
+    }
+
+    return json({ data: { counts, permissions } }, 200, origin);
+  }
+
+  if (route === "/admin/members/search" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "members.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+
+    const body = await req.json().catch(() => ({}));
+    let query = supabase.from("nova_members")
+      .select("member_id,member_code,status,joined_at,public_bio,private_notes,is_public,created_at,updated_at,nova_member_nicknames(nickname,is_current,valid_from),nova_member_rank_history(rank_code,is_current,assigned_at,reason)")
+      .order("member_code", { ascending: true }).limit(500);
+
+    if (body.status) query = query.eq("status", String(body.status));
+    if (body.query) {
+      const term = String(body.query).trim().slice(0, 80).replace(/[,%()]/g, " ");
+      if (term) query = query.ilike("member_code", "%" + term + "%");
+    }
+    const result = await query;
+    if (result.error) return json({ error: "Не вдалося завантажити учасників." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
+  if (route === "/admin/artifacts/search" && req.method === "POST") {
+    const auth = await requirePermission(supabase, token, "artifacts.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+
+    const body = await req.json().catch(() => ({}));
+    let query = supabase.from("nova_artifacts").select("*")
+      .order("artifact_id", { ascending: true }).limit(1000);
+    if (body.lifecycleState) query = query.eq("lifecycle_state", String(body.lifecycleState));
+    if (body.query) {
+      const term = String(body.query).trim().slice(0, 100);
+      if (term) query = query.ilike("name", "%" + term.replace(/[,%()]/g, " ") + "%");
+    }
+    const result = await query;
+    if (result.error) return json({ error: "Не вдалося завантажити каталог артефактів." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
+  if (route === "/admin/access/users" && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "admins.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const result = await supabase.from("nova_admin_users")
+      .select("user_id,role,permissions,is_active,created_at,updated_at")
+      .order("created_at", { ascending: true });
+    if (result.error) return json({ error: "Не вдалося завантажити адміністраторів." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
+  // Mutations are intentionally withheld until audited transactional RPCs are added.
+  if (route.startsWith("/admin/")) {
+    const permission = route.startsWith("/admin/artifacts") ? "artifacts.manage"
+      : route.startsWith("/admin/members") ? "members.manage"
+      : route.startsWith("/admin/contributions") ? "contributions.manage"
+      : route.startsWith("/admin/imports") ? "imports.manage"
+      : route.startsWith("/admin/access") ? "admins.manage"
+      : "dashboard.read";
+    const auth = await requirePermission(supabase, token, permission);
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    return json({
+      error: "Цю зміну ще не підключено. Спочатку буде додано транзакційну серверну операцію та журнал аудиту.",
+      code: "MUTATION_NOT_IMPLEMENTED"
+    }, 501, origin);
+  }
+
+  return json({ error: "Маршрут не знайдено." }, 404, origin);
+}
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+  if (!["GET", "POST", "PATCH"].includes(req.method)) {
+    return json({ error: "HTTP-метод не підтримується." }, 405, origin);
+  }
+  if (origin && !allowedOrigins.has(origin)) {
+    return json({ error: "Origin не дозволений." }, 403, origin);
+  }
+
+  try {
+    const token = getUserToken(req);
+    const supabase = createUserScopedClient(token);
+    const route = routeFromUrl(new URL(req.url));
+
+    if (route.startsWith("/public/")) {
+      if (req.method !== "GET") return json({ error: "Публічний API доступний лише для читання." }, 405, origin);
+      const result = await publicRoute(supabase, route);
+      if (!result) return json({ error: "Маршрут не знайдено." }, 404, origin);
+      if (result.error) {
+        console.error("Public query failed:", result.error.message);
+        return json({ error: "Не вдалося отримати публічні дані." }, 500, origin);
+      }
+      return json({ data: result.data }, 200, origin);
+    }
+
+    if (route.startsWith("/admin/")) {
+      return await adminRoute(supabase, token, req, route, origin);
+    }
+
+    return json({ error: "Маршрут не знайдено." }, 404, origin);
+  } catch (error) {
+    console.error("NOVA API error:", error);
+    return json({ error: "Внутрішня помилка NOVA NEXT API." }, 500, origin);
+  }
+});
