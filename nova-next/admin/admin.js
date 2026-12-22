@@ -650,9 +650,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   async function startSession(session) {
     configureApi();
     showApp(session?.user?.email || "Адміністратор");
-    await loadDashboard();
-    if (state.permissions.ranks) {
-      await loadRanks();
+    try {
+      await loadDashboard();
+      if (state.permissions.ranks) {
+        await loadRanks();
+      }
+    } catch (error) {
+      showGlobal("Вхід виконано, але цей обліковий запис не має доступу до адміністративного огляду: " + error.message, "error");
+      $("permissionBadge").textContent = "Доступ обмежено";
     }
   }
 
