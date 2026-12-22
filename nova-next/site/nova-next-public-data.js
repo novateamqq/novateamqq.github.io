@@ -25,9 +25,15 @@
     } else if (apiMode) {
       const originalFetch = window.fetch.bind(window);
       window.fetch = function (resource, init) {
-        if (adapter && adapter.isRosterCsvUrl(resource, window.location.href)) {
-          return Promise.reject(error);
-        }
+        let isRosterRequest = false;
+        try {
+          const requestUrl = new URL(typeof resource === "string" ? resource : resource.url, window.location.href);
+          isRosterRequest = requestUrl.hostname === "docs.google.com" &&
+            requestUrl.pathname.includes("/spreadsheets/") &&
+            requestUrl.searchParams.get("gid") === "1208070091" &&
+            requestUrl.searchParams.get("output") === "csv";
+        } catch (_) {}
+        if (isRosterRequest) return Promise.reject(error);
         return originalFetch(resource, init);
       };
     }

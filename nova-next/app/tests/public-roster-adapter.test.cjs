@@ -176,3 +176,40 @@ test("an API configuration error blocks the legacy roster request without affect
   assert.equal(await other.text(), "other-resource");
   assert.deepEqual(calls, ["https://example.com/asset.json"]);
 });
+
+
+test("API mode fails closed if the adapter script itself is unavailable", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const source = fs.readFileSync(
+    path.join(__dirname, "../../site/nova-next-public-data.js"),
+    "utf8"
+  );
+  const originalCalls = [];
+  const window = {
+    location: { href: "https://novateamqq.github.io/galaxy-map.html" },
+    NOVA_NEXT_PUBLIC_CONFIG: { mode: "api" },
+    NOVA_NEXT_ROSTER_ADAPTER: null,
+    fetch: async (url) => {
+      originalCalls.push(url);
+      return new Response("legacy-source", { status: 200 });
+    }
+  };
+  vm.runInNewContext(source, {
+    window,
+    URL,
+    Promise,
+    console: { error() {} }
+  });
+
+  assert.equal(window.NOVA_NEXT_PUBLIC_DATA.mode, "api-error");
+  await assert.rejects(
+    window.fetch("https://docs.google.com/spreadsheets/d/e/example/pub?gid=1208070091&single=true&output=csv"),
+    /adapter is missing/
+  );
+  assert.equal(originalCalls.length, 0);
+  const other = await window.fetch("https://example.com/image.png");
+  assert.equal(await other.text(), "legacy-source");
+  assert.equal(originalCalls.length, 1);
+});
