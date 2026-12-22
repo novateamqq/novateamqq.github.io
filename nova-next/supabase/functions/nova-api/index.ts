@@ -401,6 +401,17 @@ async function adminRoute(
   }
 
 
+
+  if (route === "/admin/contributions/categories" && req.method === "GET") {
+    const auth = await requirePermission(supabase, token, "contributions.manage");
+    if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
+    const result = await supabase.from("nova_contribution_categories")
+      .select("category_key,label,description,unit_kind,is_active,sort_order")
+      .order("sort_order", { ascending: true });
+    if (result.error) return json({ error: "Не вдалося завантажити категорії внесків." }, 500, origin);
+    return json({ data: result.data }, 200, origin);
+  }
+
   if (route === "/admin/contributions" && req.method === "POST") {
     const auth = await requirePermission(supabase, token, "contributions.manage");
     if (!auth.ok) return json({ error: auth.message }, auth.status, origin);
