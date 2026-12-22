@@ -114,6 +114,12 @@
       getMembers: () => publicGet("/public/members"),
       getMember: memberCode => publicGet("/public/members/" + encodeURIComponent(memberCode)),
       getArtifacts: () => publicGet("/public/artifacts"),
+      getArtifactsPage: options => {
+        const params = [];
+        if (options && options.limit) params.push("limit=" + encodeURIComponent(options.limit));
+        if (options && options.cursor) params.push("cursor=" + encodeURIComponent(options.cursor));
+        return publicGet("/public/artifacts" + (params.length ? "?" + params.join("&") : ""));
+      },
       getArtifact: artifactId => publicGet("/public/artifacts/" + encodeURIComponent(artifactId)),
       getArtifactAssignments: () => publicGet("/public/artifact-assignments"),
       getEvents: () => publicGet("/public/events"),
@@ -130,6 +136,7 @@
       changeNickname: (memberId, data) => admin("POST", "/admin/members/" + encodeURIComponent(memberId) + "/nicknames", data),
       assignRank: (memberId, data) => admin("POST", "/admin/members/" + encodeURIComponent(memberId) + "/ranks", data),
       getArtifacts: filters => admin("POST", "/admin/artifacts/search", filters || {}),
+      getArtifactsPage: filters => admin("POST", "/admin/artifacts/search", filters || {}),
       getArtifact: artifactId => admin("GET", "/admin/artifacts/" + encodeURIComponent(artifactId)),
       createArtifact: data => admin("POST", "/admin/artifacts", data),
       updateArtifact: (artifactId, data) => admin("PATCH", "/admin/artifacts/" + encodeURIComponent(artifactId), data),
