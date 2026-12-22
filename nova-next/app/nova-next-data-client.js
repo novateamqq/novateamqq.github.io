@@ -123,6 +123,7 @@
     admin: Object.freeze({
       getDashboard: () => admin("GET", "/admin/dashboard"),
       getMembers: filters => admin("POST", "/admin/members/search", filters || {}),
+      getRanks: () => admin("GET", "/admin/ranks"),
       getMember: memberId => admin("GET", "/admin/members/" + encodeURIComponent(memberId)),
       createMember: data => admin("POST", "/admin/members", data),
       updateMember: (memberId, data) => admin("PATCH", "/admin/members/" + encodeURIComponent(memberId), data),
@@ -134,6 +135,7 @@
       updateArtifact: (artifactId, data) => admin("PATCH", "/admin/artifacts/" + encodeURIComponent(artifactId), data),
       assignArtifact: (artifactId, data) => admin("POST", "/admin/artifacts/" + encodeURIComponent(artifactId) + "/assignments", data),
       getContributionCategories: () => admin("GET", "/admin/contributions/categories"),
+      getContributions: filters => admin("POST", "/admin/contributions/search", filters || {}),
       createContribution: data => admin("POST", "/admin/contributions", data),
       updateContributionStatus: (contributionId, data) => admin("POST", "/admin/contributions/" + encodeURIComponent(contributionId) + "/status", data),
       previewImport: data => admin("POST", "/admin/imports/preview", data),
