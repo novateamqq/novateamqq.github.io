@@ -66,6 +66,20 @@ create table if not exists public.nova_ranks (
   is_active boolean not null default true
 );
 
+insert into public.nova_ranks (rank_code, rank_name, sort_order, description, is_active)
+values
+  ('01-iskra', 'Іскра', 1, 'Перший подих у темряві', true),
+  ('02-zirochka', 'Зірочка', 2, 'Перший промінь для іншого', true),
+  ('03-kometa', 'Комета', 3, 'Політ крізь шторм', true),
+  ('04-zirka', 'Зірка', 4, 'Коли кожен голос має значення', true),
+  ('05-meteor', 'Метеор', 5, 'Вогонь, що запалює інших', true),
+  ('06-suzirya', 'Сузір\'я', 6, 'Нитки, що єднають серця', true),
+  ('07-suputnyk', 'Супутник', 7, 'Орбіта довіри', true),
+  ('08-planeta', 'Планета', 8, 'Вісь, на якій усе тримається', true),
+  ('09-sonce', 'Сонце', 9, 'Тепло, яке не потребує нагород', true),
+  ('10-kosmos', 'Космос', 10, 'Нескінченний фрактал буття', true)
+on conflict (rank_code) do nothing;
+
 create table if not exists public.nova_member_rank_history (
   rank_history_id uuid primary key default gen_random_uuid(),
   member_id uuid not null references public.nova_members(member_id) on delete restrict,
