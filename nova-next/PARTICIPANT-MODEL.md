@@ -34,24 +34,27 @@ This document defines the participant profile fields, access boundaries, and lif
 
 ## 3. Access matrix
 
-| Data / action | Participant (own profile) | Administrator | Public visitor |
-|---|---:|---:|---:|
-| Current nickname | Read | Read / edit | Read, while publicly eligible |
-| Nickname history | Not yet decided | Read | No access by default |
-| Join date | Read | Read / edit | No access |
-| Profile description | Read | Read / edit | Only if later approved for publication |
-| Game phone number | Read | Read / edit | No access |
-| Own photo upload / replacement | Allowed | Moderation / hide | No access to private photo |
-| Public photo display | Only with explicit consent | Can moderate / hide | Only when consent and public visibility are both set |
-| Internal status and notes | No access | Read / edit | No access |
+| Data / action | Participant (own profile) | Other authenticated participant | Administrator | Unauthenticated visitor |
+|---|---:|---:|---:|---:|
+| Profile access | Read | Read | Read / edit | No access |
+| Current nickname | Read | Read | Read / edit | No access |
+| Nickname history | Not yet decided | No access by default | Read | No access |
+| Join date | Read | No access | Read / edit | No access |
+| Profile description | Read | Read | Read / edit | No access |
+| Game phone number | Read | No access | Read / edit | No access |
+| Own photo upload / replacement | Allowed | No access | Moderation / hide | No access |
+| Internal status and notes | No access | No access | Read / edit | No access |
 
 ## 4. Security requirements
 
-- A participant may read only their own private profile fields.
+- Participant profiles are not public. A visitor who has not signed in must not be able to view or retrieve any player profile.
+- After successful authentication, a participant may view player profiles; administrators have profile administration access.
+- A participant may read only their own private fields, even though other authenticated participants can view the general profile.
 - A participant must not be able to edit `public_bio`, `joined_at`, `game_phone_number`, status, permissions, or administrator notes.
 - A participant may update only explicitly permitted self-service fields, such as their current nickname and photo, subject to validation and policy.
 - Administrators may read and edit participant records according to their assigned permissions.
-- Public pages must use a deliberately limited public projection. Never expose the private profile document directly.
+- Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
+- No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
 - Game phone number and join date must never be included in public API responses, page HTML, client-side bundles, or public search indexes.
 - Photo upload consent and public-display consent are separate. A photo upload alone does not authorize public display.
 - Authorization must be enforced server-side and by database security rules; hiding controls in the interface is not security.
@@ -94,6 +97,5 @@ Before implementation, translate this specification into Firebase document struc
 
 ## 7. Open product decisions
 
-- The public visibility of `public_bio` is not yet approved. The administrator-only editing rule is approved; publication visibility remains undecided.
-- Public visibility of nickname history is not approved; administrators must be able to view it.
-- Public presentation of a voluntarily deactivated participant's historical record is not yet decided.
+- Participant-facing visibility of nickname history is not yet decided; administrators must be able to view the full history and change dates.
+- Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
