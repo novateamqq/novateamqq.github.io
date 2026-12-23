@@ -59,7 +59,7 @@ This document defines the participant profile fields, access boundaries, and lif
 - The interface must explain that the contact is provided for administrator communication, must not imply that it is required, and must not publish it in participant-facing profile views, public pages, page metadata, or search indexes.
 - A participant may submit a new current in-game nickname themselves. The system must validate it, check uniqueness according to NOVA nickname rules, and update the current nickname without changing the permanent `member_id` or `member_code`.
 - Every successful nickname change must automatically append the previous nickname, the new nickname, and the change timestamp to the administrative nickname history. Participants cannot edit or delete nickname-history entries; administrators can view the full history.
-- A participant may update explicitly permitted self-service fields: their current nickname, own in-game phone number, administrator contact details, and their selected character appearance within the items unlocked for them by rank and achievements. A participant cannot upload, replace, or remove the administrator-managed profile photo.
+- A participant may update explicitly permitted self-service fields: their current nickname, own in-game phone number, administrator contact details, and their selected character appearance within the items unlocked for them under NOVA's approved unlock rules. A participant cannot upload, replace, or remove the administrator-managed profile photo.
 - Administrators may read and edit participant records according to their assigned permissions.
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
@@ -129,9 +129,9 @@ The profile photo is separate from the catalog-based character avatar and its cu
 The character avatar is a separate, layered visual identity assembled from NOVA-approved catalog assets. It is not an arbitrary uploaded profile photo.
 
 - A participant selects a base character from the approved NOVA character catalog.
-- The participant may customize that character using only appearance items currently unlocked for them through rank and achievements, subject to compatibility rules defined by the avatar system.
+- The participant may customize that character using only appearance items currently unlocked for them under NOVA's approved unlock rules, subject to compatibility rules defined by the avatar system.
 - The participant may change the combination of unlocked appearance items without losing previously earned achievements or unlock history.
 - An administrator may change the selected character and any appearance items on the participant's behalf, including when the participant asks verbally rather than submitting an in-app request.
 - Administrative changes must be recorded in a restricted audit history with the administrator, timestamp, and changed character/appearance values. A verbal request does not remove the requirement to record the administrator action.
-- Rank and achievements determine availability of appearance items; they do not automatically force one specific appearance.
+- The exact unlock conditions for appearance items (rank, achievements, or a combination) remain to be defined in the separate avatar-system specification. Unlocks do not automatically force one specific appearance.
 - The detailed catalog, item slots, compatibility rules, unlock conditions, and behavior after rank changes must be defined in a separate avatar-system specification before implementation.
