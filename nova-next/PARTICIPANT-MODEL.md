@@ -29,7 +29,7 @@ This document defines participant and guest profile fields, access boundaries, a
 | `game_phone_number` | In-game phone number | Private field |
 | `admin_contact_method` | Preferred contact channel for administrators (e.g. Telegram, Discord, or another approved method) | Optional; private to the participant and administrators |
 | `admin_contact_value` | Contact handle/address supplied by the participant | Optional; private to the participant and administrators |
-| `photo_storage_path` | Public profile photo storage reference | Optional; managed by administrators; image bytes stored outside the profile document |
+| `photo_storage_path` | Authenticated profile photo storage reference | Optional; managed by administrators; visible only inside authenticated profile views; image bytes stored outside the profile document |
 | `photo_updated_at` | Last photo update | Supports replacement/audit |
 | `status` | Active / deactivated / removed | Lifecycle state; see section 5 |
 | `created_at`, `updated_at` | Record timestamps | System-managed |
@@ -168,3 +168,30 @@ The initial set of proposed specializations is:
 These specializations are visual/personality directions, not participant ranks, mandatory gameplay classes, or permission levels. A player chooses the character they prefer; specialization does not restrict their participation or capabilities.
 
 All base characters must share one coherent NOVA art direction. Individuality should come from character design, unlocked equipment and accessories, and separately displayed artifacts. The precise visual design and asset catalogue remain to be developed.
+
+
+## 10. Role-based access acceptance scenarios
+
+These scenarios are the minimum authorization test cases for the first working release. They must be tested against Firestore/Storage rules and trusted backend operations, not only against visible interface controls.
+
+| Scenario | Expected result |
+|---|---|
+| Unauthenticated visitor opens a member or guest profile URL directly | Deny; no profile fields or photo bytes are returned |
+| Unauthenticated visitor requests a profile document or profile image through a direct API/Storage request | Deny |
+| Authenticated guest opens their own profile | Allow only their own permitted profile projection and private fields |
+| Authenticated guest guesses a NOVA member ID or queries the member collection | Deny; no member profile, member list, or existence-sensitive data is disclosed |
+| Authenticated guest searches for or opens another guest's profile | Deny by default |
+| Authenticated guest opens the artifact catalogue and an artifact detail | Allow read-only catalogue and discovery content |
+| Authenticated guest inspects an artifact currently assigned to a member | Allow public artifact details; omit member identity, profile link, assignment history, and internal notes |
+| Authenticated guest attempts to claim, assign, transfer, edit, or delete an artifact | Deny, including direct API/backend requests |
+| Authenticated NOVA member opens another member's profile | Allow general profile projection; deny private fields and nickname history |
+| Authenticated NOVA member opens a guest profile | Allow the approved general guest-profile projection; deny private fields and management actions |
+| Authenticated NOVA member tries to open another participant's game phone, admin contact, or join date | Deny |
+| Authenticated NOVA member attempts to edit another person's nickname, avatar, profile photo, status, or permissions | Deny |
+| Participant changes their own nickname | Allow only after validation and uniqueness check; preserve stable ID and append a protected history entry |
+| Participant changes their own allowed appearance item | Allow only if the item is unlocked and compatible; do not change achievement or artifact ownership records |
+| Administrator performs an action within their assigned permissions | Allow and write the required audit record |
+| Guest is promoted to NOVA member by an authorized administrator | Change role only through the explicit audited promotion workflow; member access becomes available after the trusted role change |
+| Removed participant attempts to sign in or use member functions | Deny participant access; the removal workflow must also revoke current artifact assignments and annul achievements as specified in section 5.2 |
+
+**Release gate:** each scenario must have an automated allow/deny test, including direct document/API/Storage access attempts. A passing UI demonstration alone is not sufficient evidence of authorization.
