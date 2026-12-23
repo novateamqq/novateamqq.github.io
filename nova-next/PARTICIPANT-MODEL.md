@@ -113,7 +113,6 @@ Before implementation, translate this specification into Firebase document struc
 - Participant-facing visibility of nickname history is not yet decided; administrators must be able to view the full history and change dates.
 - Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
 
-
 ## 8. Administrator-managed profile photo
 
 The profile photo is separate from the catalog-based character avatar and its customizable appearance.
@@ -135,3 +134,22 @@ The character avatar is a separate, layered visual identity assembled from NOVA-
 - Administrative changes must be recorded in a restricted audit history with the administrator, timestamp, and changed character/appearance values. A verbal request does not remove the requirement to record the administrator action.
 - The exact unlock conditions for appearance items (rank, achievements, or a combination) remain to be defined in the separate avatar-system specification. Unlocks do not automatically force one specific appearance.
 - The detailed catalog, item slots, compatibility rules, unlock conditions, and behavior after rank changes must be defined in a separate avatar-system specification before implementation.
+
+### 9.1 Approved character universe
+
+The approved visual direction is **human space explorers**. NOVA's character catalog will not mix human explorers with robots, monsters, or unrelated fantasy species as base characters.
+
+The initial set of proposed specializations is:
+
+- **Першопроходець** — explores unknown worlds; the universal explorer archetype.
+- **Науковець** — studies signals, artifacts, and anomalies.
+- **Інженер** — builds technology and maintains equipment.
+- **Розвідник** — surveys unknown and potentially hazardous locations.
+- **Пілот** — travels between planets and star systems.
+- **Захисник** — protects expeditions and discoveries.
+- **Археолог** — studies ancient civilizations and cosmic relics.
+- **Навігатор** — charts routes through unexplored space.
+
+These specializations are visual/personality directions, not participant ranks, mandatory gameplay classes, or permission levels. A player chooses the character they prefer; specialization does not restrict their participation or capabilities.
+
+All base characters must share one coherent NOVA art direction. Individuality should come from character design, unlocked equipment and accessories, and separately displayed artifacts. The precise visual design and asset catalogue remain to be developed.
