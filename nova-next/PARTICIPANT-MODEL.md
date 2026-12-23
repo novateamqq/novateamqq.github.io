@@ -39,7 +39,7 @@ This document defines the participant profile fields, access boundaries, and lif
 | Nickname history | Not yet decided | No access by default | Read | No access |
 | Join date | Read | No access | Read / edit | No access |
 | Profile description | Read | Read | Read / edit | No access |
-| Game phone number | Read | No access | Read / edit | No access |
+| Game phone number | Read / add / edit / remove | No access | Read / edit | No access |
 | Own photo upload / replacement | Allowed | No access | Moderation / hide | No access |
 | Profile photo viewing | Read | Read, if uploaded | Read / moderate | No access |
 | Internal status and notes | No access | No access | Read / edit | No access |
@@ -49,8 +49,9 @@ This document defines the participant profile fields, access boundaries, and lif
 - Participant profiles are not public. A visitor who has not signed in must not be able to view or retrieve any player profile.
 - After successful authentication, a participant may view player profiles; administrators have profile administration access.
 - A participant may read only their own private fields, even though other authenticated participants can view the general profile.
-- A participant must not be able to edit `public_bio`, `joined_at`, `game_phone_number`, status, permissions, or administrator notes.
-- A participant may update only explicitly permitted self-service fields, such as their current nickname and photo, subject to validation and policy.
+- A participant must not be able to edit `profile_description`, `joined_at`, status, permissions, or administrator notes.
+- A participant may add, update, or remove their own `game_phone_number`. This field remains private: only its owner and administrators may read it.
+- A participant may update explicitly permitted self-service fields: their current nickname, own profile photo, and own in-game phone number, subject to validation and policy.
 - Administrators may read and edit participant records according to their assigned permissions.
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
