@@ -51,6 +51,8 @@ This document defines the participant profile fields, access boundaries, and lif
 - A participant may read only their own private fields, even though other authenticated participants can view the general profile.
 - A participant must not be able to edit `profile_description`, `joined_at`, status, permissions, or administrator notes.
 - A participant may add, update, or remove their own `game_phone_number`. This field remains private: only its owner and administrators may read it.
+- A participant may submit a new current in-game nickname themselves. The system must validate it, check uniqueness according to NOVA nickname rules, and update the current nickname without changing the permanent `member_id` or `member_code`.
+- Every successful nickname change must automatically append the previous nickname, the new nickname, and the change timestamp to the administrative nickname history. Participants cannot edit or delete nickname-history entries; administrators can view the full history.
 - A participant may update explicitly permitted self-service fields: their current nickname, own profile photo, and own in-game phone number, subject to validation and policy.
 - Administrators may read and edit participant records according to their assigned permissions.
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
