@@ -3,11 +3,13 @@
 **Status:** user-approved product rules; implementation specification only.  
 **Date:** 2026-12-23
 
-This document defines the participant profile fields, access boundaries, and lifecycle rules for NOVA NEXT. It does not claim that Firebase, authentication, storage, or authorization is already deployed.
+This document defines participant and guest profile fields, access boundaries, and lifecycle rules for NOVA NEXT. It does not claim that Firebase, authentication, storage, or authorization is already deployed.
 
 ## 1. Identity
 
-- `member_id`: permanent internal identifier; never derived from a nickname.
+- `member_id`: permanent internal identifier for a NOVA member; never derived from a nickname.
+- Guests are registered contacts/friends who are not NOVA members. They have a separate `guest` role and must not receive member status, member permissions, or access to member-only workflows merely by having a profile.
+- Guest identity must also use a stable internal identifier, separate from a mutable nickname or display name.
 - `member_code`: permanent NOVA participant code.
 - `current_nickname`: the participant's current in-game nickname.
 - Nickname history is maintained as a separate administrative profile feature. Administrators must be able to see previous nicknames and the dates of changes.
@@ -34,24 +36,29 @@ This document defines the participant profile fields, access boundaries, and lif
 
 ## 3. Access matrix
 
-| Data / action | Participant (own profile) | Other authenticated participant | Administrator | Unauthenticated visitor |
-|---|---:|---:|---:|---:|
-| Profile access | Read | Read | Read / edit | No access |
-| Current nickname | Read | Read | Read / edit | No access |
-| Nickname history | Not yet decided | No access by default | Read | No access |
-| Join date | Read | No access | Read / edit | No access |
-| Profile description | Read | Read | Read / edit | No access |
-| Game phone number | Read / add / edit / remove | No access | Read / edit | No access |
-| Admin contact details | Read / add / edit / remove | No access | Read / edit / remove | No access |
-| Public profile photo upload / replacement / removal | No access | No access | Allowed | No access |
-| Select character and customize unlocked appearance items | Allowed | No access | Allowed | No access |
-| Profile photo viewing | Read | Read, if uploaded | Read / manage | No access |
-| Internal status and notes | No access | No access | Read / edit | No access |
+The system has separate authenticated roles: NOVA member, guest, and administrator. Authentication alone does not grant NOVA membership.
+
+| Data / action | Guest (own profile) | Guest viewing NOVA members | NOVA member viewing members | NOVA member viewing guests | Administrator | Unauthenticated visitor |
+|---|---:|---:|---:|---:|---:|---:|
+| Own profile | Read | — | Read | Read | Read / edit | No access |
+| Other NOVA member profiles | No access | No access | Read | — | Read / edit | No access |
+| Guest profiles | No access to other guests by default | — | Read | Read | Read / edit | No access |
+| Current nickname / display name | Own only | No access | Read | Read | Read / edit | No access |
+| Nickname history | No access | No access | No access by default | No access by default | Read | No access |
+| Private fields (game phone, admin contact, join date) | Own fields only | No access | Own fields only | Own fields only | Read / edit according to permissions | No access |
+| Character selection and unlocked appearance | Own guest avatar only, if enabled | No access | Own member avatar | No access to edit another person's avatar | Allowed | No access |
+| Profile photo management | No access | No access | No access | No access | Allowed | No access |
+| Internal status and notes | No access | No access | No access | No access | Read / edit | No access |
+
+Guest-to-guest profile visibility is not approved; default must be deny until explicitly decided otherwise.
 
 ## 4. Security requirements
 
-- Participant profiles are not public. A visitor who has not signed in must not be able to view or retrieve any player profile.
-- After successful authentication, a participant may view player profiles; administrators have profile administration access.
+- Member and guest profiles are not public. A visitor who has not signed in must not be able to view or retrieve any profile.
+- After successful authentication, a NOVA member may view NOVA member profiles and guest profiles. A guest may view only their own profile and must not be able to view, enumerate, search for, or retrieve NOVA member profiles or member lists.
+- Guests must not be able to access member-only sections, task queues, internal rankings, member rosters, internal artifact administration, or other NOVA operational functions.
+- A guest profile may be visible to its owner, administrators, and authenticated NOVA members. Other guests must not see it unless a future explicit decision grants guest-to-guest visibility.
+- Administrators have profile administration access according to assigned permissions.
 - A participant may read only their own private fields, even though other authenticated participants can view the general profile.
 - A participant must not be able to edit `profile_description`, `joined_at`, status, permissions, or administrator notes.
 - A participant may add, update, or remove their own `game_phone_number`. This field remains private: only its owner and administrators may read it.
@@ -61,7 +68,9 @@ This document defines the participant profile fields, access boundaries, and lif
 - Every successful nickname change must automatically append the previous nickname, the new nickname, and the change timestamp to the administrative nickname history. Participants cannot edit or delete nickname-history entries; administrators can view the full history.
 - A participant may update explicitly permitted self-service fields: their current nickname, own in-game phone number, administrator contact details, and their selected character appearance within the items unlocked for them under NOVA's approved unlock rules. A participant cannot upload, replace, or remove the administrator-managed profile photo.
 - Administrators may read and edit participant records according to their assigned permissions.
-- Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
+- Authenticated profile views must use deliberately limited role-specific projections. Never expose a private profile document directly to another user.
+- Enforce asymmetric visibility in trusted server-side authorization and database/storage rules, not only by hiding links or filtering the interface. A guest must not be able to bypass the restriction by guessing a profile ID, calling an API directly, changing a URL, or querying a collection.
+- Guest accounts and guest profiles must remain distinct from NOVA membership. Promotion from guest to NOVA member is a separate administrator-controlled membership action with explicit role change and audit record.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
 - Game phone number and join date must never be included in public API responses, page HTML, client-side bundles, or public search indexes.
 - The public profile photo is managed only by administrators. A participant cannot upload, replace, or remove this photo. An administrator may add, replace, remove, or moderate it.
@@ -111,6 +120,8 @@ Before implementation, translate this specification into Firebase document struc
 ## 7. Open product decisions
 
 - Participant-facing visibility of nickname history is not yet decided; administrators must be able to view the full history and change dates.
+- Guest-to-guest profile visibility is not approved; default is deny.
+- The exact guest profile fields and whether guests can select a limited character/avatar appearance remain to be designed. The approved access direction is: guest sees own profile; administrators and authenticated NOVA members can see guest profiles; guests cannot see NOVA member profiles.
 - Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
 
 ## 8. Administrator-managed profile photo
