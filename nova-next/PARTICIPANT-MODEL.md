@@ -56,9 +56,10 @@ Guest-to-guest profile visibility is not approved; default must be deny until ex
 
 - Member and guest profiles are not public. A visitor who has not signed in must not be able to view or retrieve any profile.
 - After successful authentication, a NOVA member may view NOVA member profiles and guest profiles. A guest may view only their own profile and must not be able to view, enumerate, search for, or retrieve NOVA member profiles or member lists.
-- Guests may view the NOVA artifact catalogue and individual artifact descriptions/visuals. This is read-only discovery access, not membership access.
-- Guest artifact views must not reveal the identity of a NOVA member to whom an artifact is assigned, links to that member's profile, private assignment history, internal notes, or other member-only data. If an artifact display normally includes its owner's identity, the guest projection must omit or anonymize that association.
-- Guests must not be able to assign, transfer, edit, delete, or administer artifacts, and must not be able to access member-only task queues, internal rankings, member rosters, internal artifact administration, or other NOVA operational functions.
+- Guests may browse the NOVA artifact catalogue and actively explore individual artifacts: inspect their appearance, animations, descriptions, lore, characteristics, and other discovery content made available in the guest experience. This is read-only discovery access, not membership access.
+- Artifact exploration may include interactive presentation (for example, rotating/zooming a model, revealing public description layers, or examining visual details) provided it does not grant ownership, unlock member rewards, or change persistent artifact data.
+- Guest artifact views must not reveal the identity of a NOVA member to whom an artifact is assigned, links to that member's profile, private assignment history, internal notes, hidden admin-only data, or other member-only information. If an artifact display normally includes its owner's identity, the guest projection must omit or anonymize that association.
+- Guests must not be able to claim, assign, transfer, edit, delete, or administer artifacts, or access member-only task queues, internal rankings, member rosters, internal artifact administration, or other NOVA operational functions.
 - A guest profile may be visible to its owner, administrators, and authenticated NOVA members. Other guests must not see it unless a future explicit decision grants guest-to-guest visibility.
 - Administrators have profile administration access according to assigned permissions.
 - A participant may read only their own private fields, even though other authenticated participants can view the general profile.
@@ -123,7 +124,7 @@ Before implementation, translate this specification into Firebase document struc
 
 - Participant-facing visibility of nickname history is not yet decided; administrators must be able to view the full history and change dates.
 - Guest-to-guest profile visibility is not approved; default is deny.
-- Guests may browse the artifact catalogue and artifact details in read-only mode, without seeing member identities or private artifact assignment data.
+- Guests may browse and actively explore the artifact catalogue and public artifact details in read-only mode, without seeing member identities or private artifact assignment data. Interactive inspection does not grant ownership, rewards, or the ability to alter persistent artifact data.
 - The exact guest profile fields and whether guests can select a limited character/avatar appearance remain to be designed. The approved access direction is: guest sees own profile; administrators and authenticated NOVA members can see guest profiles; guests cannot see NOVA member profiles.
 - Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
 
