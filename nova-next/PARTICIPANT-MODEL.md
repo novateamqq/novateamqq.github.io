@@ -26,8 +26,6 @@ This document defines the participant profile fields, access boundaries, and lif
 | `public_bio` | Profile description | Editing restricted to administrators; publication visibility still requires an explicit product decision |
 | `game_phone_number` | In-game phone number | Private field |
 | `photo_storage_path` | Storage object reference | Optional; image bytes stored outside the profile document |
-| `photo_visibility` | Whether the photo may appear publicly | Default: private |
-| `photo_consent_at` | Time public-display consent was given | Separate from upload |
 | `photo_updated_at` | Last photo update | Supports replacement/audit |
 | `status` | Active / deactivated / removed | Lifecycle state; see section 5 |
 | `created_at`, `updated_at` | Record timestamps | System-managed |
@@ -43,6 +41,7 @@ This document defines the participant profile fields, access boundaries, and lif
 | Profile description | Read | Read | Read / edit | No access |
 | Game phone number | Read | No access | Read / edit | No access |
 | Own photo upload / replacement | Allowed | No access | Moderation / hide | No access |
+| Profile photo viewing | Read | Read, if uploaded | Read / moderate | No access |
 | Internal status and notes | No access | No access | Read / edit | No access |
 
 ## 4. Security requirements
@@ -56,7 +55,12 @@ This document defines the participant profile fields, access boundaries, and lif
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
 - Game phone number and join date must never be included in public API responses, page HTML, client-side bundles, or public search indexes.
-- Photo upload consent and public-display consent are separate. A photo upload alone does not authorize public display.
+- A participant may upload, replace, or remove their own profile photo. Other participants cannot change it; administrators may moderate or hide it.
+- An uploaded profile photo may be shown only inside authenticated NOVA profiles to signed-in participants and administrators. It must never be exposed on an unauthenticated/public page or public API. The profile's authentication boundary also applies to image delivery; an unguessable Storage URL alone is not an access-control strategy.
+- Photo processing must happen on the user's device before upload: validate that the file is a supported raster image, decode it, correct orientation, resize it to a configured maximum dimension, and compress it to an efficient web format (prefer WebP, with JPEG fallback where needed). Generate a smaller profile-thumbnail variant as well if the interface needs one.
+- Upload only the optimized output files to Cloud Storage, not the original full-resolution photo. Strip EXIF and other metadata, including embedded GPS location. Reject unsupported, corrupt, or oversized input files and enforce output size/dimension limits.
+- The client-side optimization improves speed and reduces data use, but it is not a security boundary: validate file type, dimensions, size, and ownership again on the trusted upload/backend path. Use randomized storage object names and prevent executable or HTML content from being served as an image.
+- Do not assume every browser can decode HEIC/HEIF. If that format is accepted, provide a reliable conversion path or a clear unsupported-format message.
 - Authorization must be enforced server-side and by database security rules; hiding controls in the interface is not security.
 
 ## 5. Participant lifecycle
@@ -99,3 +103,16 @@ Before implementation, translate this specification into Firebase document struc
 
 - Participant-facing visibility of nickname history is not yet decided; administrators must be able to view the full history and change dates.
 - Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
+
+
+## 8. Profile photo upload and optimization
+
+The participant controls their own profile photo. The upload flow must optimize the image before it is sent to the site:
+
+1. The participant selects a photo on their device.
+2. The client validates and decodes the image, applies orientation correction, removes metadata, resizes it, and compresses it before any network upload.
+3. The optimized profile image (and thumbnail, if used) is uploaded to Firebase Cloud Storage.
+4. Firestore stores only the storage references and update metadata, never the image bytes.
+5. The profile image is served only to authenticated NOVA users under the same access policy as the profile itself.
+
+Initial implementation defaults to consider and verify in testing: maximum long edge around 1600 px for the main profile image, around 512 px for a thumbnail, WebP quality around 0.80–0.85, and a strict maximum output-file size. These are starting parameters, not immutable product rules; test visual quality and upload performance on common Android devices before finalizing them.
