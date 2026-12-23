@@ -27,7 +27,7 @@ This document defines the participant profile fields, access boundaries, and lif
 | `game_phone_number` | In-game phone number | Private field |
 | `admin_contact_method` | Preferred contact channel for administrators (e.g. Telegram, Discord, or another approved method) | Optional; private to the participant and administrators |
 | `admin_contact_value` | Contact handle/address supplied by the participant | Optional; private to the participant and administrators |
-| `photo_storage_path` | Storage object reference | Optional; image bytes stored outside the profile document |
+| `photo_storage_path` | Public profile photo storage reference | Optional; managed by administrators; image bytes stored outside the profile document |
 | `photo_updated_at` | Last photo update | Supports replacement/audit |
 | `status` | Active / deactivated / removed | Lifecycle state; see section 5 |
 | `created_at`, `updated_at` | Record timestamps | System-managed |
@@ -43,8 +43,8 @@ This document defines the participant profile fields, access boundaries, and lif
 | Profile description | Read | Read | Read / edit | No access |
 | Game phone number | Read / add / edit / remove | No access | Read / edit | No access |
 | Admin contact details | Read / add / edit / remove | No access | Read / edit / remove | No access |
-| Own photo upload / replacement | Allowed | No access | Moderation / hide | No access |
-| Profile photo viewing | Read | Read, if uploaded | Read / moderate | No access |
+| Public profile photo upload / replacement / removal | No access | No access | Allowed | No access |
+| Profile photo viewing | Read | Read, if uploaded | Read / manage | No access |
 | Internal status and notes | No access | No access | Read / edit | No access |
 
 ## 4. Security requirements
@@ -63,11 +63,11 @@ This document defines the participant profile fields, access boundaries, and lif
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
 - Game phone number and join date must never be included in public API responses, page HTML, client-side bundles, or public search indexes.
-- A participant may upload, replace, or remove their own profile photo. Other participants cannot change it; administrators may moderate or hide it.
-- An uploaded profile photo may be shown only inside authenticated NOVA profiles to signed-in participants and administrators. It must never be exposed on an unauthenticated/public page or public API. The profile's authentication boundary also applies to image delivery; an unguessable Storage URL alone is not an access-control strategy.
-- Photo processing must happen on the user's device before upload: validate that the file is a supported raster image, decode it, correct orientation, resize it to a configured maximum dimension, and compress it to an efficient web format (prefer WebP, with JPEG fallback where needed). Generate a smaller profile-thumbnail variant as well if the interface needs one.
-- Upload only the optimized output files to Cloud Storage, not the original full-resolution photo. Strip EXIF and other metadata, including embedded GPS location. Reject unsupported, corrupt, or oversized input files and enforce output size/dimension limits.
-- The client-side optimization improves speed and reduces data use, but it is not a security boundary: validate file type, dimensions, size, and ownership again on the trusted upload/backend path. Use randomized storage object names and prevent executable or HTML content from being served as an image.
+- The public profile photo is managed only by administrators. A participant cannot upload, replace, or remove this photo. An administrator may add, replace, remove, or moderate it.
+- The profile photo may be shown only inside authenticated NOVA profiles to signed-in participants and administrators. It must never be exposed on an unauthenticated/public page or public API. The profile's authentication boundary also applies to image delivery; an unguessable Storage URL alone is not an access-control strategy.
+- Photo processing must happen before upload: validate that the file is a supported raster image, decode it, correct orientation, resize it to a configured maximum dimension, and compress it to an efficient web format (prefer WebP, with JPEG fallback where needed). Generate a smaller profile-thumbnail variant as well if the interface needs one.
+- Upload only optimized output files to Cloud Storage, not the original full-resolution photo. Strip EXIF and other metadata, including embedded GPS location. Reject unsupported, corrupt, or oversized input files and enforce output size/dimension limits.
+- Image optimization improves speed and reduces data use, but it is not a security boundary: validate file type, dimensions, size, and administrator authorization again on the trusted upload/backend path. Use randomized storage object names and prevent executable or HTML content from being served as an image.
 - Do not assume every browser can decode HEIC/HEIF. If that format is accepted, provide a reliable conversion path or a clear unsupported-format message.
 - Authorization must be enforced server-side and by database security rules; hiding controls in the interface is not security.
 
