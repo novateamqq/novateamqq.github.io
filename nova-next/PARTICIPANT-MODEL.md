@@ -44,6 +44,7 @@ This document defines the participant profile fields, access boundaries, and lif
 | Game phone number | Read / add / edit / remove | No access | Read / edit | No access |
 | Admin contact details | Read / add / edit / remove | No access | Read / edit / remove | No access |
 | Public profile photo upload / replacement / removal | No access | No access | Allowed | No access |
+| Select character and customize unlocked appearance items | Allowed | No access | Allowed | No access |
 | Profile photo viewing | Read | Read, if uploaded | Read / manage | No access |
 | Internal status and notes | No access | No access | Read / edit | No access |
 
@@ -58,7 +59,7 @@ This document defines the participant profile fields, access boundaries, and lif
 - The interface must explain that the contact is provided for administrator communication, must not imply that it is required, and must not publish it in participant-facing profile views, public pages, page metadata, or search indexes.
 - A participant may submit a new current in-game nickname themselves. The system must validate it, check uniqueness according to NOVA nickname rules, and update the current nickname without changing the permanent `member_id` or `member_code`.
 - Every successful nickname change must automatically append the previous nickname, the new nickname, and the change timestamp to the administrative nickname history. Participants cannot edit or delete nickname-history entries; administrators can view the full history.
-- A participant may update explicitly permitted self-service fields: their current nickname, own profile photo, and own in-game phone number, subject to validation and policy.
+- A participant may update explicitly permitted self-service fields: their current nickname, own in-game phone number, administrator contact details, and their selected character appearance within the items unlocked for them by rank and achievements. A participant cannot upload, replace, or remove the administrator-managed profile photo.
 - Administrators may read and edit participant records according to their assigned permissions.
 - Authenticated profile views must use a deliberately limited participant projection. Never expose the private profile document directly to another participant.
 - No profile data may be returned to unauthenticated requests or included in publicly crawlable pages, metadata, page HTML, or search indexes. A `noindex` directive is only supplementary; authentication and server-side authorization are mandatory.
@@ -113,14 +114,24 @@ Before implementation, translate this specification into Firebase document struc
 - Public presentation of a voluntarily deactivated participant's historical record is not yet decided. Unauthenticated visitors have no access to player profiles in any case.
 
 
-## 8. Profile photo upload and optimization
+## 8. Administrator-managed profile photo
 
-The participant controls their own profile photo. The upload flow must optimize the image before it is sent to the site:
+The profile photo is separate from the catalog-based character avatar and its customizable appearance.
 
-1. The participant selects a photo on their device.
-2. The client validates and decodes the image, applies orientation correction, removes metadata, resizes it, and compresses it before any network upload.
-3. The optimized profile image (and thumbnail, if used) is uploaded to Firebase Cloud Storage.
-4. Firestore stores only the storage references and update metadata, never the image bytes.
-5. The profile image is served only to authenticated NOVA users under the same access policy as the profile itself.
+- Only an administrator may add, replace, remove, or moderate the profile photo.
+- A participant cannot upload, replace, or remove the profile photo.
+- The photo is visible only inside authenticated NOVA profiles to signed-in participants and administrators.
+- If image files are uploaded by administrators, optimize them before upload: validate and decode, correct orientation, remove EXIF and other metadata, resize, and compress. Store image bytes in Cloud Storage and references/metadata in Firestore.
+- Validate file type, dimensions, size, and administrator authorization on the trusted upload/backend path. An unguessable Storage URL alone is not access control.
 
-Initial implementation defaults to consider and verify in testing: maximum long edge around 1600 px for the main profile image, around 512 px for a thumbnail, WebP quality around 0.80–0.85, and a strict maximum output-file size. These are starting parameters, not immutable product rules; test visual quality and upload performance on common Android devices before finalizing them.
+## 9. Catalog-based character avatar and appearance
+
+The character avatar is a separate, layered visual identity assembled from NOVA-approved catalog assets. It is not an arbitrary uploaded profile photo.
+
+- A participant selects a base character from the approved NOVA character catalog.
+- The participant may customize that character using only appearance items currently unlocked for them through rank and achievements, subject to compatibility rules defined by the avatar system.
+- The participant may change the combination of unlocked appearance items without losing previously earned achievements or unlock history.
+- An administrator may change the selected character and any appearance items on the participant's behalf, including when the participant asks verbally rather than submitting an in-app request.
+- Administrative changes must be recorded in a restricted audit history with the administrator, timestamp, and changed character/appearance values. A verbal request does not remove the requirement to record the administrator action.
+- Rank and achievements determine availability of appearance items; they do not automatically force one specific appearance.
+- The detailed catalog, item slots, compatibility rules, unlock conditions, and behavior after rank changes must be defined in a separate avatar-system specification before implementation.
