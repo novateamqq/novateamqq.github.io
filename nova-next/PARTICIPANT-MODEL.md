@@ -25,6 +25,8 @@ This document defines the participant profile fields, access boundaries, and lif
 | `joined_at` | Date of joining NOVA | Not the account creation date |
 | `public_bio` | Profile description | Editing restricted to administrators; publication visibility still requires an explicit product decision |
 | `game_phone_number` | In-game phone number | Private field |
+| `admin_contact_method` | Preferred contact channel for administrators (e.g. Telegram, Discord, or another approved method) | Optional; private to the participant and administrators |
+| `admin_contact_value` | Contact handle/address supplied by the participant | Optional; private to the participant and administrators |
 | `photo_storage_path` | Storage object reference | Optional; image bytes stored outside the profile document |
 | `photo_updated_at` | Last photo update | Supports replacement/audit |
 | `status` | Active / deactivated / removed | Lifecycle state; see section 5 |
@@ -40,6 +42,7 @@ This document defines the participant profile fields, access boundaries, and lif
 | Join date | Read | No access | Read / edit | No access |
 | Profile description | Read | Read | Read / edit | No access |
 | Game phone number | Read / add / edit / remove | No access | Read / edit | No access |
+| Admin contact details | Read / add / edit / remove | No access | Read / edit / remove | No access |
 | Own photo upload / replacement | Allowed | No access | Moderation / hide | No access |
 | Profile photo viewing | Read | Read, if uploaded | Read / moderate | No access |
 | Internal status and notes | No access | No access | Read / edit | No access |
@@ -51,6 +54,8 @@ This document defines the participant profile fields, access boundaries, and lif
 - A participant may read only their own private fields, even though other authenticated participants can view the general profile.
 - A participant must not be able to edit `profile_description`, `joined_at`, status, permissions, or administrator notes.
 - A participant may add, update, or remove their own `game_phone_number`. This field remains private: only its owner and administrators may read it.
+- A participant may optionally provide, update, or remove a contact method and contact value specifically for communication with NOVA administrators (for example, a Telegram handle or another supported contact channel). These details are separate from the in-game phone number and are readable only by the participant and administrators; other participants and unauthenticated visitors must not receive them.
+- The interface must explain that the contact is provided for administrator communication, must not imply that it is required, and must not publish it in participant-facing profile views, public pages, page metadata, or search indexes.
 - A participant may submit a new current in-game nickname themselves. The system must validate it, check uniqueness according to NOVA nickname rules, and update the current nickname without changing the permanent `member_id` or `member_code`.
 - Every successful nickname change must automatically append the previous nickname, the new nickname, and the change timestamp to the administrative nickname history. Participants cannot edit or delete nickname-history entries; administrators can view the full history.
 - A participant may update explicitly permitted self-service fields: their current nickname, own profile photo, and own in-game phone number, subject to validation and policy.
