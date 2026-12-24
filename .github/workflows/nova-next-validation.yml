@@ -44,15 +44,17 @@ jobs:
             nova-next/admin/tests/artifact-form-model.test.cjs \
             nova-next/firebase/tests/config-contract.test.cjs
 
-      - name: Test synthetic load dataset and benchmark runner
+      - name: Test synthetic load dataset, disposable target guard, and benchmark runner
         run: |
           node --test \
             nova-next/load-tests/dataset.test.cjs \
+            nova-next/load-tests/disposable-target-guard.test.cjs \
             nova-next/load-tests/runner.test.cjs
 
       - name: Check load-test JavaScript syntax
         run: |
           node --check nova-next/load-tests/generate-dataset.cjs
+          node --check nova-next/load-tests/disposable-target-guard.cjs
           node --check nova-next/load-tests/run-benchmarks.cjs
 
       - name: Check legacy JavaScript syntax
