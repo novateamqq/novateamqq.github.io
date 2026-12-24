@@ -30,3 +30,52 @@ test("runner rejects a non-synthetic dataset before adapter loading", () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /synthetic_only/);
 });
+
+
+test("runner exercises every paginated read at page sizes 20, 50, and 100", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nova-runner-integration-"));
+  const datasetDir = path.join(dir, "dataset");
+  fs.mkdirSync(datasetDir);
+  fs.writeFileSync(path.join(datasetDir, "manifest.json"), JSON.stringify({ synthetic_only: true, total_records: 1 }));
+  const adapterPath = path.join(dir, "fake-adapter.cjs");
+  fs.writeFileSync(adapterPath, `
+    module.exports = {
+      platform: "supabase-postgres",
+      async reset() {},
+      async actor(name) { return { name }; },
+      async getMemberProfile() { return {}; },
+      async listArtifacts(actor, options) { return { actor: actor.name, limit: options.limit }; },
+      async listContributionHistory(actor, memberCode, options) { return { actor: actor.name, memberCode, limit: options.limit }; },
+      async searchMembers(actor, options) { return { actor: actor.name, limit: options.limit }; },
+      async changeNickname() {},
+      async assignArtifact() {},
+      async close() {}
+    };
+  `);
+  const result = spawnSync(process.execPath, [runner, datasetDir], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      NOVA_LOAD_ADAPTER: adapterPath,
+      NOVA_ALLOW_DISPOSABLE_BACKEND: "1",
+      NOVA_LOAD_ITERATIONS: "1",
+      NOVA_LOAD_WARMUPS: "0",
+      NOVA_LOAD_CONCURRENCY: "1"
+    }
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.clean, true);
+  assert.deepEqual(
+    report.results.map(item => item.operation),
+    [
+      "member_profile_read",
+      "guest_artifact_page_20", "guest_artifact_page_50", "guest_artifact_page_100",
+      "member_contribution_history_20", "member_contribution_history_50", "member_contribution_history_100",
+      "admin_member_search_20", "admin_member_search_50", "admin_member_search_100"
+    ]
+  );
+  for (const item of report.results.filter(item => item.page_size !== null)) {
+    assert.ok([20, 50, 100].includes(item.page_size));
+  }
+});
