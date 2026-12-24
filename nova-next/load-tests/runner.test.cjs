@@ -11,7 +11,7 @@ const runner = path.join(__dirname, "run-benchmarks.cjs");
 
 test("runner refuses backend operations without explicit disposable opt-in", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nova-runner-"));
-  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ synthetic_only: true, total_records: 1 }));
+  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ synthetic_only: true, seed: 20261224, counts: { members: 1 }, total_records: 1 }));
   const result = spawnSync(process.execPath, [runner, dir], {
     encoding: "utf8",
     env: { ...process.env, NOVA_LOAD_ADAPTER: "", NOVA_ALLOW_DISPOSABLE_BACKEND: "" }
@@ -78,4 +78,40 @@ test("runner exercises every paginated read at page sizes 20, 50, and 100", () =
   for (const item of report.results.filter(item => item.page_size !== null)) {
     assert.ok([20, 50, 100].includes(item.page_size));
   }
+});
+
+
+test("runner rejects a dataset whose seed differs from the requested benchmark seed", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nova-runner-seed-"));
+  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({
+    synthetic_only: true, seed: 7, counts: { members: 1 }, total_records: 1
+  }));
+  const result = spawnSync(process.execPath, [runner, dir], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      NOVA_LOAD_ADAPTER: "./must-not-load.cjs",
+      NOVA_ALLOW_DISPOSABLE_BACKEND: "1",
+      NOVA_LOAD_SEED: "20261224"
+    }
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Dataset seed does not match/);
+});
+
+test("runner rejects an inconsistent dataset record count before adapter loading", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nova-runner-counts-"));
+  fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({
+    synthetic_only: true, seed: 20261224, counts: { members: 2 }, total_records: 1
+  }));
+  const result = spawnSync(process.execPath, [runner, dir], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      NOVA_LOAD_ADAPTER: "./must-not-load.cjs",
+      NOVA_ALLOW_DISPOSABLE_BACKEND: "1"
+    }
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /does not match the sum/);
 });
