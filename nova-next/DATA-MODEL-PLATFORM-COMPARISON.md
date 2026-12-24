@@ -125,6 +125,23 @@ Score each candidate from 1 (poor) to 5 (strong), but only after evidence is col
 
 **Scoring rule:** a candidate that fails a critical security or consistency test cannot win on price or development speed. Mark unsupported claims as “unknown”; do not silently convert unknowns into scores.
 
+
+### 7.1 Verified technical and pricing evidence (checked 2026-12-24)
+
+| Area | Supabase + PostgreSQL | Firebase SQL Connect + Cloud SQL | Firestore |
+|---|---|---|---|
+| Authorization | PostgreSQL RLS is enforced in the database. Grants and policies both matter; enabling policies does not revoke existing grants. | Every client operation needs an @auth directive; default is NO_ACCESS. Fine-grained role checks can query protected DB data with @check and redact it with @redact. | Security Rules govern client SDK access, but server client libraries/Admin SDK bypass Rules and use IAM/credentials. Trusted server code must authorize independently. |
+| Atomic mutations | Native PostgreSQL transactions/functions are a natural fit. | @transaction guarantees multi-step mutations fully succeed or roll back; without it, root fields may partially succeed. | Transactions and batches are atomic; transaction callbacks can retry under contention. Large batches may hit request-size/index limits; very large removals may need staged processing. |
+| Entry-level cost facts | Current public Pro plan starts at $25/month, includes 8 GB database disk, 250 GB egress, 100 GB file storage and daily backups for 7 days. Free plan has 500 MB database and pauses after a week of inactivity. | Two billable layers: SQL Connect and Cloud SQL. On Blaze, first 250,000 client operations/month are free, then $0.90 per million; 10 GiB/month egress free. Cloud SQL starts at $9.37/month depending on region/configuration. | Free quota: 1 GiB stored, 50,000 document reads/day, 20,000 writes/day, 20,000 deletes/day, 10 GiB outbound/month. Beyond free quota, reads/writes/deletes, index reads, storage and bandwidth are billed. Backup, restore and PITR are paid features. |
+| Operational implication | Simplest predictable baseline pricing of these three, but production plan is not free. One project at minimum Pro starts at $25/month before usage overages/add-ons. | Do not mistake the free operation allowance for a free database: Cloud SQL is a separate billable service after trial. The Cloud SQL instance is the likely baseline cost driver. | Can be very cheap at low read/write volume, but cost depends on document and index read/write patterns. Estimate real query shape rather than count users only. |
+
+**Evidence-based interpretation (not a score):**
+- Supabase has the clearest fit with NOVA's relational data and the current prototype. Its security model is strong when RLS and grants are both correct; the existing broad grants/policies are known work to fix. The baseline paid price is comparatively easy to estimate.
+- SQL Connect is not simply Firebase's version of Firestore. It is PostgreSQL plus a connector/GraphQL operation layer and a separately billed Cloud SQL instance. Its explicit transaction, role-check and redaction features align well with NOVA's critical operations, but add components and a newer workflow to learn.
+- Firestore offers the simplest usage-based start at low read/write volume, but NOVA's constraints are relational and audit-heavy. The main risk is modeling identity links, uniqueness, assignments, histories, and final removal without hidden complexity or surprising read/write costs.
+- None of these facts establishes which platform is cheapest for NOVA. That requires a measured workload (profile reads, directory queries, artifact exploration, writes, imports, photo storage) and region-specific pricing.
+
+**Important technical correction:** Firestore transaction atomicity is real; it is not inherently weaker than PostgreSQL for a bounded operation. The issue is whether the complete removal operation fits Firestore's document, request-size, and time constraints. If it does, a transaction can be atomic. If not, a resumable staged workflow changes the semantics and must be evaluated against NOVA's requirement.
 ## 8. Fair experiment protocol
 
 Use synthetic fixtures only:
@@ -156,12 +173,15 @@ Do not compare one candidate's polished prototype against another candidate's bl
 
 ## 10. Official technical references to verify during research
 
-- Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
-- Firebase SQL Connect authorization and security: https://firebase.google.com/docs/sql-connect/authorization-and-security
-- Firebase SQL Connect mutation transactions: https://firebase.google.com/docs/sql-connect/mutations-guide
-- Firebase SQL Connect schemas/connectors: https://firebase.google.com/docs/sql-connect/manage-schemas-and-connectors
-- Firebase SQL Connect services/databases: https://firebase.google.com/docs/sql-connect/manage-services-and-databases
-- Cloud Firestore transactions and batched writes: https://firebase.google.com/docs/firestore/manage-data/transactions
+- Supabase RLS and grants: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Supabase current plan pricing: https://supabase.com/pricing
+- Supabase backups: https://supabase.com/docs/guides/platform/backups
+- Firebase SQL Connect authorization: https://firebase.google.com/docs/sql-connect/authorization-and-security
+- Firebase SQL Connect transactions: https://firebase.google.com/docs/sql-connect/mutations-guide
+- Firebase SQL Connect pricing: https://firebase.google.com/docs/sql-connect/pricing
+- Firestore transactions and batched writes: https://firebase.google.com/docs/firestore/manage-data/transactions
+- Firestore Security Rules structure and limits: https://firebase.google.com/docs/firestore/security/rules-structure
+- Firestore pricing and free quotas: https://firebase.google.com/docs/firestore/pricing
 
 ---
 
