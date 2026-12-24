@@ -47,6 +47,21 @@ async function main() {
 
   const manifest = JSON.parse(fs.readFileSync(path.join(datasetDir, "manifest.json"), "utf8"));
   if (manifest.synthetic_only !== true) throw new Error("Dataset is not marked synthetic_only.");
+  if (!Number.isSafeInteger(seed) || seed < 0) throw new Error("NOVA_LOAD_SEED must be a non-negative safe integer.");
+  if (manifest.seed !== seed) throw new Error("Dataset seed does not match NOVA_LOAD_SEED.");
+  if (!Number.isSafeInteger(manifest.total_records) || manifest.total_records < 1) {
+    throw new Error("Dataset manifest must declare a positive integer total_records.");
+  }
+  if (!manifest.counts || typeof manifest.counts !== "object" || Array.isArray(manifest.counts)) {
+    throw new Error("Dataset manifest must declare collection counts.");
+  }
+  const declaredTotal = Object.values(manifest.counts).reduce((total, count) => {
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("Dataset collection counts must be non-negative integers.");
+    return total + count;
+  }, 0);
+  if (declaredTotal !== manifest.total_records) {
+    throw new Error("Dataset total_records does not match the sum of collection counts.");
+  }
   const adapter = require(path.resolve(adapterPath));
   const required = ["reset", "actor", "getMemberProfile", "listArtifacts", "listContributionHistory",
     "searchMembers", "changeNickname", "assignArtifact", "close"];
