@@ -66,12 +66,13 @@ async function main() {
     const guest = await adapter.actor("guest");
     const admin = await adapter.actor("admin");
     const scenarios = [
-      { name: "member_profile_read", actor: member, run: i => adapter.getMemberProfile(member, "NOVA-SIM-00001") },
-      { name: "guest_artifact_page_20", actor: guest, run: i => adapter.listArtifacts(guest, { limit: 20, cursor: null }) },
-      { name: "member_contribution_history_20", actor: member, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 20, cursor: null }) },
-      { name: "admin_member_search_20", actor: admin, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 20, cursor: null }) },
-      { name: "member_contribution_history_50", actor: member, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 50, cursor: null }) },
-      { name: "guest_artifact_page_50", actor: guest, run: i => adapter.listArtifacts(guest, { limit: 50, cursor: null }) }
+      { name: "member_profile_read", pageSize: null, run: i => adapter.getMemberProfile(member, "NOVA-SIM-00001") },
+      { name: "guest_artifact_page_20", pageSize: 20, run: i => adapter.listArtifacts(guest, { limit: 20, cursor: null }) },
+      { name: "member_contribution_history_20", pageSize: 20, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 20, cursor: null }) },
+      { name: "admin_member_search_20", pageSize: 20, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 20, cursor: null }) },
+      { name: "member_contribution_history_50", pageSize: 50, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 50, cursor: null }) },
+      { name: "guest_artifact_page_50", pageSize: 50, run: i => adapter.listArtifacts(guest, { limit: 50, cursor: null }) },
+      { name: "admin_member_search_100", pageSize: 100, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 100, cursor: null }) }
     ];
 
     for (const scenario of scenarios) {
@@ -91,7 +92,7 @@ async function main() {
       }
       const runStart = performance.now();
       await Promise.all(Array.from({ length: Math.min(concurrency, iterations) }, () => worker()));
-      results.push({ operation: scenario.name, concurrency, duration_ms: Number((performance.now() - runStart).toFixed(2)), ...summarize(samples, errors) });
+      results.push({ operation: scenario.name, page_size: scenario.pageSize, concurrency, duration_ms: Number((performance.now() - runStart).toFixed(2)), ...summarize(samples, errors) });
     }
 
     let usage = null;
