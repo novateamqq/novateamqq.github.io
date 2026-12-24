@@ -36,7 +36,7 @@ test("runner exercises every paginated read at page sizes 20, 50, and 100", () =
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nova-runner-integration-"));
   const datasetDir = path.join(dir, "dataset");
   fs.mkdirSync(datasetDir);
-  fs.writeFileSync(path.join(datasetDir, "manifest.json"), JSON.stringify({ synthetic_only: true, total_records: 1 }));
+  fs.writeFileSync(path.join(datasetDir, "manifest.json"), JSON.stringify({ synthetic_only: true, seed: 20261224, counts: { members: 1 }, total_records: 1 }));
   const adapterPath = path.join(dir, "fake-adapter.cjs");
   fs.writeFileSync(adapterPath, `
     module.exports = {
