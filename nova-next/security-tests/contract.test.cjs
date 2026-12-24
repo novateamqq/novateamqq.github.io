@@ -41,13 +41,18 @@ async function denied(operation) {
   let rejected = false;
   try {
     const result = await operation();
-    rejected = result === null || result === undefined ||
-      result.denied === true || result.status === "denied" ||
-      result.status === 401 || result.status === 403;
+    // Empty or missing data is not proof of authorization denial.
+    // Adapters must return an explicit denial or throw an HTTP/auth error.
+    rejected = Boolean(result && typeof result === "object" && (
+      result.denied === true ||
+      result.status === "denied" ||
+      result.status === 401 ||
+      result.status === 403
+    ));
   } catch (error) {
     rejected = true;
   }
-  assert.ok(rejected, "Expected backend to deny this operation");
+  assert.ok(rejected, "Expected an explicit backend denial (401/403 or denied result)");
 }
 
 test("fixture file is valid and contains the minimum synthetic test set", () => {
