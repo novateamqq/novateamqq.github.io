@@ -12,7 +12,7 @@ Set `NOVA_LOAD_ADAPTER` to an absolute or working-directory-relative CommonJS mo
 
 - `platform`: one of `supabase-postgres`, `firebase-firestore`, `firebase-sql-connect`, `cloudflare-d1`.
 - `reset({ datasetDir, seed })`: reset a disposable environment and load all generated JSONL collections. Must refuse production/live environments.
-- `actor(name)`: return a real authenticated test actor/session for `member`, `guest`, or `admin`.
+- `actor(name)`: return a real authenticated test actor/session for `member`, `guest`, or `admin`. The `member` actor must map to synthetic member `NOVA-SIM-00001`; the guest actor must be a guest with no member privileges; the admin actor must have only the documented test-admin permissions.
 - `getMemberProfile(actor, memberCode)`
 - `listArtifacts(actor, { limit, cursor })`
 - `listContributionHistory(actor, memberCode, { limit, cursor })`
@@ -25,6 +25,8 @@ Set `NOVA_LOAD_ADAPTER` to an absolute or working-directory-relative CommonJS mo
 All methods must perform actual requests to the candidate backend. Do not implement authorization or data reads in local JavaScript as a simulation. Credentials must be test-only; never place service-role/admin secrets in browser code or commit them.
 
 ## Fixed workload
+
+**Runner implementation status:** the current `run-benchmarks.cjs` implements the read-only baseline only. It measures profile reads, guest artifact pages, member contribution history, and admin search at page sizes 20, 50, and 100. The write methods below are part of the adapter contract for a later phase; they are not currently invoked or measured. Do not interpret the current report as a complete write/concurrency benchmark.
 
 Runner defaults:
 - 30 warm-up calls per read operation (excluded from latency statistics).
