@@ -1,16 +1,17 @@
 # NOVA NEXT — data model and platform comparison
 
 **Date:** 2026-12-24  
-**Status:** active three-way comparison; no platform selected; not implemented, deployed, or runtime-tested.  
+**Status:** active four-way comparison; no platform selected; not implemented, deployed, or runtime-tested.  
 **Branch:** `nova-next/rebuild-base-2026-12-22`
 
 ## 1. Purpose and decision boundary
 
-Compare three genuinely different backend approaches for the same NOVA NEXT product and security contract:
+Compare four genuinely different backend approaches for the same NOVA NEXT product and security contract:
 
 1. **Supabase + PostgreSQL**
 2. **Firebase SQL Connect + Cloud SQL for PostgreSQL**
 3. **Firebase Authentication + Cloud Firestore + Cloud Storage + Cloud Functions**
+4. **Cloudflare Workers + D1**
 
 Do not treat Firestore as the approved target. The earlier architecture decision that selected Firestore has been reopened. Candidate-specific documents are hypotheses/design mappings, not governing instructions.
 
@@ -110,20 +111,24 @@ Also test private profile fields, photo access, forged role/member IDs, revoked 
 - Implement deterministic nickname reservation, artifact assignment, and final removal with idempotency.
 - Test direct client SDK access, guessed IDs, Storage URLs, function calls, transaction failures, and staged cleanup if required.
 
-## 7. Weighted evaluation scorecard
+## 7. Free-first evaluation scorecard
+
+NOVA planning range: 100–1,000 participants and 10,000–50,000 visits/month. Visits are not equivalent to authenticated MAU or API requests. Actual load depends on API calls per visit, caching, peak traffic, database rows scanned, and file delivery.
+
+The primary constraint is $0 recurring monthly cost at the expected workload. Treat this as a gate, not merely a low-weight preference. Separately record whether a payment card/billing account is required, whether overages can create charges, and what happens when a free quota is exceeded. The user's answer on accepting a billing account with a $0 invoice is still pending.
 
 Score each candidate from 1 (poor) to 5 (strong), but only after evidence is collected. Multiply by the weight; do not assign speculative scores now.
 
 | Criterion | Weight | What counts as evidence |
 |---|---:|---|
 | Security | 25% | All critical access tests pass, including direct API/database/storage paths and forged identities |
-| Operational reliability | 20% | Transactions/retries, backups, restore drill, observability, recovery, service limits |
-| Ease of development | 20% | Time and complexity to build the same secure vertical slice; custom code and debugging |
-| Maintenance | 15% | Number of moving parts, migration burden, clarity of permissions, testability |
-| Cost | 10% | Current documented pricing plus realistic low/expected/growth usage estimates |
-| Growth potential | 10% | Scaling headroom, query model, portability, future feature complexity |
+| Operational reliability and recovery | 15% | Transactions/retries, backups, restore drill, observability, recovery, service limits |
+| Ease of development | 10% | Time and complexity to build the same secure vertical slice; custom code and debugging |
+| Maintenance | 10% | Number of moving parts, migration burden, clarity of permissions, testability |
+| Free-tier fit and billing risk | 35% | Current documented pricing plus realistic low/expected/growth usage estimates |
+| Growth potential | 5% | Scaling headroom, query model, portability, future feature complexity |
 
-**Scoring rule:** a candidate that fails a critical security or consistency test cannot win on price or development speed. Mark unsupported claims as “unknown”; do not silently convert unknowns into scores.
+**Scoring rule:** first apply the $0 gate at the stated workload. A candidate that requires a paid baseline or a billing setup the user rejects is disqualified for the initial deployment. Among candidates that pass the gate, score the remaining criteria. A candidate that fails a critical security or consistency test cannot win on price or development speed. Mark unsupported claims as unknown; do not silently convert unknowns into scores.
 
 
 ### 7.1 Verified technical and pricing evidence (checked 2026-12-24)
@@ -142,6 +147,43 @@ Score each candidate from 1 (poor) to 5 (strong), but only after evidence is col
 - None of these facts establishes which platform is cheapest for NOVA. That requires a measured workload (profile reads, directory queries, artifact exploration, writes, imports, photo storage) and region-specific pricing.
 
 **Important technical correction:** Firestore transaction atomicity is real; it is not inherently weaker than PostgreSQL for a bounded operation. The issue is whether the complete removal operation fits Firestore's document, request-size, and time constraints. If it does, a transaction can be atomic. If not, a resumable staged workflow changes the semantics and must be evaluated against NOVA's requirement.
+## 7.1 Candidate D — Cloudflare Workers + D1
+
+**Core model:** Cloudflare Worker as the trusted API boundary, D1 (SQLite) as the relational store, static frontend hosted separately or on Cloudflare Pages, and an explicit authentication/session solution. D1 is SQLite, not PostgreSQL.
+
+**Potential advantages**
+- Workers Free currently includes 100,000 requests/day and 10 ms CPU time per invocation. D1 Free includes 5 million rows read/day, 100,000 rows written/day, and 5 GB total storage.
+- At 10,000–50,000 visits/month, the average is roughly 333–1,667 visits/day. Several API calls per visit may fit the request quota on average; peak traffic and real query patterns still need measurement.
+- D1 provides SQL tables, indexes, constraints, and transactions for bounded operations. This may suit participants, nicknames, artifacts, assignments, and audit records.
+- D1 compute scales to zero; there is no compute-hour charge while idle.
+
+**Risks and costs to verify**
+- D1 uses SQLite semantics, not PostgreSQL. Validate transaction behavior, foreign-key enforcement/configuration, concurrency, migration tooling, backup/restore, and SQLite-specific limitations.
+- Workers Free has a 10 ms CPU-time limit per request. Cryptographic/session processing, import reconciliation, and complex operations must be measured.
+- Cloudflare does not provide an integrated first-party user-authentication system equivalent to Supabase Auth. Select and assess an identity/session solution; never improvise password storage or trust client-supplied role claims.
+- The Worker must enforce every authorization decision server-side. D1 must not be exposed directly to the browser.
+- D1 quotas are daily and row-based. A poorly indexed query or broad scan can consume many rows even when the result is small.
+- Establish tested export/restore procedures before real participant data is used.
+
+**Minimum experiment**
+- Build a Worker API with server-verified sessions and a role lookup that cannot be forged by the client.
+- Implement the same member/guest projections, own nickname change, artifact assignment, and final removal as the other candidates.
+- Run the common security contract against direct Worker routes, forged identities, expired/revoked sessions, and concurrent requests.
+- Measure CPU time, D1 rows read/written, request counts, and backup/restore using synthetic data.
+
+## 7.2 Free-tier fit against NOVA's planning range (checked 2026-12-24)
+
+| Candidate | Free-tier facts relevant to this estimate | Main constraint / caveat | Preliminary fit (not a final score) |
+|---|---|---|---|
+| Supabase Free | 50,000 monthly active users; 500 MB database; 1 GB file storage; 5 GB egress; unlimited API requests; 500,000 Edge Function invocations. | Projects may pause after 7 days of low database activity; no automatic backups on Free. Visits do not automatically equal Supabase MAU; egress and media transfer need measurement. | Strong fit for ease and relational model; weaker for always-on expectations and built-in recovery on $0. |
+| Cloudflare Workers + D1 Free | 100,000 Worker requests/day; 10 ms CPU/request; D1 5 million rows read/day, 100,000 rows written/day, 5 GB total storage. Estimated average visits are 333–1,667/day. | API calls per visit, peak bursts, row scans, CPU time, authentication choice, and recovery need tests. | Strongest apparent headroom for $0 traffic at this range, with more custom implementation work. |
+| Firebase Auth + Firestore | Firestore free quota includes 1 GiB storage, 50,000 document reads/day, 20,000 writes/day, 20,000 deletes/day, 10 GiB outbound/month. | Cloud Functions requires Blaze billing; Firebase Storage default buckets also require Blaze under current rules. No-cost usage can remain $0, but billing account is required and overages can incur charges. | Viable only if billing-account/pay-as-you-go setup is acceptable and usage is monitored. |
+| Firebase SQL Connect + Cloud SQL | SQL Connect has a no-cost operations allowance on Blaze. | Cloud SQL is separately billed after trial; not a sustainable $0/month baseline. | Poor fit for strict $0 recurring budget. |
+
+**Interpretation:** At the stated scale, the free quotas alone do not force NOVA to use a paid platform. The practical choice is likely determined by authentication/security implementation, recovery guarantees, free-tier failure behavior, and maintenance effort. A monthly visit estimate is insufficient to guarantee quota fit; instrument a prototype and test realistic peak traffic.
+
+**Billing distinction:** $0 invoice if under quota is not the same as no card/payment account required. Until the user confirms which condition is acceptable, Firebase Blaze candidates cannot be treated as equivalent to no-billing-account options. Verify current account/payment requirements for Cloudflare and Supabase during setup.
+
 ## 8. Fair experiment protocol
 
 Use synthetic fixtures only:
@@ -167,6 +209,7 @@ Do not compare one candidate's polished prototype against another candidate's bl
 - Supabase/PostgreSQL exists as an unprovisioned prototype; it has known security gaps and is not approved for real data.
 - Firebase/Firestore exists as design scaffolding and candidate mapping; it is not a live backend.
 - Firebase SQL Connect has not been implemented for NOVA.
+- Cloudflare Workers + D1 has not been implemented for NOVA; no auth/session provider has been selected.
 - No candidate has passed the common NOVA security contract against a live disposable environment.
 - No real participant data, production database, credentials, or deployment is involved.
 - Do not modify `main`, production pages, or GitHub Pages deployment settings.
@@ -182,6 +225,10 @@ Do not compare one candidate's polished prototype against another candidate's bl
 - Firestore transactions and batched writes: https://firebase.google.com/docs/firestore/manage-data/transactions
 - Firestore Security Rules structure and limits: https://firebase.google.com/docs/firestore/security/rules-structure
 - Firestore pricing and free quotas: https://firebase.google.com/docs/firestore/pricing
+- Cloudflare Workers pricing and limits: https://developers.cloudflare.com/workers/platform/pricing/
+- Cloudflare D1 pricing: https://developers.cloudflare.com/d1/platform/pricing/
+- Cloudflare D1 transactions: https://developers.cloudflare.com/d1/worker-api/d1-database/
+- Firebase Cloud Functions billing requirement: https://firebase.google.com/docs/functions/faq-and-troubleshooting
 
 ---
 
