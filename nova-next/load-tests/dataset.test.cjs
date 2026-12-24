@@ -21,7 +21,7 @@ test("generator creates the documented synthetic upper-bound dataset", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
   assert.equal(manifest.synthetic_only, true);
   assert.deepEqual(manifest.counts, expected);
-  assert.equal(manifest.total_records, 28550);
+  assert.equal(manifest.total_records, 29050);
 
   for (const [name, count] of Object.entries(expected)) {
     const lines = fs.readFileSync(path.join(dir, name.replace(/[A-Z]/g, c => "-" + c.toLowerCase()) + ".jsonl"), "utf8")
