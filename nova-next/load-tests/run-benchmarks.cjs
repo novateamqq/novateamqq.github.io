@@ -65,14 +65,21 @@ async function main() {
     const member = await adapter.actor("member");
     const guest = await adapter.actor("guest");
     const admin = await adapter.actor("admin");
+    const pageSizes = [20, 50, 100];
     const scenarios = [
-      { name: "member_profile_read", pageSize: null, run: i => adapter.getMemberProfile(member, "NOVA-SIM-00001") },
-      { name: "guest_artifact_page_20", pageSize: 20, run: i => adapter.listArtifacts(guest, { limit: 20, cursor: null }) },
-      { name: "member_contribution_history_20", pageSize: 20, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 20, cursor: null }) },
-      { name: "admin_member_search_20", pageSize: 20, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 20, cursor: null }) },
-      { name: "member_contribution_history_50", pageSize: 50, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 50, cursor: null }) },
-      { name: "guest_artifact_page_50", pageSize: 50, run: i => adapter.listArtifacts(guest, { limit: 50, cursor: null }) },
-      { name: "admin_member_search_100", pageSize: 100, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 100, cursor: null }) }
+      { name: "member_profile_read", pageSize: null, run: () => adapter.getMemberProfile(member, "NOVA-SIM-00001") },
+      ...pageSizes.map(limit => ({
+        name: `guest_artifact_page_${limit}`, pageSize: limit,
+        run: () => adapter.listArtifacts(guest, { limit, cursor: null })
+      })),
+      ...pageSizes.map(limit => ({
+        name: `member_contribution_history_${limit}`, pageSize: limit,
+        run: () => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit, cursor: null })
+      })),
+      ...pageSizes.map(limit => ({
+        name: `admin_member_search_${limit}`, pageSize: limit,
+        run: () => adapter.searchMembers(admin, { query: "Pilot_", limit, cursor: null })
+      }))
     ];
 
     for (const scenario of scenarios) {
