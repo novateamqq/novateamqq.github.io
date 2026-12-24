@@ -173,6 +173,8 @@ Score each candidate from 1 (poor) to 5 (strong), but only after evidence is col
 
 ## 7.2 Free-tier fit against NOVA's planning range (checked 2026-12-24)
 
+Detailed traffic arithmetic, API-call assumptions, row/document-read scenarios, egress estimates, and measurement plan are in [`WORKLOAD-ESTIMATE.md`](WORKLOAD-ESTIMATE.md). Those calculations are planning scenarios, not observed metrics.
+
 | Candidate | Free-tier facts relevant to this estimate | Main constraint / caveat | Preliminary fit (not a final score) |
 |---|---|---|---|
 | Supabase Free | 50,000 monthly active users; 500 MB database; 1 GB file storage; 5 GB egress; unlimited API requests; 500,000 Edge Function invocations. | Projects may pause after 7 days of low database activity; no automatic backups on Free. Visits do not automatically equal Supabase MAU; egress and media transfer need measurement. | Strong fit for ease and relational model; weaker for always-on expectations and built-in recovery on $0. |
