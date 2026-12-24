@@ -48,7 +48,7 @@ node nova-next/load-tests/generate-dataset.cjs ./tmp/nova-load 20261224
 NOVA_ALLOW_DISPOSABLE_BACKEND=1 NOVA_LOAD_ADAPTER=./path/to/adapter.cjs node nova-next/load-tests/run-benchmarks.cjs ./tmp/nova-load
 ```
 
-The runner currently measures the read-only baseline: own-profile reads, guest artifact pages, own contribution history, and admin search. It supports page sizes 20/50/100 and a configurable concurrency value. Write/idempotency and failure-injection benchmarks are specified but not yet implemented. No adapter currently exists, so the runner cannot produce database measurements yet.
+The runner currently measures the read-only baseline: own-profile reads, guest artifact pages, own contribution history, and admin search. Each paginated operation is measured separately at page sizes 20, 50, and 100; concurrency is configurable. Write/idempotency and failure-injection benchmarks are specified but not yet implemented. No adapter currently exists, so the runner cannot produce database measurements yet.
 
 ## Required benchmark scenarios
 
