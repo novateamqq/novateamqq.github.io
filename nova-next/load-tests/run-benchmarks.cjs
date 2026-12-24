@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
+const { assertDisposableTarget } = require("./disposable-target-guard.cjs");
 
 const adapterPath = process.env.NOVA_LOAD_ADAPTER;
 const datasetDir = path.resolve(process.argv[2] || "");
@@ -38,9 +39,6 @@ async function main() {
   if (!datasetDir || !fs.existsSync(path.join(datasetDir, "manifest.json"))) {
     throw new Error("Pass a dataset directory containing manifest.json.");
   }
-  if (process.env.NOVA_ALLOW_DISPOSABLE_BACKEND !== "1") {
-    throw new Error("Refusing backend reset/writes. Set NOVA_ALLOW_DISPOSABLE_BACKEND=1 only for a disposable test backend.");
-  }
   if (![iterations, warmups, concurrency].every(Number.isSafeInteger) || iterations < 1 || warmups < 0 || concurrency < 1) {
     throw new Error("Invalid iterations, warmups, or concurrency setting.");
   }
@@ -62,6 +60,8 @@ async function main() {
   if (declaredTotal !== manifest.total_records) {
     throw new Error("Dataset total_records does not match the sum of collection counts.");
   }
+
+  // Adapter modules must be side-effect-free at import time. Connections and writes belong in reset().
   const adapter = require(path.resolve(adapterPath));
   const required = ["reset", "actor", "getMemberProfile", "listArtifacts", "listContributionHistory",
     "searchMembers", "changeNickname", "assignArtifact", "close"];
@@ -72,9 +72,10 @@ async function main() {
     throw new Error("Adapter platform identifier is missing or unsupported.");
   }
 
+  // This check runs before reset(), actor creation, or any backend operation.
+  const targetCheck = assertDisposableTarget(adapter.target);
   const started = new Date().toISOString();
   const results = [];
-  let closed = false;
   try {
     await adapter.reset({ datasetDir, seed });
     const member = await adapter.actor("member");
@@ -127,17 +128,14 @@ async function main() {
     const report = {
       schema_version: 1, platform: adapter.platform, started_at: started,
       finished_at: new Date().toISOString(), seed, dataset_records: manifest.total_records,
+      target_fingerprint: targetCheck.fingerprint,
       iterations, warmups, concurrency, usage, results,
       clean: results.every(item => item.errors === 0)
     };
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
     if (!report.clean) process.exitCode = 2;
   } finally {
-    if (typeof adapter.close === "function") {
-      await adapter.close();
-      closed = true;
-    }
-    if (!closed) process.stderr.write("Adapter close() was not available.\n");
+    await adapter.close();
   }
 }
 
