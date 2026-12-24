@@ -14,7 +14,7 @@ Requires Node.js 20+ and no third-party packages.
 node nova-next/load-tests/generate-dataset.cjs ./tmp/nova-load 20261224
 ```
 
-The generator writes JSON Lines files plus `manifest.json`. The same seed produces byte-identical data. Default seed: `20261224`. Output is written outside the repository by default to `./nova-next-load-dataset`; do not commit generated data.
+The generator writes JSON Lines files plus `manifest.json`. The same seed produces byte-identical data. Default seed: `20261224`. Output is written to an untracked local folder by default (`./nova-next-load-dataset`); do not commit generated data. You can pass a path in a temporary directory to keep it fully outside the repository.
 
 ## Dataset shape
 
@@ -29,7 +29,7 @@ The generator writes JSON Lines files plus `manifest.json`. The same seed produc
 | Nickname history | 3,000 |
 | Rank history | 1,500 |
 | Audit log | 15,000 |
-| **Total** | **28,550** |
+| **Total** | **29,050** |
 
 Every record is synthetic. IDs use explicit `SIM`/test namespaces where applicable. Contact-like values are reserved fake values. The data is not a copy of the legacy NOVA catalogue, actual participants, or Google Sheets. Do not use it as migration input.
 
