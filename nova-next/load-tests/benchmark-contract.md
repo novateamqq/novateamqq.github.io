@@ -31,7 +31,7 @@ All methods must perform actual requests to the candidate backend. Do not implem
 Runner defaults:
 - 30 warm-up calls per read operation (excluded from latency statistics).
 - 100 measured calls per read operation.
-- page sizes: 20, 50, 100.
+- page sizes: 20, 50, and 100 for each paginated read operation.
 - concurrency: 1 for baseline, then 5 and 20 for contention runs.
 - deterministic seed: 20261224.
 - all timestamps and dataset contents come from the generated synthetic fixture.
