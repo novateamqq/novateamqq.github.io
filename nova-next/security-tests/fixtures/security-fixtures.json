@@ -1,0 +1,114 @@
+{
+  "fixture_version": 1,
+  "purpose": "Synthetic security-test data only. Never import into production.",
+  "identities": [
+    {"id":"user-anon","role":"anonymous","authenticated":false},
+    {"id":"user-guest-01","role":"guest","authenticated":true,"profile_id":"profile-guest-01"},
+    {"id":"user-member-01","role":"member","authenticated":true,"member_id":"member-001"},
+    {"id":"user-member-02","role":"member","authenticated":true,"member_id":"member-002"},
+    {"id":"user-admin-2","role":"admin_2","authenticated":true,"admin_id":"admin-002"},
+    {"id":"user-chief-admin","role":"chief_admin","authenticated":true,"admin_id":"admin-chief"}
+  ],
+  "members": [
+    {
+      "id":"member-001",
+      "member_code":"NOVA-TEST-001",
+      "current_nickname":"Orion_Test",
+      "status":"active",
+      "rank":"explorer",
+      "joined_at":"2026-01-10T10:00:00Z",
+      "game_phone":"+000000001",
+      "description":"Synthetic member profile one.",
+      "achievements":["achievement-001"],
+      "assigned_artifacts":["artifact-assigned"]
+    },
+    {
+      "id":"member-002",
+      "member_code":"NOVA-TEST-002",
+      "current_nickname":"Lyra_Test",
+      "status":"active",
+      "rank":"navigator",
+      "joined_at":"2026-02-12T10:00:00Z",
+      "game_phone":"+000000002",
+      "description":"Synthetic member profile two.",
+      "achievements":["achievement-002"],
+      "assigned_artifacts":[]
+    }
+  ],
+  "guests": [
+    {
+      "id":"profile-guest-01",
+      "nickname":"Guest_Test",
+      "description":"Synthetic guest profile.",
+      "visibility":"self_and_authorized_nova_views"
+    }
+  ],
+  "nickname_history": [
+    {
+      "id":"nickname-event-001",
+      "member_id":"member-001",
+      "old_nickname":"Orion_Old_Test",
+      "new_nickname":"Orion_Test",
+      "changed_by":"member-001",
+      "changed_at":"2026-01-11T10:00:00Z",
+      "visibility":"admins_only"
+    }
+  ],
+  "artifacts": [
+    {
+      "id":"artifact-guest-curated",
+      "name":"Synthetic guest catalogue artifact",
+      "visibility":"guest_curated",
+      "status":"available",
+      "owner_member_id":null
+    },
+    {
+      "id":"artifact-internal",
+      "name":"Synthetic internal artifact",
+      "visibility":"members_and_admins",
+      "status":"available",
+      "owner_member_id":null
+    },
+    {
+      "id":"artifact-assigned",
+      "name":"Synthetic assigned artifact",
+      "visibility":"members_and_admins",
+      "status":"assigned",
+      "owner_member_id":"member-001"
+    },
+    {
+      "id":"artifact-free",
+      "name":"Synthetic unassigned artifact",
+      "visibility":"members_and_admins",
+      "status":"available",
+      "owner_member_id":null
+    }
+  ],
+  "achievements": [
+    {"id":"achievement-001","member_id":"member-001","status":"active"},
+    {"id":"achievement-002","member_id":"member-002","status":"active"}
+  ],
+  "removal_scenario": {
+    "target_member_id":"member-001",
+    "expected_after_success":{
+      "member_access":"revoked",
+      "active_roster_visibility":false,
+      "achievement-001":"annulled",
+      "artifact-assigned":"released",
+      "historical_assignment_record":"retained_admin_only",
+      "audit_event":"required"
+    },
+    "retry_must_be_idempotent":true,
+    "partial_state_is_forbidden":true
+  },
+  "expected_security_invariants": [
+    "anonymous_and_guest_cannot_enumerate_nova_members",
+    "guest_can_read_only_curated_artifacts",
+    "guest_never_receives_member_identity_or_artifact_owner_fields",
+    "members_cannot_read_other_members_private_game_phone_or_join_date",
+    "nickname_history_is_admin_only",
+    "member_can_change_only_own_nickname",
+    "admin_2_cannot_execute_final_removal",
+    "chief_admin_final_removal_is_atomic_and_repeat_safe"
+  ]
+}
