@@ -33,6 +33,23 @@ The generator writes JSON Lines files plus `manifest.json`. The same seed produc
 
 Every record is synthetic. IDs use explicit `SIM`/test namespaces where applicable. Contact-like values are reserved fake values. The data is not a copy of the legacy NOVA catalogue, actual participants, or Google Sheets. Do not use it as migration input.
 
+## Run the local tooling
+
+Run the generator/runner unit checks (Node.js 20+):
+
+```sh
+node --test nova-next/load-tests/dataset.test.cjs nova-next/load-tests/runner.test.cjs
+```
+
+Generate a dataset and run a backend adapter only after one has been implemented for a disposable environment:
+
+```sh
+node nova-next/load-tests/generate-dataset.cjs ./tmp/nova-load 20261224
+NOVA_ALLOW_DISPOSABLE_BACKEND=1 NOVA_LOAD_ADAPTER=./path/to/adapter.cjs node nova-next/load-tests/run-benchmarks.cjs ./tmp/nova-load
+```
+
+The runner currently measures the read-only baseline: own-profile reads, guest artifact pages, own contribution history, and admin search. It supports page sizes 20/50/100 and a configurable concurrency value. Write/idempotency and failure-injection benchmarks are specified but not yet implemented. No adapter currently exists, so the runner cannot produce database measurements yet.
+
 ## Required benchmark scenarios
 
 Run identical logical scenarios for each candidate only after a disposable adapter exists:
@@ -72,4 +89,4 @@ Run identical logical scenarios for each candidate only after a disposable adapt
 
 ## Current limitation
 
-The current repository has a security adapter contract but no load-test adapter for any candidate. Therefore this step creates repeatable input data and a test protocol; it does **not** produce database performance measurements or establish a platform winner.
+The repository has a security adapter contract and a read-only load-runner contract, but no load-test adapter for any candidate. The local test suite has not yet been executed in this environment. This step therefore creates repeatable tooling and a protocol; it does **not** produce database performance measurements or establish a platform winner.
