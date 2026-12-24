@@ -13,6 +13,7 @@ The active candidates are:
 1. **Supabase + PostgreSQL** — reuse and repair the existing SQL/admin prototype.
 2. **Firebase SQL Connect + Cloud SQL for PostgreSQL** — relational PostgreSQL with Firebase Auth and SQL Connect.
 3. **Firebase Authentication + Cloud Firestore + Cloud Storage + server-verified Cloud Functions** — document database with trusted server operations.
+4. **Cloudflare Workers + D1** — server-side Worker API with a SQLite-based relational database and separately selected authentication/session solution.
 
 No candidate may be described as selected until the same product scenarios, security contract, operational requirements, and cost assumptions have been compared. The comparison must consider a minimal secure implementation, not just demo speed.
 
@@ -57,17 +58,23 @@ Additional mandatory tests cover private fields, guest artifact projections, pro
 
 ## 5. Evaluation process
 
-Evaluate all three candidates against the same logical data model, role matrix, six critical scenarios, and representative synthetic dataset. Record:
+Evaluate all four candidates against the same logical data model, role matrix, six critical scenarios, and representative synthetic dataset. Record:
 - security correctness at direct API and database access boundaries;
 - transaction/atomicity and retry behavior;
 - setup and implementation effort for a minimal secure vertical slice;
 - operational reliability, backup/restore, observability, and recovery;
 - maintenance burden and portability;
-- realistic monthly cost at low, expected, and growth usage.
+- realistic monthly cost at low, expected, and growth usage;
+- whether $0 is possible without a payment card/billing account, whether overages can create charges, and what happens at quota exhaustion;
+- for Workers + D1, Worker CPU time and D1 rows read/written; for Supabase, egress and inactivity-pause behavior.
 
 Use current official vendor documentation for product limits and pricing. Mark estimates and unknowns explicitly; do not invent costs or assume free tiers cover production needs.
 
-The comparison document `DATA-MODEL-PLATFORM-COMPARISON.md` is the active evaluation framework. Candidate-specific mappings, including `firebase/AUTHORIZATION-MAPPING.md`, are design drafts only and do not govern the project until a platform is selected.
+### Free-first constraint
+
+The planning range is 100–1,000 participants and 10,000–50,000 visits/month. The primary budget target is $0/month at that workload. Treat free-tier eligibility as a gate before weighted scoring. Proposed weights among candidates that pass the gate: free-tier fit and billing risk 35%, security 25%, operational reliability/recovery 15%, ease of development 10%, maintenance 10%, growth potential 5%. The user has not yet confirmed whether a payment card/billing account is acceptable when the actual invoice remains $0; keep that question open. A candidate that requires a paid baseline is not suitable for the strict $0 target.
+
+The comparison document `DATA-MODEL-PLATFORM-COMPARISON.md` is the active four-candidate, free-first evaluation framework. Candidate-specific mappings, including `firebase/AUTHORIZATION-MAPPING.md`, are design drafts only and do not govern the project until a platform is selected.
 
 ## 6. Release boundaries
 
