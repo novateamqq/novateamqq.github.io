@@ -1,9 +1,9 @@
 # NOVA NEXT — participant profile model
 
-**Status:** user-approved product rules; implementation specification only.  
-**Date:** 2026-12-23
+**Status:** user-approved product rules; platform-neutral implementation specification.  
+**Date:** 2026-12-24
 
-This document defines participant and guest profile fields, access boundaries, and lifecycle rules for NOVA NEXT. It does not claim that Firebase, authentication, storage, or authorization is already deployed.
+This document defines participant and guest profile fields, access boundaries, and lifecycle rules for NOVA NEXT. It does not select or claim deployment of any database, authentication, storage, or server platform.
 
 ## 1. Identity
 
