@@ -11,7 +11,8 @@ Every candidate must expose the same logical operations over the same generated 
 Set `NOVA_LOAD_ADAPTER` to an absolute or working-directory-relative CommonJS module path. The module must export:
 
 - `platform`: one of `supabase-postgres`, `firebase-firestore`, `firebase-sql-connect`, `cloudflare-d1`.
-- `reset({ datasetDir, seed })`: reset a disposable environment and load all generated JSONL collections. Must refuse production/live environments.
+- `target`: a descriptor with `environment: "disposable"`, `endpoint`, `projectId`, and `databaseName`. The runner checks its exact SHA-256 fingerprint against `NOVA_DISPOSABLE_TARGET_FINGERPRINT` before calling reset.
+- `reset({ datasetDir, seed })`: reset a disposable environment and load all generated JSONL collections. Must independently refuse production/live environments.
 - `actor(name)`: return a real authenticated test actor/session for `member`, `guest`, or `admin`. The `member` actor must map to synthetic member `NOVA-SIM-00001`; the guest actor must be a guest with no member privileges; the admin actor must have only the documented test-admin permissions.
 - `getMemberProfile(actor, memberCode)`
 - `listArtifacts(actor, { limit, cursor })`
@@ -21,6 +22,8 @@ Set `NOVA_LOAD_ADAPTER` to an absolute or working-directory-relative CommonJS mo
 - `assignArtifact(actor, artifactId, memberCode, idempotencyKey)`
 - `getUsageMetrics()`: return platform counters when available; omit unsupported metrics rather than inventing them.
 - `close()`: release connections/resources after the run.
+
+Adapter imports must be side-effect-free: do not connect, reset, or write until the runner invokes `reset()` after the target guard succeeds. Provider-specific adapters must independently validate their project/account identity. The shared guard reduces accidental risk; it cannot prove that a cloud account is disposable.
 
 All methods must perform actual requests to the candidate backend. Do not implement authorization or data reads in local JavaScript as a simulation. Credentials must be test-only; never place service-role/admin secrets in browser code or commit them.
 
@@ -55,8 +58,7 @@ A run with any unexpected error is not a clean performance result. A run without
 ## Fairness and safety
 
 - Same dataset bytes, seed, logical actor privileges, projections, page sizes, concurrency, and run counts for all candidates.
-- Use disposable projects/databases only. Adapter must require an explicit opt-in environment flag such as `NOVA_ALLOW_DISPOSABLE_BACKEND=1` before reset or writes.
-- Reject production hostnames/project IDs in adapter configuration. Do not rely only on a developer remembering not to use production.
+- Use disposable projects/databases only. Runner requires explicit opt-in and an exact target fingerprint before reset; adapters must independently reject production/live targets.
 - No real NOVA participant identities, Google Sheets feeds, production API keys, or production branches.
 - Run each platform at least three times; report median run-level metrics and variance. Do not compare a single lucky run.
 - Record index definitions, cache policy, region, runtime, and plan/quota tier.
