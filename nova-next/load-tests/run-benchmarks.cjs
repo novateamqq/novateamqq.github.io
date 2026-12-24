@@ -1,0 +1,121 @@
+"use strict";
+
+// Shared benchmark runner. It does not create resources or select a platform.
+const fs = require("node:fs");
+const path = require("node:path");
+const { performance } = require("node:perf_hooks");
+
+const adapterPath = process.env.NOVA_LOAD_ADAPTER;
+const datasetDir = path.resolve(process.argv[2] || "");
+const seed = Number.parseInt(process.env.NOVA_LOAD_SEED || "20261224", 10);
+const iterations = Number.parseInt(process.env.NOVA_LOAD_ITERATIONS || "100", 10);
+const warmups = Number.parseInt(process.env.NOVA_LOAD_WARMUPS || "30", 10);
+const concurrency = Number.parseInt(process.env.NOVA_LOAD_CONCURRENCY || "1", 10);
+
+function fail(message) {
+  process.stderr.write(message + "\n");
+  process.exitCode = 1;
+}
+function percentile(sorted, p) {
+  if (!sorted.length) return null;
+  return sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
+}
+function summarize(samples, errors) {
+  const sorted = [...samples].sort((a, b) => a - b);
+  const sum = samples.reduce((a, b) => a + b, 0);
+  return {
+    count: samples.length, errors,
+    min_ms: sorted.length ? Number(sorted[0].toFixed(3)) : null,
+    mean_ms: sorted.length ? Number((sum / sorted.length).toFixed(3)) : null,
+    p50_ms: sorted.length ? Number(percentile(sorted, 0.50).toFixed(3)) : null,
+    p95_ms: sorted.length ? Number(percentile(sorted, 0.95).toFixed(3)) : null,
+    p99_ms: sorted.length ? Number(percentile(sorted, 0.99).toFixed(3)) : null,
+    max_ms: sorted.length ? Number(sorted[sorted.length - 1].toFixed(3)) : null
+  };
+}
+async function main() {
+  if (!adapterPath) throw new Error("Set NOVA_LOAD_ADAPTER to a disposable platform adapter module.");
+  if (!datasetDir || !fs.existsSync(path.join(datasetDir, "manifest.json"))) {
+    throw new Error("Pass a dataset directory containing manifest.json.");
+  }
+  if (process.env.NOVA_ALLOW_DISPOSABLE_BACKEND !== "1") {
+    throw new Error("Refusing backend reset/writes. Set NOVA_ALLOW_DISPOSABLE_BACKEND=1 only for a disposable test backend.");
+  }
+  if (![iterations, warmups, concurrency].every(Number.isSafeInteger) || iterations < 1 || warmups < 0 || concurrency < 1) {
+    throw new Error("Invalid iterations, warmups, or concurrency setting.");
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(datasetDir, "manifest.json"), "utf8"));
+  if (manifest.synthetic_only !== true) throw new Error("Dataset is not marked synthetic_only.");
+  const adapter = require(path.resolve(adapterPath));
+  const required = ["reset", "actor", "getMemberProfile", "listArtifacts", "listContributionHistory",
+    "searchMembers", "changeNickname", "assignArtifact", "close"];
+  for (const method of required) {
+    if (typeof adapter[method] !== "function") throw new Error("Adapter missing required method: " + method);
+  }
+  if (!["supabase-postgres", "firebase-firestore", "firebase-sql-connect", "cloudflare-d1"].includes(adapter.platform)) {
+    throw new Error("Adapter platform identifier is missing or unsupported.");
+  }
+
+  const started = new Date().toISOString();
+  const results = [];
+  let closed = false;
+  try {
+    await adapter.reset({ datasetDir, seed });
+    const member = await adapter.actor("member");
+    const guest = await adapter.actor("guest");
+    const admin = await adapter.actor("admin");
+    const scenarios = [
+      { name: "member_profile_read", actor: member, run: i => adapter.getMemberProfile(member, "NOVA-SIM-00001") },
+      { name: "guest_artifact_page_20", actor: guest, run: i => adapter.listArtifacts(guest, { limit: 20, cursor: null }) },
+      { name: "member_contribution_history_20", actor: member, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 20, cursor: null }) },
+      { name: "admin_member_search_20", actor: admin, run: i => adapter.searchMembers(admin, { query: "Pilot_", limit: 20, cursor: null }) },
+      { name: "member_contribution_history_50", actor: member, run: i => adapter.listContributionHistory(member, "NOVA-SIM-00001", { limit: 50, cursor: null }) },
+      { name: "guest_artifact_page_50", actor: guest, run: i => adapter.listArtifacts(guest, { limit: 50, cursor: null }) }
+    ];
+
+    for (const scenario of scenarios) {
+      for (let i = 0; i < warmups; i++) await scenario.run(i);
+      const samples = [];
+      let errors = 0;
+      let next = 0;
+      async function worker() {
+        while (true) {
+          const index = next++;
+          if (index >= iterations) return;
+          const start = performance.now();
+          try { await scenario.run(index); }
+          catch (error) { errors++; }
+          finally { samples.push(performance.now() - start); }
+        }
+      }
+      const runStart = performance.now();
+      await Promise.all(Array.from({ length: Math.min(concurrency, iterations) }, () => worker()));
+      results.push({ operation: scenario.name, concurrency, duration_ms: Number((performance.now() - runStart).toFixed(2)), ...summarize(samples, errors) });
+    }
+
+    let usage = null;
+    if (typeof adapter.getUsageMetrics === "function") {
+      try { usage = await adapter.getUsageMetrics(); }
+      catch (error) { usage = { unavailable: true, reason: String(error.message || error) }; }
+    } else {
+      usage = { unavailable: true, reason: "Adapter does not expose provider usage metrics." };
+    }
+    const report = {
+      schema_version: 1, platform: adapter.platform, started_at: started,
+      finished_at: new Date().toISOString(), seed, dataset_records: manifest.total_records,
+      iterations, warmups, concurrency, usage, results,
+      clean: results.every(item => item.errors === 0)
+    };
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    if (!report.clean) process.exitCode = 2;
+  } finally {
+    if (typeof adapter.close === "function") {
+      await adapter.close();
+      closed = true;
+    }
+    if (!closed) process.stderr.write("Adapter close() was not available.\n");
+  }
+}
+
+main().catch(error => fail(String(error.stack || error)));
