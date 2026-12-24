@@ -1,9 +1,11 @@
 # NOVA NEXT — Logical Data Model & Platform Mapping
 
 Date: 2026-12-24  
-Status: design proposal only; not implemented, deployed, or runtime-tested.  
+Status: historical comparison only; not implemented, deployed, or runtime-tested. It is not the governing target architecture.  
 Branch: `nova-next/rebuild-base-2026-12-22`  
 Purpose: translate the authorization contract into a minimal relational model and show how the same model would be enforced on Supabase/PostgreSQL and Firebase SQL Connect.
+
+> **Architecture clarification (2026-12-24):** The approved NOVA NEXT target remains Firebase Authentication + Cloud Firestore + Cloud Storage + permission-checked HTTPS Cloud Functions, as recorded in `ARCHITECTURE-DECISION.md`. Firebase SQL Connect is not the selected target. For the governing Firestore authorization and collection design, see [`firebase/AUTHORIZATION-MAPPING.md`](firebase/AUTHORIZATION-MAPPING.md). This file is retained only as historical comparison research; do not use its SQL Connect mapping as an implementation instruction.
 
 ## 1. Decision boundary
 
