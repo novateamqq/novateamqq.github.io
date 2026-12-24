@@ -47,7 +47,7 @@ jobs:
       - name: Test synthetic load dataset and benchmark runner
         run: |
           node --test \
-            nova-next/load-tests/dataset.test.cjs \\
+            nova-next/load-tests/dataset.test.cjs \
             nova-next/load-tests/runner.test.cjs
 
       - name: Check load-test JavaScript syntax
