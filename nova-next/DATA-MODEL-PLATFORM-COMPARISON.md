@@ -32,7 +32,7 @@ All candidates must implement the same rules:
 - Retries and concurrent requests must not duplicate side effects or leave an unrecognized partial state.
 - Google Sheets is a controlled import/export channel, not the permanent runtime source after migration. Import requires preview, validation, reconciliation, idempotent commit, audit, backup, and rollback.
 
-The detailed product contract remains in `AUTHORIZATION-MODEL.md` and `PARTICIPANT-MODEL.md`.
+The detailed product contract remains in `AUTHORIZATION-MODEL.md`, `PARTICIPANT-MODEL.md`, and `PRODUCT-ARCHITECTURE-CONTRACT.md`. All candidates must also satisfy the dual-path participation and Game Shutdown Test requirements in `GAME-INDEPENDENCE-TEST.md`.
 
 ## 3. Common acceptance scenarios
 
@@ -46,6 +46,19 @@ The detailed product contract remains in `AUTHORIZATION-MODEL.md` and `PARTICIPA
 | 6 | Requests are retried, concurrent, or fail midway | No duplicate side effects; atomic rollback or a clearly specified, durable, immediately access-blocking resumable workflow |
 
 Also test private profile fields, photo access, forged role/member IDs, revoked grants, import duplicates, and recovery.
+
+### Dual-path and game-independence scenarios
+
+| ID | Scenario | Required outcome |
+|---|---|---|
+| GAME-001 | Game integration is available and an authorized participant uses a game-connected feature | The supported game path works through its isolated adapter and records its source/provenance in NOVA-owned data. |
+| GAME-002 | Participant signs in or uses NOVA-native quizzes/riddles without a game account or game server | NOVA authentication and the approved NOVA-native activity path work independently. |
+| GAME-003 | All game adapters are disabled and game endpoints are blocked | NOVA accounts, member/guest authorization, profiles, NOVA-owned ranks/history, artifacts, NOVA Mind, events, administration, audit, and approved import/export workflows remain usable. |
+| GAME-004 | A game integration becomes unavailable after data has been synchronized | NOVA-owned records and historical provenance remain intact; only refresh-dependent game data is marked stale/unavailable. No silent deletion or fabricated current state. |
+| GAME-005 | Game integration is restored after an outage | Reconnection reconciles data idempotently, preserves NOVA identity/history, and does not duplicate achievements, contributions, assignments, or events. |
+| GAME-006 | Backend candidate is configured with a game account as the only identity provider or a game API as the required source of core records | Candidate fails the product contract. |
+
+A candidate does not pass merely because it can run without the game: it must also preserve the game-connected path while that integration is available. Game integration is a supported parallel path, not something to remove in the name of independence.
 
 ### NOVA Mind acceptance scenarios
 
