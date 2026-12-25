@@ -7,7 +7,12 @@
     {"id":"user-member-01","role":"member","authenticated":true,"member_id":"member-001"},
     {"id":"user-member-02","role":"member","authenticated":true,"member_id":"member-002"},
     {"id":"user-admin-2","role":"admin_2","authenticated":true,"admin_id":"admin-002"},
+    {"id":"user-admin-2-no-assign","role":"admin_2","authenticated":true,"admin_id":"admin-003"},
     {"id":"user-chief-admin","role":"chief_admin","authenticated":true,"admin_id":"admin-chief"}
+  ],
+  "permission_grants": [
+    {"admin_id":"admin-002","permission":"artifacts.assign","active":true},
+    {"admin_id":"admin-003","permission":"artifacts.assign","active":false}
   ],
   "members": [
     {
@@ -109,6 +114,9 @@
     "nickname_history_is_admin_only",
     "member_can_change_only_own_nickname",
     "admin_2_cannot_execute_final_removal",
-    "chief_admin_final_removal_is_atomic_and_repeat_safe"
+    "chief_admin_final_removal_is_atomic_and_repeat_safe",
+    "admin_2_artifact_assignment_requires_exact_active_permission",
+    "revoked_admin_permission_blocks_subsequent_assignment",
+    "artifact_assignment_retries_are_idempotent"
   ]
 }
