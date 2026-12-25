@@ -30,8 +30,10 @@ This roadmap groups work into phases with exit criteria. A phase may contain sev
 2. Freeze the compatibility contract for existing public pages.
 3. Define module boundaries and shared data ownership.
 4. Define NOVA Mind MVP and future extensions without assuming audience, rewards or rank rules.
+5. Specify the dual-path participation model: game-connected integrations remain a supported path; NOVA-native activities form a parallel path that does not require the game.
+6. Inventory every game-specific dependency and define the Game Shutdown Test.
 
-**Exit gate:** no contradiction between product rules, privacy contract, compatibility baseline and platform-neutral domain model.
+**Exit gate:** no contradiction between product rules, privacy contract, compatibility baseline and platform-neutral domain model; game integrations are explicitly treated as a supported participation path, not a mandatory platform dependency; the Game Shutdown Test is approved.
 
 ### Phase B — Backend decision
 5. Complete official-documentation research for Firebase SQL Connect and Cloudflare Workers + D1.
@@ -66,11 +68,12 @@ This roadmap groups work into phases with exit criteria. A phase may contain sev
 
 ### Phase F — Verification and release readiness
 20. Run security, functional, accessibility, responsive, performance and recovery tests.
-21. Measure representative traffic and peak bursts; distinguish local emulator results from hosted service results.
-22. Produce a release audit and a rollback plan.
-23. Request separate approval before any real-data migration, production configuration change or deployment.
+21. Run the Game Shutdown Test with all game integrations disabled and game endpoints blocked; verify NOVA-native operations and NOVA-owned records remain available. Separately verify the game-connected path while its integration is available.
+22. Measure representative traffic and peak bursts; distinguish local emulator results from hosted service results.
+23. Produce a release audit and a rollback plan.
+24. Request separate approval before any real-data migration, production configuration change or deployment.
 
-**Exit gate:** evidence-backed readiness report. Passing CI alone is not release approval.
+**Exit gate:** evidence-backed readiness report, including a passing Game Shutdown Test and separate evidence that available game integrations still function. Passing CI alone is not release approval.
 
 ## 4. Demo versus complete platform
 
