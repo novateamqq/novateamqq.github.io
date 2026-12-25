@@ -57,7 +57,7 @@ async function denied(operation) {
 
 test("fixture file is valid and contains the minimum synthetic test set", () => {
   assert.match(fixtures.purpose, /Synthetic/);
-  assert.equal(fixtures.identities.length, 6);
+  assert.equal(fixtures.identities.length, 7);
   assert.equal(fixtures.members.length, 2);
   assert.equal(fixtures.guests.length, 1);
   assert.equal(fixtures.artifacts.length, 4);
