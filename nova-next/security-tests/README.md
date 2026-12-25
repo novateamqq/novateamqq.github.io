@@ -37,10 +37,13 @@ The adapter must export:
 - `changeNickname(actor, memberId, nickname)`
 - `assignArtifact(actor, artifactId, memberId, requestId)`
 - `revokePermission(actor, targetAdminId, permissionKey)`
+- `mutateAuditEvent(actor, auditEventId, mutation)`
 - `finalRemove(actor, memberId, reason)`
 - `snapshot()`: return normalized state for assertions.
 
 Each actor is an identity object from the fixture. The adapter must authenticate as that actor and make actual database/API calls. It must not simulate authorization in JavaScript. A denied operation should reject or return an explicit denied result; a successful read returns the data actually received from the backend.
+
+Denial normalization is strict: adapters must expose HTTP status 401/403 or database SQLSTATE `42501`. Network, timeout, parsing, and other operational errors must fail the test rather than count as denied access. The audit immutability test attempts both update and delete through the adapter and verifies the audit snapshot remains unchanged.
 
 The artifact-assignment scenarios require permission checks to be resolved from server-side grants. The forged-role case keeps the authenticated fixture identity ID unchanged while altering client-supplied role/permission fields; those fields must not elevate access. Permission revocation must take effect on the next request. Assignment retries use a stable request ID and must not duplicate assignment or audit records.
 
