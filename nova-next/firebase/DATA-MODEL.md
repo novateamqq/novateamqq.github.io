@@ -1,6 +1,6 @@
-# NOVA NEXT Firestore data model — draft
+# NOVA NEXT Firestore candidate data model — draft
 
-**Status:** design draft for review; not deployed and not seeded.
+**Status:** candidate-specific design draft only; Firestore is not selected. This document is subordinate to `../PRODUCT-ARCHITECTURE-CONTRACT.md` and must not override its privacy rules. Not deployed or seeded.
 
 This model carries forward the domain requirements found in the isolated PostgreSQL prototype, but it is designed for Firestore document access patterns. It is not a line-by-line SQL conversion.
 
@@ -58,17 +58,21 @@ A contribution directed to the NOVA budget may create one linked budget entry af
 - Every catalogue edit creates a version snapshot. Changing a legend or animation must not rewrite historical assignment evidence.
 - New artifacts can be added without changing legacy IDs.
 
-## Public API projections
+## API projections and privacy boundary
 
-The server layer should expose only these types of shaped data to public pages:
+Do not create an anonymous public member list or anonymous member dossier. This would violate the governing authorization contract.
 
-- public member list and a member dossier keyed by permanent `memberCode`;
-- published artifact catalogue and currently public artifact assignments;
-- public awards and approved event/expedition information;
-- Hall of Fame contribution summaries with a field-level visibility policy;
-- public budget summary and published journal entries.
+The server may expose only deliberately shaped projections whose audience is explicitly approved:
 
-Do not return private notes, raw import payloads, source file row details, administrator records, private event rules, or internal audit fields from public routes. The public projection must not accidentally include individual financial details when only aggregate totals are approved.
+- authenticated NOVA-member profile directory and dossier, available only to authenticated members and authorized administrators;
+- own-profile projection with the owner's approved private fields;
+- guest-safe artifact catalogue containing only curated artifacts and no owner identity, member code, assignment IDs or private history;
+- authenticated internal artifact and assignment views subject to member/admin permissions;
+- public artifact catalogue details only where an explicit public visibility rule is approved;
+- published public awards, event/expedition information, budget summaries and journal entries only where each field is approved for anonymous access;
+- Hall of Fame contribution summaries only after a field-level visibility policy is approved.
+
+Never expose member or guest profiles to anonymous visitors. Guests cannot enumerate member profiles. Do not return private notes, raw import payloads, source file row details, administrator records, private event rules, answer keys, accepted-answer rules, unrevealed hints, or internal audit fields from public routes. Do not include individual financial details when only aggregate totals are approved.
 
 ## Indexes and query boundaries
 
@@ -98,6 +102,12 @@ Import is a controlled administrative workflow:
 7. Support rollback as a compensating operation that restores prior values and preserves the audit trail.
 
 Large imports must be chunked and checkpointed to respect Firestore transaction/write limits. Do not claim a whole multi-chunk import is globally atomic unless the implementation actually guarantees it.
+
+## NOVA Mind candidate extension
+
+The Firestore-specific implementation, if Firestore is selected, must also map the platform-neutral activity contract. Candidate logical collections may include activity definitions, immutable published versions, tasks/questions, attempts, submitted responses, progress and evaluation records. Correct answers and scoring secrets must remain server-only; answer evaluation and reward eligibility must run in trusted server code. Every attempt must reference the exact content version it started with, and retries must not duplicate completion or rewards. Do not implement anonymous/guest access, leaderboards, reward conversion or rank progression until the product contract resolves those decisions.
+
+These are candidate mapping notes, not proof that Firestore is suitable or selected.
 
 ## Decisions still required before implementation
 
