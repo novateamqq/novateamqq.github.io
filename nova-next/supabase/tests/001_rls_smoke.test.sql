@@ -14,8 +14,11 @@ declare
   v_draft_artifact text := 'AR-TEST-DRAFT';
   v_count integer;
 begin
-  if not has_table_privilege('anon', 'public.nova_public_members', 'SELECT') then
-    raise exception 'anon must be able to read the public members view';
+  if has_table_privilege('anon', 'public.nova_public_members', 'SELECT') then
+    raise exception 'anon must NOT be able to read member profiles, including the former public projection';
+  end if;
+  if has_table_privilege('anon', 'public.nova_public_artifact_assignments', 'SELECT') then
+    raise exception 'anon must NOT be able to read artifact assignments or ownership metadata';
   end if;
   if has_table_privilege('anon', 'public.nova_contributions', 'SELECT') then
     raise exception 'anon must not be able to read individual contributions';
@@ -82,12 +85,8 @@ declare
   v_count integer;
   v_income numeric;
 begin
-  select count(*) into v_count
-  from public.nova_public_members
-  where member_code like 'NOVA-TEST-SEC-%';
-  if v_count <> 1 then
-    raise exception 'Public member projection should expose exactly one active public test member; got %', v_count;
-  end if;
+  -- Member profiles are private to authenticated NOVA accounts.
+  -- The former public view must not be readable by anonymous visitors.
 
   select count(*) into v_count
   from public.nova_public_artifacts
@@ -96,12 +95,9 @@ begin
     raise exception 'Public artifact projection should expose exactly one published test artifact; got %', v_count;
   end if;
 
-  select count(*) into v_count
-  from public.nova_public_artifact_assignments
-  where artifact_id like 'AR-TEST-%';
-  if v_count <> 1 then
-    raise exception 'Public assignment projection should expose only the published artifact assigned to a public member; got %', v_count;
-  end if;
+  -- Artifact assignment/ownership data is internal and must never be
+  -- exposed through an anonymous projection. Guest-safe catalogue data
+  -- is tested separately through an authenticated guest-facing API.
 
   select total_income into v_income
   from public.nova_public_budget_summary
