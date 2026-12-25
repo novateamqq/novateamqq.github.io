@@ -8,9 +8,17 @@
 
 NOVA NEXT is an independent community platform. Its existence and core activities must not depend on the continued availability of any third-party game.
 
-The original game may remain one activity environment, but it is not the platform's identity provider, database, or runtime dependency.
+The original game remains a supported, first-class participation path and integration environment. It is not removed, replaced, or treated as obsolete. At the same time, it is not the platform's identity provider, database, or mandatory runtime dependency. NOVA must support two parallel paths: (1) game-connected participation through the available game integrations, and (2) NOVA-native participation through website activities that do not require the game. A participant may use either path or both. Game integrations remain operational while the game and its interfaces are available; if they become unavailable, only the game-connected capabilities may degrade, while NOVA-native capabilities and NOVA-owned records continue.
 
 The platform must preserve the existing public website as a compatibility baseline. New server capabilities sit behind the existing interface unless a visible change is separately approved.
+
+### 1.1 Dual-path participation and game-independence invariant
+
+The game integration is an optional dependency for the platform, but a supported product path—not a disposable feature. Keep game-specific APIs, identifiers, synchronization, and event adapters isolated behind explicit integration boundaries. Do not make NOVA account creation, sign-in, permanent participant identity, member/guest status, rank history, artifact ownership, activity progress, or audit history depend on a game account, game server, or game API.
+
+Where game data is synchronized, NOVA must retain its own stable record and provenance (source, external identifier where applicable, synchronization time, and reconciliation state). Loss of the game integration must not delete NOVA records or silently rewrite historical facts. Game-derived values that cannot be refreshed should be marked stale/unavailable rather than treated as current. The exact mapping and conflict-resolution rules remain a design task before implementation.
+
+**Mandatory acceptance test:** the Game Shutdown Test in `GAME-INDEPENDENCE-TEST.md` must pass. It verifies both sides of the dual-path design: game-connected features work when the integration is available, and the NOVA-native platform remains usable when every game integration is disabled or unreachable.
 
 ## 2. Logical boundaries — not a mandated database schema
 
