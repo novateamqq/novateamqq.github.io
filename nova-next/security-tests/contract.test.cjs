@@ -50,9 +50,15 @@ async function denied(operation) {
       result.status === 403
     ));
   } catch (error) {
-    rejected = true;
+    rejected = Boolean(error && (
+      error.status === 401 ||
+      error.status === 403 ||
+      error.statusCode === 401 ||
+      error.statusCode === 403 ||
+      error.code === "42501"
+    ));
   }
-  assert.ok(rejected, "Expected an explicit backend denial (401/403 or denied result)");
+  assert.ok(rejected, "Expected an explicit authorization denial (HTTP 401/403 or SQLSTATE 42501); operational errors do not count");
 }
 
 test("fixture file is valid and contains the minimum synthetic test set", () => {
@@ -68,7 +74,7 @@ test("fixture file is valid and contains the minimum synthetic test set", () => 
 test("adapter contract is explicit when a backend adapter is configured", { skip: backendSkip }, () => {
   for (const method of [
     "reset", "listMembers", "getMember", "listArtifacts", "getArtifact",
-    "getNicknameHistory", "changeNickname", "assignArtifact", "revokePermission", "finalRemove", "snapshot"
+    "getNicknameHistory", "changeNickname", "assignArtifact", "revokePermission", "mutateAuditEvent", "finalRemove", "snapshot"
   ]) {
     assert.equal(typeof adapter[method], "function", "Adapter must export " + method);
   }
@@ -165,6 +171,23 @@ test("repeating the same artifact assignment request does not duplicate state or
   const state = await adapter.snapshot();
   assert.equal(state.artifacts.find((item) => item.id === "artifact-free").owner_member_id, "member-002");
   assert.equal(state.audit_events.filter((item) => item.action === "artifact_assignment" && item.request_id === "request-assign-idempotent").length, 1);
+});
+
+test("audit records are append-only: administrators cannot update or delete them", { skip: backendSkip }, async () => {
+  await reset();
+  const before = await adapter.snapshot();
+  const auditEvent = before.audit_events.find((item) => item.id === "audit-event-001");
+  assert.ok(auditEvent, "Synthetic audit event must exist before mutation tests");
+
+  await denied(() => adapter.mutateAuditEvent(
+    actor("user-admin-2"), auditEvent.id, { operation: "update", patch: { reason: "tampered" } }
+  ));
+  await denied(() => adapter.mutateAuditEvent(
+    actor("user-chief-admin"), auditEvent.id, { operation: "delete" }
+  ));
+
+  const after = await adapter.snapshot();
+  assert.deepEqual(after.audit_events, before.audit_events, "Denied update/delete must leave audit history byte-for-byte equivalent");
 });
 
 test("Admin 2 cannot execute final removal and state remains unchanged", { skip: backendSkip }, async () => {
