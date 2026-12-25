@@ -962,6 +962,9 @@ grant select, insert, update, delete on
   public.nova_journal_entries
 to authenticated;
 
+-- Audit history is append-only for normal authenticated clients, including administrators.
+-- RLS also has no UPDATE/DELETE policy; revoke table privileges as a second barrier.
+revoke update, delete, truncate on table public.nova_audit_log from authenticated;
 
 commit;
 
