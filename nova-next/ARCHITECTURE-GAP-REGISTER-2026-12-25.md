@@ -180,3 +180,15 @@ No source files were changed in this audit.
 - No assumption that guests may play publicly or receive rewards.
 
 **Audit status:** static review of the 58 source/configuration files completed. Runtime authorization, real backend security, actual game integration, migration, and load/performance behavior remain unverified.
+
+
+## Follow-up status — 2026-12-25
+
+The following repository-level privacy remediation was committed after the initial audit. It has not yet been executed against a local or hosted PostgreSQL database; CI success does not substitute for RLS runtime tests.
+
+- **F-01 — mitigated in the draft:** public member/dossier API routes removed; public member, nickname and rank-history read policies removed; grants on member projections removed. Authenticated non-admin profile access remains closed until F-04 identity mapping distinguishes members from guests.
+- **F-02 — mitigated in the draft:** public artifact-assignment API route, public view grant, direct anonymous column grants and public assignment read policy removed. The curated artifact catalogue remains separate from ownership data.
+- **F-03 — anonymous exposure closed in the draft:** anonymous member-table grants and public member-view grants removed; regression assertion checks that `joined_at` is not available. Runtime response/schema verification remains pending.
+- **F-09 — test expectation corrected:** smoke tests now check direct anonymous access to underlying member/ownership tables and the private join date, not only views. SQL execution remains pending.
+- **Still unresolved:** legitimate authenticated member/self-profile access. Do not reopen profile reads until server-owned account-to-member and account-to-guest links exist and guest-denial tests pass.
+
