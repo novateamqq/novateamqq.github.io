@@ -117,66 +117,8 @@ async function publicRoute(
   route: string,
   searchParams: URLSearchParams,
 ): Promise<PublicRouteResult | null> {
-  if (route === "/public/members") {
-    return await supabase.from("nova_public_members")
-      .select("*").order("member_code", { ascending: true }).limit(1000);
-  }
-
-  const memberMatch = route.match(/^\/public\/members\/([^/]+)$/);
-  if (memberMatch) {
-    return await supabase.from("nova_public_members")
-      .select("*")
-      .eq("member_code", decodeURIComponent(memberMatch[1]))
-      .maybeSingle();
-  }
-
-  const dossierMatch = route.match(/^\/public\/member-dossiers\/([^/]+)$/);
-  if (dossierMatch) {
-    const memberCode = decodeURIComponent(dossierMatch[1]);
-    const [memberResult, rankResult, awardResult, artifactResult, contributionResult] = await Promise.all([
-      supabase.from("nova_public_members")
-        .select("*")
-        .eq("member_code", memberCode)
-        .maybeSingle(),
-      supabase.from("nova_public_rank_history")
-        .select("*")
-        .eq("member_code", memberCode)
-        .order("assigned_at", { ascending: true })
-        .limit(500),
-      supabase.from("nova_public_member_awards")
-        .select("*")
-        .eq("member_code", memberCode)
-        .order("granted_at", { ascending: false })
-        .limit(500),
-      supabase.from("nova_public_artifact_assignments")
-        .select("*")
-        .eq("member_code", memberCode)
-        .order("assigned_at", { ascending: false })
-        .limit(500),
-      supabase.from("nova_public_contributions")
-        .select("*")
-        .eq("contributor_member_code", memberCode)
-        .order("occurred_at", { ascending: false })
-        .order("contribution_id", { ascending: false })
-        .limit(500)
-    ]);
-
-    const failed = [memberResult, rankResult, awardResult, artifactResult, contributionResult]
-      .find((result) => result.error);
-    if (failed) return { data: null, error: { message: failed.error.message } };
-    if (!memberResult.data) return { data: null, error: null };
-
-    return {
-      data: {
-        member: memberResult.data,
-        rank_history: rankResult.data || [],
-        awards: awardResult.data || [],
-        artifacts: artifactResult.data || [],
-        contributions: contributionResult.data || []
-      },
-      error: null
-    };
-  }
+  // Member profiles and dossiers are intentionally not public routes.
+  // Authenticated profile routes require server-owned member/guest identity mapping.
 
   if (route === "/public/artifacts") {
     const requestedLimit = Number(searchParams.get("limit") || 100);
@@ -210,11 +152,6 @@ async function publicRoute(
       .select("*")
       .eq("artifact_id", decodeURIComponent(artifactMatch[1]))
       .maybeSingle();
-  }
-
-  if (route === "/public/artifact-assignments") {
-    return await supabase.from("nova_public_artifact_assignments")
-      .select("*").order("assigned_at", { ascending: false }).limit(2000);
   }
 
   if (route === "/public/events") {
