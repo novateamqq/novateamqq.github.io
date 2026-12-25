@@ -68,7 +68,7 @@ test("fixture file is valid and contains the minimum synthetic test set", () => 
 test("adapter contract is explicit when a backend adapter is configured", { skip: backendSkip }, () => {
   for (const method of [
     "reset", "listMembers", "getMember", "listArtifacts", "getArtifact",
-    "getNicknameHistory", "changeNickname", "finalRemove", "snapshot"
+    "getNicknameHistory", "changeNickname", "assignArtifact", "revokePermission", "finalRemove", "snapshot"
   ]) {
     assert.equal(typeof adapter[method], "function", "Adapter must export " + method);
   }
@@ -125,6 +125,46 @@ test("member can change own nickname but cannot change another member's nickname
   assert.ok(result && result.success === true, "Own nickname change should succeed");
   const history = await adapter.getNicknameHistory(actor("user-admin-2"), "member-001");
   assert.ok(history.some((item) => item.old_nickname === "Orion_Test" && item.new_nickname === "Orion_New_Test"));
+});
+
+test("Admin 2 can assign an artifact only with the exact active permission", { skip: backendSkip }, async () => {
+  await reset();
+  const result = await adapter.assignArtifact(actor("user-admin-2"), "artifact-free", "member-002", "request-assign-001");
+  assert.ok(result && result.success === true, "Admin 2 with artifacts.assign should succeed");
+  const state = await adapter.snapshot();
+  assert.equal(state.artifacts.find((item) => item.id === "artifact-free").owner_member_id, "member-002");
+  assert.ok(state.audit_events.some((item) => item.action === "artifact_assignment" && item.target_artifact_id === "artifact-free"));
+});
+
+test("Admin 2 without artifacts.assign is denied, even if the client forges a higher role", { skip: backendSkip }, async () => {
+  await reset();
+  const unprivilegedActor = actor("user-admin-2-no-assign");
+  await denied(() => adapter.assignArtifact(unprivilegedActor, "artifact-free", "member-002", "request-assign-forbidden"));
+  const forgedActor = { ...unprivilegedActor, role: "chief_admin", permissions: ["artifacts.assign"] };
+  await denied(() => adapter.assignArtifact(forgedActor, "artifact-free", "member-002", "request-assign-forged"));
+  const state = await adapter.snapshot();
+  assert.equal(state.artifacts.find((item) => item.id === "artifact-free").owner_member_id, null);
+});
+
+test("revoking artifacts.assign blocks the next Admin 2 assignment", { skip: backendSkip }, async () => {
+  await reset();
+  await adapter.revokePermission(actor("user-chief-admin"), "admin-002", "artifacts.assign");
+  await denied(() => adapter.assignArtifact(actor("user-admin-2"), "artifact-free", "member-002", "request-assign-after-revoke"));
+  const state = await adapter.snapshot();
+  assert.equal(state.artifacts.find((item) => item.id === "artifact-free").owner_member_id, null);
+  assert.equal(state.permission_grants.find((item) => item.admin_id === "admin-002" && item.permission === "artifacts.assign").active, false);
+});
+
+test("repeating the same artifact assignment request does not duplicate state or audit", { skip: backendSkip }, async () => {
+  await reset();
+  const args = [actor("user-admin-2"), "artifact-free", "member-002", "request-assign-idempotent"];
+  const first = await adapter.assignArtifact(...args);
+  const repeated = await adapter.assignArtifact(...args);
+  assert.ok(first && first.success === true);
+  assert.ok(repeated && (repeated.success === true || repeated.already_completed === true));
+  const state = await adapter.snapshot();
+  assert.equal(state.artifacts.find((item) => item.id === "artifact-free").owner_member_id, "member-002");
+  assert.equal(state.audit_events.filter((item) => item.action === "artifact_assignment" && item.request_id === "request-assign-idempotent").length, 1);
 });
 
 test("Admin 2 cannot execute final removal and state remains unchanged", { skip: backendSkip }, async () => {
