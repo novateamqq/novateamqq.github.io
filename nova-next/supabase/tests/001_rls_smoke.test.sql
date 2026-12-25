@@ -14,20 +14,29 @@ declare
   v_draft_artifact text := 'AR-TEST-DRAFT';
   v_count integer;
 begin
-  if has_table_privilege('anon', 'public.nova_public_members', 'SELECT') then
-    raise exception 'anon must NOT be able to read member profiles, including the former public projection';
+  if has_table_privilege('anon', 'public.nova_public_members', 'SELECT')
+     or has_table_privilege('authenticated', 'public.nova_public_members', 'SELECT') then
+    raise exception 'member profile projection must remain closed until guest/member identity separation exists';
   end if;
-  if has_table_privilege('anon', 'public.nova_public_artifact_assignments', 'SELECT') then
-    raise exception 'anon must NOT be able to read artifact assignments or ownership metadata';
+  if has_table_privilege('anon', 'public.nova_public_artifact_assignments', 'SELECT')
+     or has_table_privilege('authenticated', 'public.nova_public_artifact_assignments', 'SELECT') then
+    raise exception 'artifact assignment projection must not be public or guest-readable';
+  end if;
+  if has_table_privilege('anon', 'public.nova_members', 'SELECT')
+     or has_table_privilege('anon', 'public.nova_member_nicknames', 'SELECT')
+     or has_table_privilege('anon', 'public.nova_member_rank_history', 'SELECT')
+     or has_table_privilege('anon', 'public.nova_artifact_assignments', 'SELECT')
+     or has_table_privilege('anon', 'public.nova_member_awards', 'SELECT') then
+    raise exception 'anonymous clients must not directly query member or ownership tables';
+  end if;
+  if has_column_privilege('anon', 'public.nova_members', 'joined_at', 'SELECT') then
+    raise exception 'join date must never be exposed to anonymous clients';
   end if;
   if has_table_privilege('anon', 'public.nova_contributions', 'SELECT') then
     raise exception 'anon must not be able to read individual contributions';
   end if;
   if has_column_privilege('anon', 'public.nova_members', 'private_notes', 'SELECT') then
     raise exception 'anon must not be able to read private member notes';
-  end if;
-  if not has_column_privilege('anon', 'public.nova_members', 'member_code', 'SELECT') then
-    raise exception 'anon must be able to read the approved member code projection';
   end if;
   if has_table_privilege('authenticated', 'public.nova_audit_log', 'INSERT') then
     raise exception 'authenticated clients must not write audit rows directly';
@@ -85,8 +94,9 @@ declare
   v_count integer;
   v_income numeric;
 begin
-  -- Member profiles are private to authenticated NOVA accounts.
-  -- The former public view must not be readable by anonymous visitors.
+  -- Member profiles and assignments are unavailable to anonymous visitors.
+  -- They remain closed to authenticated non-admins until identity mapping
+  -- can distinguish members from guests.
 
   select count(*) into v_count
   from public.nova_public_artifacts
