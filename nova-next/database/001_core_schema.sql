@@ -467,25 +467,14 @@ alter table public.nova_admin_users enable row level security;
 alter table public.nova_audit_log enable row level security;
 
 -- Public pages receive only explicitly approved rows. Sensitive tables remain admin-only.
-drop policy if exists nova_members_public_read on public.nova_members;
-create policy nova_members_public_read on public.nova_members
-for select to anon, authenticated
-using (is_public = true and status = 'active');
-
+-- Member profiles stay closed until account-to-member/guest identity mapping
+-- can distinguish NOVA members from authenticated guests. Admin access remains
+-- permission-gated by the policy below.
 drop policy if exists nova_members_admin_manage on public.nova_members;
 create policy nova_members_admin_manage on public.nova_members
 for all to authenticated
 using (public.nova_has_permission('members.manage'))
 with check (public.nova_has_permission('members.manage'));
-
-drop policy if exists nova_nicknames_public_read on public.nova_member_nicknames;
-create policy nova_nicknames_public_read on public.nova_member_nicknames
-for select to anon, authenticated
-using (exists (
-  select 1 from public.nova_members m
-  where m.member_id = nova_member_nicknames.member_id
-    and m.is_public = true and m.status = 'active'
-));
 
 drop policy if exists nova_nicknames_admin_manage on public.nova_member_nicknames;
 create policy nova_nicknames_admin_manage on public.nova_member_nicknames
@@ -502,15 +491,6 @@ create policy nova_ranks_admin_manage on public.nova_ranks
 for all to authenticated
 using (public.nova_has_permission('ranks.manage'))
 with check (public.nova_has_permission('ranks.manage'));
-
-drop policy if exists nova_rank_history_public_read on public.nova_member_rank_history;
-create policy nova_rank_history_public_read on public.nova_member_rank_history
-for select to anon, authenticated
-using (exists (
-  select 1 from public.nova_members m
-  where m.member_id = nova_member_rank_history.member_id
-    and m.is_public = true and m.status = 'active'
-));
 
 drop policy if exists nova_rank_history_admin_manage on public.nova_member_rank_history;
 create policy nova_rank_history_admin_manage on public.nova_member_rank_history
@@ -582,23 +562,6 @@ for all to authenticated
 using (public.nova_has_permission('artifacts.manage'))
 with check (public.nova_has_permission('artifacts.manage'));
 
-drop policy if exists nova_artifact_assignments_public_read on public.nova_artifact_assignments;
-create policy nova_artifact_assignments_public_read on public.nova_artifact_assignments
-for select to anon, authenticated
-using (
-  assignment_status = 'active'
-  and exists (
-    select 1 from public.nova_members m
-    where m.member_id = nova_artifact_assignments.member_id
-      and m.is_public = true and m.status = 'active'
-  )
-  and exists (
-    select 1 from public.nova_artifacts a
-    where a.artifact_id = nova_artifact_assignments.artifact_id
-      and a.is_public = true and a.lifecycle_state = 'published'
-  )
-);
-
 drop policy if exists nova_artifact_assignments_admin_manage on public.nova_artifact_assignments;
 create policy nova_artifact_assignments_admin_manage on public.nova_artifact_assignments
 for all to authenticated
@@ -614,22 +577,6 @@ create policy nova_awards_admin_manage on public.nova_awards
 for all to authenticated
 using (public.nova_has_permission('awards.manage'))
 with check (public.nova_has_permission('awards.manage'));
-
-drop policy if exists nova_member_awards_public_read on public.nova_member_awards;
-create policy nova_member_awards_public_read on public.nova_member_awards
-for select to anon, authenticated
-using (
-  status = 'active'
-  and exists (
-    select 1 from public.nova_members m
-    where m.member_id = nova_member_awards.member_id
-      and m.is_public = true and m.status = 'active'
-  )
-  and exists (
-    select 1 from public.nova_awards a
-    where a.award_id = nova_member_awards.award_id and a.is_public = true
-  )
-);
 
 drop policy if exists nova_member_awards_admin_manage on public.nova_member_awards;
 create policy nova_member_awards_admin_manage on public.nova_member_awards
@@ -873,8 +820,10 @@ select journal_entry_id, slug, title, excerpt, body_markdown, published_at, sort
 from public.nova_journal_entries
 where is_public = true and lifecycle_state = 'published';
 
--- Column-level grants keep private columns inaccessible to anonymous clients.
--- Remove any default anonymous table grants before exposing safe projections.
+-- Public grants are limited to genuinely public projections/catalogues.
+-- Member identity, nickname history, rank history, awards and artifact ownership
+-- are not public. Authenticated access to member records is held closed until
+-- account-to-member/guest mapping and guest isolation are implemented.
 revoke all on sequence public.nova_member_code_seq from public, anon, authenticated;
 revoke all on table
   public.nova_members,
@@ -901,33 +850,19 @@ revoke all on table
 from public, anon;
 
 grant usage on schema public to anon, authenticated;
-grant select on public.nova_public_members, public.nova_public_artifacts,
-  public.nova_public_artifact_assignments, public.nova_public_events,
+grant select on public.nova_public_artifacts, public.nova_public_events,
   public.nova_public_budget_summary, public.nova_public_journal,
-  public.nova_public_contributions, public.nova_public_rank_history,
-  public.nova_public_member_awards
+  public.nova_public_contributions
   to anon, authenticated;
 
-grant select (member_id, member_code, status, joined_at, public_bio, is_public)
-  on public.nova_members to anon, authenticated;
-grant select (member_id, nickname, is_current)
-  on public.nova_member_nicknames to anon, authenticated;
-grant select (member_id, rank_code, assigned_at, valid_until, is_current, decision_type)
-  on public.nova_member_rank_history to anon, authenticated;
 grant select (rank_code, rank_name, sort_order, is_active)
   on public.nova_ranks to anon, authenticated;
-grant select (member_id, award_id, granted_at, status)
-  on public.nova_member_awards to anon, authenticated;
 grant select (award_id, name, description, award_kind, is_public)
   on public.nova_awards to anon, authenticated;
 grant select (rank_code, rank_name, is_active)
   on public.nova_ranks to anon, authenticated;
-grant select (member_id, rank_code, assigned_at, is_current)
-  on public.nova_member_rank_history to anon, authenticated;
 grant select (artifact_id, name, artifact_type, origin_text, short_story, legend, rarity, properties, visual_design, animation_profile, catalog_order, updated_at, lifecycle_state, is_public)
   on public.nova_artifacts to anon, authenticated;
-grant select (assignment_id, artifact_id, member_id, assignment_path, assignment_status, assigned_at)
-  on public.nova_artifact_assignments to anon, authenticated;
 grant select (event_id, event_key, title, description, event_type, lifecycle_state, is_hidden, starts_at, ends_at)
   on public.nova_events to anon, authenticated;
 grant select (award_id, is_public) on public.nova_awards to anon, authenticated;
