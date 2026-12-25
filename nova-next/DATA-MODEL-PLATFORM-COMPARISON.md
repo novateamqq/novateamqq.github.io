@@ -34,7 +34,7 @@ All candidates must implement the same rules:
 
 The detailed product contract remains in `AUTHORIZATION-MODEL.md` and `PARTICIPANT-MODEL.md`.
 
-## 3. Six common acceptance scenarios
+## 3. Common acceptance scenarios
 
 | # | Scenario | Required outcome |
 |---|---|---|
@@ -46,6 +46,21 @@ The detailed product contract remains in `AUTHORIZATION-MODEL.md` and `PARTICIPA
 | 6 | Requests are retried, concurrent, or fail midway | No duplicate side effects; atomic rollback or a clearly specified, durable, immediately access-blocking resumable workflow |
 
 Also test private profile fields, photo access, forged role/member IDs, revoked grants, import duplicates, and recovery.
+
+### NOVA Mind acceptance scenarios
+
+Every candidate must also prove the same minimal activity slice before platform selection:
+
+| ID | Scenario | Required outcome |
+|---|---|---|
+| MIND-001 | Participant starts a published quiz/riddle | Attempt is bound to an immutable published content version |
+| MIND-002 | Client inspects API responses, downloaded assets and browser state before answering | Correct answers, accepted-answer rules, scoring secrets and unrevealed hints are not exposed |
+| MIND-003 | Participant submits an answer | Trusted server evaluates it; client-supplied score or success flag is ignored |
+| MIND-004 | Participant retries a submission or sends concurrent completion requests | Attempt/result is consistent and completion/reward side effects are not duplicated |
+| MIND-005 | Administrator edits a published activity | A new version is created; existing attempts retain their original version and result context |
+| MIND-006 | Anonymous/guest/member requests an activity outside their approved audience | Denied according to an explicit audience policy; unresolved audience rules remain disabled, not guessed |
+
+The platform experiment should include one single-choice quiz and one text-answer riddle with synthetic data. Do not add team play, tournaments, public leaderboards or reward/rank conversion to the comparison until those product rules are approved.
 
 ## 4. Candidate A — Supabase + PostgreSQL
 
