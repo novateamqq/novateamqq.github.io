@@ -26,12 +26,12 @@ Authentication is not proof of NOVA membership. The server must derive the effec
 |---|---:|---:|---:|---:|---:|
 | Enumerate NOVA members / fetch a NOVA profile by ID | Deny | Deny | Allow | Allow | Allow |
 | Read own guest profile | — | Allow | — | Allow | Allow |
-| Read another guest profile | Deny | Deny* | Allow** | Allow | Allow |
+| Read another guest profile | Deny | Deny* | Allow only an approved projection** | Allow | Allow |
 | Read another NOVA member's current public-to-members profile fields | Deny | Deny | Allow | Allow | Allow |
-| Read own private game phone and join date | Deny | Allow*** | Allow | Allow | Allow |
+| Read own private game phone and join date | Deny | TBD — blocked until guest fields are approved | Allow | Allow | Allow |
 | Read another member's private game phone / join date | Deny | Deny | Deny | Allow | Allow |
 | Read nickname history | Deny | Deny | Deny | Allow | Allow |
-| Change own current nickname | Deny | Allow*** | Allow | Allow | Allow |
+| Change own current nickname | Deny | TBD — blocked until guest self-service is approved | Allow | Allow | Allow |
 | Change another person's nickname | Deny | Deny | Deny | Allow | Allow |
 | Browse curated guest-visible artifacts | Deny | Allow | Allow | Allow | Allow |
 | Browse all internal artifacts | Deny | Deny | Allow | Allow | Allow |
@@ -43,8 +43,8 @@ Authentication is not proof of NOVA membership. The server must derive the effec
 
 Notes:
 - `*` Guest-to-guest profile visibility is not yet a settled product rule; keep this row blocked from implementation decisions and mark it TBD.
-- `**` NOVA members may view guest profiles as previously agreed; fields visible to members still require a separate field-level decision.
-- `***` Applies only if the guest profile feature includes these fields and self-service nickname changes. Guest profile field design is still TBD; do not assume it is identical to a NOVA member profile.
+- `**` NOVA members may view guest profiles as previously agreed, but only through an approved field projection. The exact guest fields remain TBD; do not expose the whole guest record.
+- Guest access to private game phone/join date and guest nickname self-service are unresolved. Treat these operations as blocked until explicitly approved; do not interpret a placeholder as permission.
 - `****` Other members see current nickname and approved general profile information, not assignment history or private ownership metadata.
 - Game phone means the in-game contact field, not a personal phone number. It is readable only by its owner and administrators.
 - Admin permissions must be enforced server-side and scoped to the action. A generic “is admin” check is insufficient where Admin 2 and Chief Admin differ.
