@@ -8,13 +8,13 @@ This branch is a non-production workspace for rebuilding NOVA while preserving t
 - Baseline commit: `398ca8424911eca040a7ae19abe3c2fcdc2647d4`
 - Baseline date: 2026-12-19
 - Baseline tree: 57 files
-- Branch: `nova-next/rebuild-base-2026-12-22`
+- Development branch: `nova-next/rebuild-base-2026-12-22`
 
-The branch was created directly from the baseline commit. The root-level site files and assets are therefore an exact Git snapshot of that baseline. A separate working copy also lives in `nova-next/site/`; all 57 baseline files are initially byte-for-byte identical and checked in CI. New public-page integration work will happen only in that working copy. No production file was edited to create this workspace.
+The branch was created directly from the baseline commit. Root-level public site files and assets are the frozen baseline snapshot. A separate working copy lives in `nova-next/site/`; CI checks its declared adapter changes against the baseline. No production file was edited to create this workspace.
 
 ## Non-negotiable compatibility rules
 
-1. Preserve every existing page URL, section anchor, navigation item, title, content, visual layout, interaction, asset, mobile behavior, and page-specific role.
+1. Preserve every existing page URL, section anchor, navigation item/order, title, content, visual layout, interaction, asset, mobile behavior and page-specific role.
 2. Existing public navigation remains in this exact order:
    - Про NOVA — `/#about`
    - Кодекс — `/kodeks.html`
@@ -25,34 +25,39 @@ The branch was created directly from the baseline commit. The root-level site fi
    - Журнал змін — `/updates.html`
    - Музика — `https://naumqq.github.io/`
    - На зв'язок ↗ — `/#contact`
-3. The new admin interface is separate and must not be inserted into public navigation.
-4. New storage and server logic must sit behind the existing interface. No redesign or visible behavior change without explicit approval.
-5. All public-facing data must come through approved permission-checked APIs. The approved target is Firebase / Cloud Firestore with server-verified Firebase Authentication; never expose Admin SDK credentials or service-account keys in browser code.
-6. Old CSV imports are controlled migration/export operations, not the permanent runtime data source.
-7. Preserve source provenance, historical values, member identity, artifact assignments, and audit history.
+3. New admin interfaces remain separate and must not be inserted into public navigation without approval.
+4. New storage and server logic sit behind the existing interface. No redesign or visible behavior change without explicit approval.
+5. All private/member data must be served through permission-checked boundaries. No browser-held service credentials or client-supplied role authority.
+6. Legacy CSV/Google Sheets are controlled migration/import-export sources, not an assumed permanent runtime database.
+7. Preserve source provenance, historical values, permanent member identity, artifact assignments and audit history.
 8. Do not promote this branch to GitHub Pages or change repository settings without separate approval.
 9. Do not modify `main` or production without separate explicit approval.
 
-## Current verified state (2026-12-22)
+## Current verified boundaries
 
-- Root-level public site files remain the untouched baseline snapshot at `398ca8424911eca040a7ae19abe3c2fcdc2647d4`.
-- `nova-next/site/` is the isolated working copy. Its declared adapter script additions are checked by CI; the remaining page bytes must match the frozen baseline.
-- The separate admin UI, data-client contract, database draft, and Supabase Edge Function prototype exist in this branch.
-- The Supabase / PostgreSQL prototype is not provisioned or deployed. Its database smoke tests have not been run, and no live NOVA data backend is connected.
-- The approved runtime target is Firebase / Cloud Firestore. Google Sheets is for controlled import/export only. The current Supabase-specific admin and API code must be migrated before any real-data use.
-- CI run #34 passed 50 tests and the configured legacy JavaScript syntax checks at commit `c9f2d953179524568d6355499a2ca96b10852e72`. Later documentation commits do not change application code; their own CI run must still pass.
-- This branch is not deployed and must not be treated as production.
+- Root-level public site files remain the frozen baseline from `398ca8424911eca040a7ae19abe3c2fcdc2647d4`.
+- `nova-next/site/` is the isolated working copy.
+- The repository contains a Supabase/PostgreSQL prototype with known security gaps. It is not provisioned or approved for real data.
+- Firebase/Firestore scaffolding and default-deny rules exist as one candidate design, not a working or selected backend.
+- Firebase SQL Connect and Cloudflare Workers + D1 are additional candidates in the active comparison.
+- **No backend is currently selected.** The previous Firestore decision was reopened on 2026-12-24.
+- No real participant data is connected; NOVA NEXT is not deployed.
+- CI checks and static source reviews are not live backend security, load, browser or production tests.
+
+## Governing documents
+
+- `PRODUCT-ARCHITECTURE-CONTRACT.md` — platform-neutral product boundaries, NOVA Mind scope and unresolved decisions.
+- `IMPLEMENTATION-ROADMAP.md` — dependency-aware phases and evidence-based exit gates.
+- `ARCHITECTURE-DECISION.md` — current backend decision boundary and four-candidate evaluation.
+- `DATA-MODEL-PLATFORM-COMPARISON.md` — common comparison framework.
+- `AUTHORIZATION-MODEL.md` and `SECURITY-TEST-MATRIX.md` — product access contract and synthetic security tests.
+- `SECURITY-AUDIT-2026-12-24.md` — static audit findings; not a penetration test.
+- `KNOWN-GAPS.md` and `compatibility-manifest.json` — legacy baseline facts and compatibility requirements.
 
 ## Build order
 
-1. Freeze and verify baseline parity.
-2. Finalize domain/data model.
-3. Build artifact catalogue and visual identities.
-4. Add data/API adapter behind existing pages.
-5. Build separate admin UI and server-side permissions.
-6. Upgrade dossiers and Hall of Fame without changing appearance.
-7. Import legacy data through preview, reconciliation, and atomic commit.
-8. Integrate remaining modules and run regression tests.
-9. Only then consider a separately approved migration.
+Follow `IMPLEMENTATION-ROADMAP.md`. Do not use an old flat checklist as a completion estimate. Platform selection, security, module delivery, migration, regression and release each have separate exit criteria.
 
-See `compatibility-manifest.json`, `KNOWN-GAPS.md`, and `ARCHITECTURE-DECISION.md` for the approved Firebase target and migration sequence.
+## Release boundary
+
+No real-data migration, production configuration, merge to `main`, GitHub Pages deployment or public release is authorized by the existence of this branch or its documentation.
