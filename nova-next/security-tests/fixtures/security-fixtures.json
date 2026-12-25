@@ -89,6 +89,17 @@
       "owner_member_id":null
     }
   ],
+  "audit_events": [
+    {
+      "id":"audit-event-001",
+      "action":"synthetic_test_event",
+      "entity_type":"member",
+      "entity_id":"member-001",
+      "reason":"Synthetic immutable audit fixture",
+      "request_id":"audit-fixture-001",
+      "created_at":"2026-01-12T10:00:00Z"
+    }
+  ],
   "achievements": [
     {"id":"achievement-001","member_id":"member-001","status":"active"},
     {"id":"achievement-002","member_id":"member-002","status":"active"}
@@ -117,6 +128,7 @@
     "chief_admin_final_removal_is_atomic_and_repeat_safe",
     "admin_2_artifact_assignment_requires_exact_active_permission",
     "revoked_admin_permission_blocks_subsequent_assignment",
-    "artifact_assignment_retries_are_idempotent"
+    "artifact_assignment_retries_are_idempotent",
+    "audit_events_are_append_only_and_cannot_be_updated_or_deleted"
   ]
 }
