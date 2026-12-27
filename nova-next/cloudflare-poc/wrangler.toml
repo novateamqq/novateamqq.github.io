@@ -5,6 +5,7 @@ workers_dev = false
 
 [vars]
 FIREBASE_PROJECT_ID = "replace-with-disposable-test-project-id"
+FIREBASE_WEB_API_KEY = "local-placeholder-not-a-real-key"
 
 [[d1_databases]]
 binding = "DB"
