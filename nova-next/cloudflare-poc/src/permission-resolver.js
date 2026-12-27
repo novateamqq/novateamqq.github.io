@@ -98,6 +98,7 @@ export function createPermissionResolver({ repository, now = () => Date.now() })
       if (
         grant.account_id !== actor.account_id ||
         grant.permission_key !== permissionKey ||
+        grant.granted_by_account_id === actor.account_id ||
         grant.scope_type !== scopeType ||
         (scopeType === "platform" ? grant.scope_id != null : grant.scope_id !== scopeId)
       ) return denied("grant_scope_mismatch");
