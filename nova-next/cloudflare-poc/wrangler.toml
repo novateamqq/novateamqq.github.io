@@ -9,9 +9,5 @@ FIREBASE_PROJECT_ID = "replace-with-disposable-test-project-id"
 [[d1_databases]]
 binding = "DB"
 database_name = "nova-next-poc"
-database_id = "local-only-placeholder"
+database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
-
-[env.local]
-name = "nova-next-poc-local"
-workers_dev = false
