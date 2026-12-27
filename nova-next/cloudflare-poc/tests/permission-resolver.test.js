@@ -137,3 +137,13 @@ test("fails closed when repository operations fail and rejects malformed input",
   const resolve = makeResolver();
   assert.equal((await resolve({ ...request, actorAccountId: "" })).reasonCode, "invalid_request");
 });
+
+
+test("rejects a grant whose grantor is the grantee", async () => {
+  const resolve = makeResolver({ grant: {
+    grant_id: "self-grant", account_id: "member-a", permission_key: "events.create",
+    scope_type: "platform", scope_id: null, granted_by_account_id: "member-a",
+    expires_at: "2026-12-28T12:00:00.000Z", revoked_at: null
+  }});
+  assert.equal((await resolve(request)).reasonCode, "grant_scope_mismatch");
+});
