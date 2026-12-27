@@ -6,7 +6,7 @@ import {
   generateKeyPair,
   SignJWT
 } from "jose";
-import worker, { createWorker } from "../src/index.js";
+import worker, { checkFirebaseRevocation, createWorker } from "../src/index.js";
 
 const PROJECT_ID = "synthetic-project";
 const UID = "synthetic-firebase-uid";
@@ -103,7 +103,7 @@ test("protected account endpoint rejects missing bearer token before database ac
     env({ prepare() { throw new Error("DB must not be queried before authentication"); } })
   );
   assert.equal(response.status, 401);
-  assert.deepEqual(await response.json(), { error: "invalid_or_expired_identity_token" });
+  assert.deepEqual(await response.json(), { error: "authentication_required" });
 });
 
 test("protected account endpoint rejects malformed bearer token", async () => {
@@ -245,6 +245,80 @@ test("revocation service failure fails closed before database access", async () 
   });
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "authentication_verification_unavailable" });
+});
+
+test("Firebase account lookup accepts a current session and sends the ID token", async () => {
+  let requestUrl;
+  let requestBody;
+  const isCurrent = await checkFirebaseRevocation(
+    "synthetic-id-token",
+    { uid: UID, authTime: 200 },
+    API_KEY,
+    async (url, options) => {
+      requestUrl = String(url);
+      requestBody = JSON.parse(options.body);
+      return new Response(JSON.stringify({
+        users: [{ localId: UID, disabled: false, validSince: "150" }]
+      }), { status: 200 });
+    }
+  );
+  assert.equal(isCurrent, true);
+  assert.match(requestUrl, /accounts:lookup\?key=synthetic-web-api-key$/);
+  assert.deepEqual(requestBody, { idToken: "synthetic-id-token" });
+});
+
+test("Firebase account lookup rejects a session issued before validSince", async () => {
+  const isCurrent = await checkFirebaseRevocation(
+    "synthetic-id-token",
+    { uid: UID, authTime: 149 },
+    API_KEY,
+    async () => new Response(JSON.stringify({
+      users: [{ localId: UID, disabled: false, validSince: "150" }]
+    }), { status: 200 })
+  );
+  assert.equal(isCurrent, false);
+});
+
+test("Firebase account lookup rejects disabled or mismatched users", async () => {
+  const disabled = await checkFirebaseRevocation(
+    "synthetic-id-token",
+    { uid: UID, authTime: 200 },
+    API_KEY,
+    async () => new Response(JSON.stringify({
+      users: [{ localId: UID, disabled: true, validSince: "150" }]
+    }), { status: 200 })
+  );
+  const mismatched = await checkFirebaseRevocation(
+    "synthetic-id-token",
+    { uid: UID, authTime: 200 },
+    API_KEY,
+    async () => new Response(JSON.stringify({
+      users: [{ localId: "another-uid", disabled: false, validSince: "150" }]
+    }), { status: 200 })
+  );
+  assert.equal(disabled, false);
+  assert.equal(mismatched, false);
+});
+
+test("Firebase account lookup fails closed on missing revocation boundary or API errors", async () => {
+  await assert.rejects(
+    checkFirebaseRevocation(
+      "synthetic-id-token",
+      { uid: UID, authTime: 200 },
+      API_KEY,
+      async () => new Response(JSON.stringify({
+        users: [{ localId: UID, disabled: false }]
+      }), { status: 200 })
+    )
+  );
+  await assert.rejects(
+    checkFirebaseRevocation(
+      "synthetic-id-token",
+      { uid: UID, authTime: 200 },
+      API_KEY,
+      async () => new Response("{}", { status: 503 })
+    )
+  );
 });
 
 test("valid identity without a linked NOVA account is rejected", async () => {
