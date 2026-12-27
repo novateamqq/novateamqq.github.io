@@ -11,12 +11,13 @@ function wranglerRun(args, { expectFailure = false } = {}) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
-    if (expectFailure) throw new Error(`Expected Wrangler command to fail: ${args.join(" ")}`);
+    if (expectFailure) {
+      throw new Error(`Expected Wrangler command to fail, but it succeeded: ${args.join(" ")}`);
+    }
     return stdout;
   } catch (error) {
-    if (expectFailure && error.status !== 0) return "";
-    const stderr = error.stderr?.toString() ?? "";
-    throw new Error(`Wrangler command failed: ${args.join(" ")}\n${stderr}\n${error.message}`);
+    if (expectFailure && typeof error.status === "number" && error.status !== 0) return "";
+    throw error;
   }
 }
 
