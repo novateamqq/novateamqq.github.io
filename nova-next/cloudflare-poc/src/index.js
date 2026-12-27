@@ -53,10 +53,10 @@ async function verifyFirebaseIdentity(request, projectId, getJwks) {
   };
 }
 
-async function checkFirebaseRevocation(idToken, identity, projectId, apiKey) {
+export async function checkFirebaseRevocation(idToken, identity, apiKey, fetchImpl = fetch) {
   if (!apiKey) throw new Error("Firebase Web API key is not configured");
 
-  const response = await fetch(
+  const response = await fetchImpl(
     `${FIREBASE_ACCOUNT_LOOKUP_URL}?key=${encodeURIComponent(apiKey)}`,
     {
       method: "POST",
@@ -88,7 +88,8 @@ async function checkFirebaseRevocation(idToken, identity, projectId, apiKey) {
 // Production uses Google's JWKS and Firebase Identity Toolkit account lookup.
 export function createWorker({
   getJwks = getRemoteJwks,
-  checkRevocation = checkFirebaseRevocation
+  checkRevocation = (idToken, identity, projectId, apiKey) =>
+    checkFirebaseRevocation(idToken, identity, apiKey)
 } = {}) {
   return {
     async fetch(request, env) {
@@ -106,6 +107,10 @@ export function createWorker({
       if (request.method === "GET" && url.pathname === "/api/me") {
         if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_WEB_API_KEY || !env.DB) {
           return json({ error: "service_not_configured" }, 503);
+        }
+
+        if (!request.headers.has("authorization")) {
+          return json({ error: "authentication_required" }, 401);
         }
 
         let identity;
