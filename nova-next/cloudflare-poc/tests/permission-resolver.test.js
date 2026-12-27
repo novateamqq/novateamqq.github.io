@@ -14,7 +14,7 @@ function makeResolver(overrides = {}) {
   const grant = {
     grant_id: "grant-a", account_id: "member-a", permission_key: "events.create",
     scope_type: "platform", scope_id: null, granted_by_account_id: "admin-a",
-    expires_at: "2026-12-28T12:00:00.000Z", revoked_at: null
+    granted_at: "2026-12-27T10:00:00.000Z", expires_at: "2026-12-28T12:00:00.000Z", revoked_at: null
   };
   const repo = {
     getAccount: async () => actor,
@@ -93,7 +93,7 @@ test("denies expired and revoked grants", async () => {
   const expired = makeResolver({ grant: {
     grant_id: "g", account_id: "member-a", permission_key: "events.create",
     scope_type: "platform", scope_id: null, granted_by_account_id: "admin-a",
-    expires_at: "2026-12-27T11:59:59.000Z", revoked_at: null
+    granted_at: "2026-12-27T10:00:00.000Z", expires_at: "2026-12-27T11:59:59.000Z", revoked_at: null
   }});
   assert.equal((await expired(request)).allowed, false);
 
@@ -143,7 +143,7 @@ test("rejects a grant whose grantor is the grantee", async () => {
   const resolve = makeResolver({ grant: {
     grant_id: "self-grant", account_id: "member-a", permission_key: "events.create",
     scope_type: "platform", scope_id: null, granted_by_account_id: "member-a",
-    expires_at: "2026-12-28T12:00:00.000Z", revoked_at: null
+    granted_at: "2026-12-27T10:00:00.000Z", expires_at: "2026-12-28T12:00:00.000Z", revoked_at: null
   }});
   assert.equal((await resolve(request)).reasonCode, "grant_scope_mismatch");
 });
