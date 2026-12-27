@@ -121,6 +121,16 @@ export function createPermissionResolver({ repository, now = () => Date.now() })
       });
       if (!rule || rule.is_enabled !== 1) return denied("delegation_not_allowed");
 
+      const grantedAt = Date.parse(grant.granted_at);
+      const expiresAt = Date.parse(grant.expires_at);
+      const maxDays = rule.max_duration_days;
+      if (
+        !Number.isFinite(grantedAt) || grantedAt > nowMs ||
+        !Number.isInteger(maxDays) || maxDays < 1 || maxDays > 90 ||
+        !Number.isFinite(expiresAt) || expiresAt <= grantedAt ||
+        expiresAt > grantedAt + maxDays * 24 * 60 * 60 * 1000
+      ) return denied("grant_duration_invalid");
+
       return {
         allowed: true, source: "grant", reasonCode: "active_delegated_permission",
         accountId: actor.account_id, permissionKey, scopeType, scopeId,
