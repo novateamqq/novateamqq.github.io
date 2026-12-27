@@ -1,0 +1,17 @@
+{
+  "name": "nova-next-cloudflare-poc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "db:migrate:local": "wrangler d1 migrations apply nova-next-poc --local",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jose": "^6.0.11"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
