@@ -1,0 +1,61 @@
+name: NOVA NEXT local PoC checks
+
+on:
+  push:
+    branches:
+      - nova-next/phase-1-cloudflare-poc-2026-12-27
+    paths:
+      - "nova-next/cloudflare-poc/**"
+      - ".github/workflows/nova-next-cloudflare-poc.yml"
+  pull_request:
+    branches:
+      - nova-next/phase-1-cloudflare-poc-2026-12-27
+    paths:
+      - "nova-next/cloudflare-poc/**"
+      - ".github/workflows/nova-next-cloudflare-poc.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-poc:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nova-next/cloudflare-poc
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Apply D1 migrations locally
+        run: npm run db:migrate:local
+
+      - name: Start local Worker and verify routes
+        shell: bash
+        run: |
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/nova-next-worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:8787/health > /tmp/nova-next-health.json; then
+              break
+            fi
+            sleep 2
+          done
+
+          node -e 'const fs=require("node:fs"); const x=JSON.parse(fs.readFileSync("/tmp/nova-next-health.json","utf8")); if (!x.ok || !x.database_binding_configured) process.exit(1);'
+          status=$(curl --silent --output /tmp/nova-next-me.json --write-out "%{http_code}" http://127.0.0.1:8787/api/me)
+          test "$status" = "401"
+          grep -q '"authentication_required"' /tmp/nova-next-me.json
