@@ -15,8 +15,9 @@ CREATE TABLE IF NOT EXISTS accounts (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (
+    (role = 'guest' AND member_id IS NULL)
+    OR
     (role IN ('member', 'moderator', 'administrator', 'owner') AND member_id IS NOT NULL)
-    OR role = 'guest'
   )
 );
 
