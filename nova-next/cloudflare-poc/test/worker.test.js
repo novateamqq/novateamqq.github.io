@@ -44,7 +44,7 @@ function accountDatabase(account) {
   return {
     get lookedUpUid() { return lookedUpUid; },
     prepare(sql) {
-      assert.match(sql, /WHERE firebase_uid = \\?/);
+      assert.match(sql, /WHERE firebase_uid = \?/);
       return {
         bind(uid) {
           lookedUpUid = uid;
@@ -133,7 +133,7 @@ test("token signed by an untrusted key is rejected before database access", asyn
 });
 
 test("expired token is rejected before database access", async () => {
-  const token = await makeToken({ expiration: "2000-01-01T00:00:00Z" });
+  const token = await makeToken({ expiration: 1 });
   const response = await testWorker.fetch(requestWithToken(token), {
     DB: { prepare() { throw new Error("DB must not be queried for an expired token"); } },
     FIREBASE_PROJECT_ID: PROJECT_ID
