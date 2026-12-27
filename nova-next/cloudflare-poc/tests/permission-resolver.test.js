@@ -147,3 +147,17 @@ test("rejects a grant whose grantor is the grantee", async () => {
   }});
   assert.equal((await resolve(request)).reasonCode, "grant_scope_mismatch");
 });
+
+
+test("rejects grants that exceed the current delegation rule duration", async () => {
+  const resolve = makeResolver({
+    grant: {
+      grant_id: "too-long", account_id: "member-a", permission_key: "events.create",
+      scope_type: "platform", scope_id: null, granted_by_account_id: "admin-a",
+      granted_at: "2026-12-27T10:00:00.000Z", expires_at: "2027-01-30T10:00:00.000Z",
+      revoked_at: null
+    },
+    rule: { is_enabled: 1, max_duration_days: 30 }
+  });
+  assert.equal((await resolve(request)).reasonCode, "grant_duration_invalid");
+});
