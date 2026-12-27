@@ -1,0 +1,17 @@
+name = "nova-next-poc"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+workers_dev = false
+
+[vars]
+FIREBASE_PROJECT_ID = "replace-with-disposable-test-project-id"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nova-next-poc"
+database_id = "local-only-placeholder"
+migrations_dir = "migrations"
+
+[env.local]
+name = "nova-next-poc-local"
+workers_dev = false
