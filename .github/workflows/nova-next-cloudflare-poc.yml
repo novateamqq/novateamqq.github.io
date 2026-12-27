@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run unit tests
+      - name: Run unit tests, including the permission resolver policy suite
         run: npm test
 
       - name: Apply D1 migrations locally
