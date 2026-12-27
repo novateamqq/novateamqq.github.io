@@ -41,7 +41,7 @@ jobs:
       - name: Apply D1 migrations locally
         run: npm run db:migrate:local
 
-      - name: Validate access-control schema, seed, and negative constraints in isolated local D1
+      - name: Validate access-control DDL, seed, and negative constraints in isolated local D1
         run: npm run db:access-seed:check
 
       - name: Start local Worker and verify routes
