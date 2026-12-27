@@ -27,6 +27,20 @@ test("protected account endpoint rejects missing bearer token", async () => {
   assert.deepEqual(await response.json(), { error: "authentication_required" });
 });
 
+test("protected account endpoint rejects malformed bearer token", async () => {
+  const response = await worker.fetch(
+    new Request("https://nova-next.test/api/me", {
+      headers: { authorization: "Bearer definitely-not-a-jwt" }
+    }),
+    {
+      DB: { prepare() { throw new Error("DB must not be queried for an invalid token"); } },
+      FIREBASE_PROJECT_ID: "synthetic-project"
+    }
+  );
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "invalid_or_expired_identity_token" });
+});
+
 test("unknown routes are not exposed", async () => {
   const response = await worker.fetch(
     new Request("https://nova-next.test/private-admin"),
