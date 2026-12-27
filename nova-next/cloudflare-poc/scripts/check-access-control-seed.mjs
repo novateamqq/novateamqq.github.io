@@ -64,14 +64,17 @@ assert.deepEqual(invariants, {
 });
 
 assert.equal(query("SELECT COUNT(*) AS n FROM permission_catalog")[0].n, 49);
+wranglerRun(["d1", "execute", database, "--local", "--yes", "--persist-to", persistTo, "--command",
+  "INSERT INTO accounts(account_id, firebase_uid, role, member_id) VALUES ('seed-test-a','firebase-seed-test-a','member','member-seed-a'), ('seed-test-b','firebase-seed-test-b','member','member-seed-b');"]);
 expectSqlFailure("INSERT INTO permission_scope_rules(permission_key, scope_type) VALUES ('ranks.view', 'invalid_scope')");
 expectSqlFailure("INSERT INTO role_permissions(role, permission_key, scope_mode) VALUES ('superuser', 'ranks.view', 'platform')");
 expectSqlFailure("INSERT INTO role_permissions(role, permission_key, scope_mode) VALUES ('owner', 'not.a.permission', 'platform')");
 expectSqlFailure("INSERT INTO role_permissions(role, permission_key, scope_mode) VALUES ('owner', 'ranks.view', 'invalid_mode')");
-expectSqlFailure("INSERT INTO permission_delegation_rules(grantor_role, permission_key, scope_type, max_duration_days, updated_by_account_id) VALUES ('administrator', 'events.create', 'platform', 91, 'missing-account')");
+expectSqlFailure("INSERT INTO permission_delegation_rules(grantor_role, permission_key, scope_type, max_duration_days, updated_by_account_id) VALUES ('administrator', 'events.create', 'platform', 91, 'seed-test-b')");
+expectSqlFailure("INSERT INTO permission_grants(grant_id, account_id, permission_key, scope_type, scope_id, granted_by_account_id, expires_at, reason) VALUES ('bad-expiry','seed-test-a','ranks.view','platform',NULL,'seed-test-b','2000-01-01T00:00:00Z','test')");
+expectSqlFailure("INSERT INTO permission_grants(grant_id, account_id, permission_key, scope_type, scope_id, granted_by_account_id, expires_at, reason) VALUES ('bad-platform-scope','seed-test-a','ranks.view','platform','unexpected-id','seed-test-b','2099-01-01T00:00:00Z','test')");
+expectSqlFailure("INSERT INTO permission_grants(grant_id, account_id, permission_key, scope_type, scope_id, granted_by_account_id, expires_at, reason) VALUES ('bad-object-scope','seed-test-a','members.view_public','member',NULL,'seed-test-b','2099-01-01T00:00:00Z','test')");
 
-wranglerRun(["d1", "execute", database, "--local", "--yes", "--persist-to", persistTo, "--command",
-  "INSERT INTO accounts(account_id, firebase_uid, role, member_id) VALUES ('seed-test-a','firebase-seed-test-a','member','member-seed-a'), ('seed-test-b','firebase-seed-test-b','member','member-seed-b');"]);
 wranglerRun(["d1", "execute", database, "--local", "--yes", "--persist-to", persistTo, "--command",
   "INSERT INTO critical_action_requests(request_id, action_key, requested_by_account_id, reason, payload_hash, expires_at) VALUES ('seed-test-request','account.close','seed-test-a','test only','hash-test','2099-01-01T00:00:00Z');"]);
 wranglerRun(["d1", "execute", database, "--local", "--yes", "--persist-to", persistTo, "--command",
