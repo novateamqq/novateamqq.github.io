@@ -20,7 +20,7 @@ function getRemoteJwks() {
 
 async function verifyFirebaseIdentity(request, projectId, getJwks) {
   const authorization = request.headers.get("authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
 
   const { payload } = await jwtVerify(match[1], getJwks(), {
