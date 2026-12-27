@@ -3,6 +3,8 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 const FIREBASE_JWKS_URL = new URL(
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 );
+const FIREBASE_ACCOUNT_LOOKUP_URL =
+  "https://identitytoolkit.googleapis.com/v1/accounts:lookup";
 
 let remoteJwks;
 
@@ -23,18 +25,71 @@ async function verifyFirebaseIdentity(request, projectId, getJwks) {
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
 
-  const { payload } = await jwtVerify(match[1], getJwks(), {
+  const idToken = match[1];
+  const { payload } = await jwtVerify(idToken, getJwks(), {
     algorithms: ["RS256"],
     issuer: `https://securetoken.google.com/${projectId}`,
     audience: projectId
   });
 
-  if (typeof payload.sub !== "string" || payload.sub.length === 0) return null;
-  return { uid: payload.sub };
+  const now = Math.floor(Date.now() / 1000);
+  const requiredTimes = [payload.exp, payload.iat, payload.auth_time];
+  if (
+    requiredTimes.some(value => typeof value !== "number" || !Number.isFinite(value)) ||
+    payload.iat > now ||
+    payload.auth_time > now ||
+    payload.auth_time > payload.iat ||
+    typeof payload.sub !== "string" ||
+    payload.sub.length === 0 ||
+    payload.sub.length > 128
+  ) {
+    return null;
+  }
+
+  return {
+    uid: payload.sub,
+    authTime: payload.auth_time,
+    idToken
+  };
 }
 
-// Dependency injection is used by automated tests only. Production uses Google's JWKS.
-export function createWorker({ getJwks = getRemoteJwks } = {}) {
+async function checkFirebaseRevocation(idToken, identity, projectId, apiKey) {
+  if (!apiKey) throw new Error("Firebase Web API key is not configured");
+
+  const response = await fetch(
+    `${FIREBASE_ACCOUNT_LOOKUP_URL}?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ idToken })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Firebase account lookup failed with status ${response.status}`);
+  }
+
+  const result = await response.json();
+  const user = Array.isArray(result.users) && result.users.length === 1
+    ? result.users[0]
+    : null;
+
+  if (!user || user.localId !== identity.uid || user.disabled === true) return false;
+
+  const validSince = Number(user.validSince);
+  if (!Number.isFinite(validSince) || validSince < 0) {
+    throw new Error("Firebase account lookup did not return a valid revocation boundary");
+  }
+
+  return identity.authTime >= validSince;
+}
+
+// Dependency injection keeps network checks deterministic in automated tests.
+// Production uses Google's JWKS and Firebase Identity Toolkit account lookup.
+export function createWorker({
+  getJwks = getRemoteJwks,
+  checkRevocation = checkFirebaseRevocation
+} = {}) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
@@ -44,12 +99,12 @@ export function createWorker({ getJwks = getRemoteJwks } = {}) {
           ok: true,
           service: "nova-next-poc",
           database_binding_configured: Boolean(env.DB),
-          authentication_configured: Boolean(env.FIREBASE_PROJECT_ID)
+          authentication_configured: Boolean(env.FIREBASE_PROJECT_ID && env.FIREBASE_WEB_API_KEY)
         });
       }
 
       if (request.method === "GET" && url.pathname === "/api/me") {
-        if (!env.FIREBASE_PROJECT_ID || !env.DB) {
+        if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_WEB_API_KEY || !env.DB) {
           return json({ error: "service_not_configured" }, 503);
         }
 
@@ -59,7 +114,21 @@ export function createWorker({ getJwks = getRemoteJwks } = {}) {
         } catch {
           return json({ error: "invalid_or_expired_identity_token" }, 401);
         }
-        if (!identity) return json({ error: "authentication_required" }, 401);
+        if (!identity) return json({ error: "invalid_or_expired_identity_token" }, 401);
+
+        let isCurrent;
+        try {
+          isCurrent = await checkRevocation(
+            identity.idToken,
+            identity,
+            env.FIREBASE_PROJECT_ID,
+            env.FIREBASE_WEB_API_KEY
+          );
+        } catch {
+          // Fail closed: do not accept a token when revocation status cannot be checked.
+          return json({ error: "authentication_verification_unavailable" }, 503);
+        }
+        if (!isCurrent) return json({ error: "identity_token_revoked_or_disabled" }, 401);
 
         const account = await env.DB.prepare(
           "SELECT account_id, account_status, role, member_id FROM accounts WHERE firebase_uid = ? LIMIT 1"
