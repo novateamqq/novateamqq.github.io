@@ -33,7 +33,7 @@ function expectSqlFailure(sql) {
   wranglerRun(["d1", "execute", database, "--local", "--yes", "--persist-to", persistTo, "--command", sql], { expectFailure: true });
 }
 
-wranglerRun(["d1", "migrations", "apply", database, "--local", "--yes", "--persist-to", persistTo]);
+wranglerRun(["d1", "migrations", "apply", database, "--local", "--persist-to", persistTo]);
 executeFile("tests/fixtures/access-control-schema.sql");
 executeFile("seeds/001_access_control_seed.sql");
 
