@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "wrangler dev --local",
     "db:migrate:local": "wrangler d1 migrations apply nova-next-poc --local",
-    "test": "node --test"
+    "test": "node --test",
+    "db:access-seed:check": "node scripts/check-access-control-seed.mjs"
   },
   "dependencies": {
     "jose": "^6.0.11"
