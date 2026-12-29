@@ -1,0 +1,88 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--color-text);
+  background:
+    radial-gradient(ellipse at 18% 8%, rgb(36 73 103 / 20%), transparent 42rem),
+    radial-gradient(ellipse at 88% 34%, rgb(90 66 30 / 12%), transparent 38rem),
+    var(--color-void);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg { display: block; max-width: 100%; }
+button, a { font: inherit; }
+a { color: inherit; }
+button { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+::selection {
+  color: var(--color-void);
+  background: var(--color-gold-bright);
+}
+
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: .015em;
+}
+
+h1 { font-size: clamp(3rem, 8vw, 6.5rem); }
+h2 { font-size: clamp(2.1rem, 5vw, 3.8rem); }
+h3 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+
+p { color: var(--color-text-muted); }
+
+.container {
+  width: min(100% - var(--page-gutter) * 2, var(--container-width));
+  margin-inline: auto;
+}
+
+.section { padding-block: var(--section-space); }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--color-gold-bright);
+  font-family: var(--font-display);
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 1.6rem;
+  height: 1px;
+  background: var(--color-gold);
+  content: "";
+}
+
+.muted { color: var(--color-text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
