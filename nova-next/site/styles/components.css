@@ -6,7 +6,7 @@
   gap: .65rem;
   padding: .75rem 1.25rem;
   border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--color-gold-bright);
   background: rgb(215 168 78 / 7%);
   text-decoration: none;
@@ -26,6 +26,19 @@
   border-color: var(--color-gold);
   color: var(--color-void);
   background: var(--color-gold-bright);
+}
+
+.button--primary {
+  border-color: transparent;
+  color: #10141b;
+  background: linear-gradient(120deg, #b98532, #f1d18a);
+}
+
+.button--primary:hover {
+  border-color: var(--color-gold-bright);
+  color: #10141b;
+  background: linear-gradient(120deg, #c99542, #ffe4a4);
+  box-shadow: 0 9px 30px rgb(215 168 78 / 19%);
 }
 
 .button--quiet {
