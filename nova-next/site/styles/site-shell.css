@@ -92,6 +92,16 @@
   overflow: hidden;
   isolation: isolate;
 }
+.hero::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url("../assets/nova-sunrise-world.webp");
+  background-position: center;
+  background-size: cover;
+  opacity: .72;
+  content: "";
+}
 .hero::before {
   position: absolute;
   z-index: -1;
@@ -147,6 +157,10 @@
   .site-nav__links a { padding: .9rem; border-radius: var(--radius-sm); }
   .site-nav__links a:hover { background: rgb(215 168 78 / 7%); }
   .feature-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 800px) {
+  .hero::after { background-image: url("../assets/nova-sunrise-world-mobile.webp"); }
 }
 
 @media (max-width: 560px) {
