@@ -9,4 +9,4 @@ Place only verified, approved assets here.
 - Do not copy private participant images, profile exports, CSV files, or secrets into this public site directory.
 - Before importing a legacy asset, verify its exact source path and inspect its suitability.
 
-The directory is intentionally empty until the asset audit and visual comparison step.
+The initial approved assets have been linked from the original repository without altering or duplicating their binary contents. Further assets require a source-path and privacy review.
