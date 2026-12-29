@@ -4,18 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050a12">
+  <meta name="description" content="NOVA — спільнота людей, досліджень, квестів та спільних історій. Люди це головне.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NOVA">
+  <meta property="og:title" content="NOVA — Люди це головне">
+  <meta property="og:description" content="Спільнота, дослідження, квести та спільні історії.">
   <meta property="og:image" content="assets/nova-sunrise-world-social.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="assets/nova-sunrise-world-social.jpg">
-  <meta name="description" content="NOVA — спільнота, дослідження, історії та відкриття. Люди це головне.">
   <title>NOVA — Люди це головне</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="preload" as="image" href="assets/nova-sunrise-world.webp" fetchpriority="high" media="(min-width: 801px)">
-  <link rel="preload" as="image" href="assets/nova-sunrise-world-mobile.webp" fetchpriority="high" media="(max-width: 800px)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/nova-sunrise-world.webp" fetchpriority="high" media="(min-width: 801px)">
+  <link rel="preload" as="image" href="assets/nova-sunrise-world-mobile.webp" fetchpriority="high" media="(max-width: 800px)">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/components.css">
@@ -23,81 +27,149 @@
   <script src="scripts/site.js" defer></script>
 </head>
 <body>
+  <div class="stars" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="NOVA — головна">
-        <span class="brand__mark" aria-hidden="true">N</span>
-        <span class="brand__name">NOVA</span>
+      <a class="brand" href="#home" aria-label="NOVA — на головну">
+        <img class="brand__mark" src="assets/favicon.png" width="36" height="36" alt="">
+        <span class="brand__wordmark">NOVA<small>TEAMQQ</small></span>
       </a>
-      <nav class="site-nav" aria-label="Головна навігація">
-        <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-navigation" aria-label="Відкрити меню">
-          <span class="menu-toggle__icon" aria-hidden="true"></span>
-        </button>
-        <div class="site-nav__links" id="site-navigation" data-site-navigation>
-          <a href="#about">Про NOVA</a>
-          <a href="#directions">Напрями</a>
-          <a href="#principles">Принципи</a>
-        </div>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-navigation" aria-label="Відкрити меню">
+        <span class="menu-toggle__icon" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-navigation" data-site-navigation aria-label="Основна навігація">
+        <a href="#about">Про NOVA</a>
+        <a href="#directions">Напрями</a>
+        <a href="#journey">Шлях NOVA</a>
+        <a href="#principles">Принципи</a>
+        <a class="site-nav__cta" href="#contact">На зв'язок ↗</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero__image" role="img" aria-label="Космічний світ NOVA із золотою емблемою"></div>
       <div class="container hero__content">
-        <span class="eyebrow">NOVA · Новий етап</span>
-        <h1>Люди це <span>головне.</span></h1>
-        <p class="hero__lead">Спільнота, у якій важливі не лише досягнення, а й люди, історії, дослідження та шлях, який ми створюємо разом.</p>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>NOVA · СПІЛЬНИЙ ПРОСТІР</p>
+        <h1 id="hero-title">ЛЮДИ ЦЕ<br><span>ГОЛОВНЕ.</span></h1>
+        <p class="hero__lead">Ми створюємо простір для спільних історій, досліджень і відкриттів. Тут важливі не лише результати, а й люди, які стоять за кожним кроком.</p>
         <div class="hero__actions">
-          <a class="button" href="#about">Дослідити NOVA</a>
+          <a class="button button--primary" href="#about">Дослідити NOVA <span aria-hidden="true">↘</span></a>
           <a class="button button--quiet" href="#directions">Наші напрями</a>
         </div>
+        <div class="hero__signature" aria-hidden="true"><span></span>N★<span></span></div>
       </div>
+      <p class="hero__side-note" aria-hidden="true">UNITY · RESPECT · DISCOVERY</p>
+      <a class="scroll-cue" href="#about">ГОРТАЙТЕ, ЩОБ ДОСЛІДИТИ <span aria-hidden="true">↓</span></a>
     </section>
 
-    <section class="section" id="about">
+    <section class="section intro" id="about">
       <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">01 · Ідея</span>
-          <h2>Більше, ніж гра.</h2>
-          <p>NOVA розвивається як самостійний простір спільних історій, відкриттів і досягнень. Участь у сторонній грі не є обов'язковою умовою.</p>
+        <p class="section-kicker">01 / ХТО МИ</p>
+        <div class="intro-grid">
+          <h2>ОДНА СПІЛЬНОТА.<br><span>БЕЗЛІЧ ІСТОРІЙ.</span></h2>
+          <div class="intro-copy">
+            <p class="lead">NOVA — це люди, об'єднані спільним простором і прагненням створювати щось більше.</p>
+            <p class="muted">Спільнота не обмежується однією грою чи платформою. Ми розвиваємо власний світ, у якому є місце дослідженням, загадкам, символам, досягненням і новим ідеям.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="directions">
+    <section class="section values" id="principles">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">02 · Дослідження</span>
-          <h2>Три напрями одного світу.</h2>
-          <p>Це початкова структура публічного сайту. Наповнення та інтерактивні механіки додаватимуться окремими перевіреними кроками.</p>
+          <div>
+            <p class="section-kicker">02 / КОД NOVA</p>
+            <h2>НАШІ <span>ПРИНЦИПИ</span></h2>
+          </div>
+          <p>Це не декоративні слова. Це основа того, як ми взаємодіємо та розвиваємо спільний простір.</p>
         </div>
-        <div class="feature-grid">
-          <article class="card">
-            <span class="card__kicker">Напрям 01</span>
-            <h3>Дослідження світу</h3>
-            <p>Локації, відкриття та історії, які формують простір NOVA.</p>
+        <div class="value-grid">
+          <article class="value-card">
+            <span class="value-card__number">01</span><span class="value-card__symbol" aria-hidden="true">✦</span>
+            <h3>ПОВАГА</h3><p>Ставимося одне до одного гідно. Різні погляди не скасовують людської цінності.</p>
           </article>
-          <article class="card">
-            <span class="card__kicker">Напрям 02</span>
-            <h3>Квести й загадки</h3>
-            <p>Самостійні завдання та послідовні історії, доступні незалежно від гри.</p>
+          <article class="value-card">
+            <span class="value-card__number">02</span><span class="value-card__symbol" aria-hidden="true">⌁</span>
+            <h3>ВІДПОВІДАЛЬНІСТЬ</h3><p>Наші рішення мають наслідки. Довіра будується діями, а не обіцянками.</p>
           </article>
-          <article class="card">
-            <span class="card__kicker">Напрям 03</span>
-            <h3>Артефакти й досягнення</h3>
-            <p>Колекція символів, знахідок та підтверджених результатів.</p>
+          <article class="value-card">
+            <span class="value-card__number">03</span><span class="value-card__symbol" aria-hidden="true">↗</span>
+            <h3>РОЗВИТОК</h3><p>Навчаємося, пробуємо нове й не зупиняємося на досягнутому.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="principles">
+    <section class="statement" aria-labelledby="statement-title">
+      <div class="statement__glow" aria-hidden="true"></div>
+      <div class="container statement__content">
+        <p class="section-kicker">03 / СПІЛЬНИЙ РУХ</p>
+        <p class="statement__label">КОЖЕН КРОК МАЄ ЗНАЧЕННЯ</p>
+        <h2 id="statement-title">НЕ ЛИШЕ РАНГИ.<br><span>НЕ ЛИШЕ ПЕРЕМОГИ.</span></h2>
+        <p class="muted">Символи та досягнення зберігають історію. Але справжня цінність NOVA — люди, їхні рішення та внесок у спільний шлях.</p>
+        <div class="tag-list"><span>PEOPLE</span><span>PROGRESS</span><span>RESPECT</span></div>
+      </div>
+    </section>
+
+    <section class="section directions" id="directions">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">03 · Основа</span>
-          <h2>Люди це головне.</h2>
-          <p>Ранги, символи й механіки мають підтримувати спільноту, а не замінювати її сенс.</p>
+          <div>
+            <p class="section-kicker">04 / ДОСЛІДЖЕННЯ</p>
+            <h2>ТРИ НАПРЯМИ.<br><span>ОДИН ВСЕСВІТ.</span></h2>
+          </div>
+          <p>NOVA розвивається не навколо однієї функції. Кожен напрям доповнює спільну картину.</p>
+        </div>
+        <div class="direction-grid">
+          <article class="direction-card" id="world">
+            <span class="direction-card__index">01 / WORLD</span><span class="direction-card__symbol" aria-hidden="true">◎</span>
+            <h3>ДОСЛІДЖЕННЯ СВІТУ</h3>
+            <p>Історії, локації та відкриття, які поступово формують всесвіт NOVA.</p>
+            <span class="direction-card__note">СВІТ ПОСТІЙНО РОЗШИРЮЄТЬСЯ</span>
+          </article>
+          <article class="direction-card" id="quests">
+            <span class="direction-card__index">02 / QUESTS</span><span class="direction-card__symbol" aria-hidden="true">⌘</span>
+            <h3>КВЕСТИ Й ЗАГАДКИ</h3>
+            <p>Самостійні завдання та великі послідовні історії. Їх можна проходити незалежно від сторонньої гри.</p>
+            <span class="direction-card__note">ДЛЯ ДОСЛІДНИКІВ І ДОПИТЛИВИХ</span>
+          </article>
+          <article class="direction-card" id="artifacts">
+            <span class="direction-card__index">03 / COLLECTION</span><span class="direction-card__symbol" aria-hidden="true">✧</span>
+            <h3>АРТЕФАКТИ Й ДОСЯГНЕННЯ</h3>
+            <p>Символи, знахідки та відзнаки, що зберігають важливі моменти історії NOVA.</p>
+            <span class="direction-card__note">КОЖЕН СИМВОЛ МАЄ ІСТОРІЮ</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section journey" id="journey">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">05 / ШЛЯХ NOVA</p>
+            <h2>РІЗНІ ЕТАПИ.<br><span>СПІЛЬНИЙ РУХ.</span></h2>
+          </div>
+          <p>Ранги залишаються частиною символічної історії NOVA. Вони не визначають людську цінність і не замінюють взаємної поваги.</p>
+        </div>
+        <ol class="rank-path" aria-label="Послідовність рангів NOVA">
+          <li><span>01</span>Іскра</li><li><span>02</span>Зірочка</li><li><span>03</span>Комета</li><li><span>04</span>Зірка</li><li><span>05</span>Метеор</li>
+          <li><span>06</span>Сузір'я</li><li><span>07</span>Супутник</li><li><span>08</span>Планета</li><li><span>09</span>Сонце</li><li><span>10</span>Космос</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="container contact__inner">
+        <p class="section-kicker">06 / ЗВ'ЯЗОК</p>
+        <h2>ПРОДОВЖИМО<br><span>ІСТОРІЮ РАЗОМ.</span></h2>
+        <p class="muted">NOVA змінюється та зростає. Нові історії, можливості й оновлення з'являтимуться поступово.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="mailto:novateamqq@proton.me">Написати NOVA <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -105,11 +177,12 @@
 
   <footer class="site-footer">
     <div class="container site-footer__inner">
-      <a class="brand" href="index.html" aria-label="NOVA — на початок">
-        <span class="brand__mark" aria-hidden="true">N</span>
-        <span class="brand__name">NOVA</span>
+      <a class="brand footer-brand" href="#home" aria-label="NOVA — на початок">
+        <img class="brand__mark" src="assets/favicon.png" width="32" height="32" alt="">
+        <span class="brand__wordmark">NOVA</span>
       </a>
-      <p>Люди це головне. · NOVA NEXT — прототип</p>
+      <p>ЛЮДИ ЦЕ ГОЛОВНЕ.</p>
+      <small>© <span data-current-year></span> NOVA · СТВОРЮЄМО РАЗОМ</small>
     </div>
   </footer>
 </body>
